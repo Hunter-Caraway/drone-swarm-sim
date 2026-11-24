@@ -34,6 +34,9 @@ Measurement, publication and validity times are **separate**. Relay never change
 | `VoteRequest` / `VoteReply` / `LeaseRenew` | msg | leader succession (REQ-SUC-4/6) |
 | `NavigateTo` | action | **owned by `swarm_planner`, not the adapter**; result includes `RESULT_INFEASIBLE` |
 | `SafetyEvent` | msg | rule id, action REJECT/CLAMP/HOLD/HOLD_FAILED, detail |
+| `Setpoint` | msg | **(amend-1, WP-02a)** gated flight setpoint arbiter→gate→adapter; `TYPE_POSITION`/`TYPE_VELOCITY`, position, yaw, velocity, yaw_rate, `max_speed_mps` (0/NaN = unset) |
+| `VehicleCommand` | msg | **(amend-1)** directed discrete command → adapter; `CMD_ARM/DISARM/TAKEOFF/LAND/HOLD`, `vehicle_id` (adapter rejects mismatch, REQ-ID-4), `command_id`, `altitude_m` |
+| `VehicleCommandAck` | msg | **(amend-1)** adapter→caller; `STAGE_RECEIVED/REJECTED/PX4_ACK/COMPLETED/FAILED`, echoes `command`/`command_id`, `detail` |
 
 ## Enum meanings
 - **Role:** `LEADER`, `SCOUT`. Identity (`uav_N`), role and authority term are independent (REQ-ID-3).

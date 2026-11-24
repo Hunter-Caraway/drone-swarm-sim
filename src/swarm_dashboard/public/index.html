@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Swarm HUD (mock)</title>
+<style>
+:root{--bg:#0b1217;--panel:#10202a;--edge:#2ee6d6;--lead:#ffd23f;--scout:#7fd1ff;--warn:#f0a030;--mute:#5a6870;--txt:#cfe8ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:13px ui-monospace,monospace;display:grid;grid-template-columns:minmax(420px,1fr) 520px;gap:8px;padding:8px;height:100vh}
+#left{display:flex;flex-direction:column;gap:6px;min-width:0}canvas{display:block;width:100%;border:1px solid #1d3a45}
+#map{aspect-ratio:1;max-height:calc(100vh - 120px)}#compass{height:28px}
+#right{overflow:auto;display:flex;flex-direction:column;gap:8px}#cards{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.card{background:var(--panel);border:1px solid #1d3a45;padding:6px}.card.stale{border-color:var(--warn)}.card.unknown{opacity:.45;filter:grayscale(1)}
+.card header{display:flex;gap:6px;align-items:center}.card header b{flex:1}.r0{color:var(--lead)}.r1{color:var(--scout)}
+.badge{padding:0 5px;border:1px solid var(--edge);font-size:11px}.badge.stale{border-color:var(--warn);color:var(--warn)}.badge.unknown{border-color:var(--mute);color:var(--mute)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin:4px 0}dt{color:var(--mute)}dd{margin:0}
+.lk{margin-right:4px;font-size:11px}.lk1{color:var(--warn)}.lk2{color:#ff6a6a}
+.stub{border:1px dashed #1d3a45;padding:4px 6px;opacity:.7}.stub h4{margin:0;font-size:12px}
+#toolbar{display:flex;gap:8px;align-items:center}button,select{background:var(--panel);color:var(--txt);border:1px solid var(--edge);padding:2px 8px}
+</style></head><body>
+<div id="left"><div id="toolbar"><label>vehicles <select id="vehicles"><option>3</option><option>12</option></select></label>
+<button id="hold" type="button">HOLD (request)</button><span id="ack"></span></div>
+<canvas id="compass" width="800" height="28"></canvas><canvas id="map" width="800" height="800"></canvas></div>
+<div id="right"><div id="cards"></div><div id="stubs"></div></div>
+<pre id="perf" hidden></pre>
+<script src="app.js"></script></body></html>

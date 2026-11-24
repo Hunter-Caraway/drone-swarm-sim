@@ -3,7 +3,8 @@
 # Allow-list (line-level, by file + required fragment): the exclusions table and terminology
 # rule in doc 01, the exclusion reminders in docs/templates and docs/04, and the tooling
 # identifiers `target.options` (orchestrator option key) and CMake
-# `*_target` commands in swarm_interfaces/CMakeLists.txt. AGENTS.md hard rules are outside the
+# `*_target` commands in swarm_interfaces/CMakeLists.txt, and the standard MAVLink/px4_msgs addressing fields
+# `target_system`/`target_component` in swarm_px4_adapter/adapter_node.py. AGENTS.md hard rules are outside the
 # scanned roots and are listed for completeness.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -21,6 +22,8 @@ docs/04-research-validation-checklist.md	(EXC-1..4)
 docs/03-agent-schedule.md	target.options
 src/swarm_interfaces/CMakeLists.txt	rosidl_get_typesupport_target(
 src/swarm_interfaces/CMakeLists.txt	target_link_libraries(
+src/swarm_px4_adapter/swarm_px4_adapter/adapter_node.py	m.target_system = 
+src/swarm_px4_adapter/swarm_px4_adapter/adapter_node.py	m.target_component = 
 A
 )
 

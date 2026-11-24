@@ -1,0 +1,48 @@
+# Scenario manifest — vehicle identity (REQ-ID-1..3). Loaded by swarm_bringup.manifest (validated; see its docstring).
+# Identity (id / namespace / frames) is independent of role (REQ-ID-3): changing `initial_role` never changes ids or topics.
+# Consistency [ENG, verified against PX4 v1.16.2 ROMFS/px4fmu_common/init.d-posix/rcS lines 140-141]:
+#   MAV_SYS_ID = UXRCE_DDS_KEY = px4_instance + 1 in SITL, so the loader enforces mav_system_id == dds_client_key == px4_instance + 1.
+# spawn_pose_enu is CONFIGURATION (world ENU: x east, y north, z up, yaw rad). The adapter uses it only to relate each vehicle's
+# EKF-local frame (origin = vehicle start point) to `map`; it is not simulator truth. Pad = 8x8 m at (14,-22) in the WP-03 world.
+schema_version: 1
+world:
+  name: rubble_district
+  sdf: src/swarm_world/worlds/rubble_district.sdf   # relative to repo root
+px4:
+  model: gz_x500
+  autostart: 4001
+# Preferred altitude bands, m AGL (doc 01: leader 30-40, scouts 10-20) [ENG, from doc 01]. Hard ceiling 50 m is enforced downstream (WP-05).
+bands_m_agl:
+  leader: [30.0, 40.0]
+  scout: [10.0, 20.0]
+vehicles:
+  - id: uav_1
+    px4_instance: 0
+    mav_system_id: 1
+    dds_client_key: 1
+    namespace: /uav_1
+    gz_model_name: x500_0          # PX4 standalone spawns "<model>_<instance>" (px4-rc.gzsim:106-107)
+    initial_role: leader
+    frames: {odom: uav_1/odom, base_link: uav_1/base_link, sensors: {}}
+    spawn_pose_enu: {x: 14.0, y: -22.0, z: 0.3, yaw: 0.0}
+    comms_endpoints: {swarm_comms: /uav_1/comms}
+  - id: uav_2
+    px4_instance: 1
+    mav_system_id: 2
+    dds_client_key: 2
+    namespace: /uav_2
+    gz_model_name: x500_1
+    initial_role: scout
+    frames: {odom: uav_2/odom, base_link: uav_2/base_link, sensors: {}}
+    spawn_pose_enu: {x: 17.0, y: -22.0, z: 0.3, yaw: 0.0}
+    comms_endpoints: {swarm_comms: /uav_2/comms}
+  - id: uav_3
+    px4_instance: 2
+    mav_system_id: 3
+    dds_client_key: 3
+    namespace: /uav_3
+    gz_model_name: x500_2
+    initial_role: scout
+    frames: {odom: uav_3/odom, base_link: uav_3/base_link, sensors: {}}
+    spawn_pose_enu: {x: 11.0, y: -22.0, z: 0.3, yaw: 0.0}
+    comms_endpoints: {swarm_comms: /uav_3/comms}
