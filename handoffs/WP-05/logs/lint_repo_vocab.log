@@ -1,0 +1,2 @@
+FORBIDDEN: docs/adr/ADR-11-path-planner-algorithm.md:112:    overhangs, altitude bands, swept-volume + uncertainty margin is not its target — heavy
+vocabulary check FAILED

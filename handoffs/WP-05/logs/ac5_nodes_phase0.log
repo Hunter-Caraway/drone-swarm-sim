@@ -1,0 +1,40 @@
+[INFO] [launch]: All log files can be found below /tmp/.ros/log/2026-11-24-19-39-47-264859-dc1179499669-2364
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [command_arbiter-1]: process started with pid [2368]
+[INFO] [safety_gate-2]: process started with pid [2369]
+[safety_gate-2] [WARN] [1795549187.707325894] [uav_1.safety_gate]: SafetyEvent REQ-SAF-12 action=3: arbiter heartbeat timeout; no valid pose: HOLD unsupported
+[safety_gate-2] [WARN] [1795549187.848295907] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795549188.898191486] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795549189.898235134] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795549190.898289990] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795549191.348550990] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549192.398246331] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549193.398463493] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549194.448310860] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549195.448689928] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549196.448624674] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549197.498435689] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549198.548386891] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549199.598358412] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549200.648187265] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549201.648302354] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549202.698256044] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549203.748204322] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549204.748259220] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549205.748465895] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549206.798364822] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549207.848691553] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549208.898275434] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549209.898331378] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549210.898368762] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549211.898369576] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549212.948343189] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549213.998213172] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549215.048169273] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549216.048421501] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795549216.948574842] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795549217.998179457] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795549218.448765124] [uav_1.safety_gate]: SafetyEvent REQ-SAF-12 action=3: HOLD requested (supervisor or no fresh source); localization UNRELIABLE: HOLD unsupported; fallback requested
+[safety_gate-2] [WARN] [1795549219.448285271] [uav_1.safety_gate]: SafetyEvent REQ-SAF-12 action=3: HOLD requested (supervisor or no fresh source); localization UNRELIABLE: HOLD unsupported; fallback requested
+[safety_gate-2] [WARN] [1795549220.448182111] [uav_1.safety_gate]: SafetyEvent REQ-SAF-12 action=3: HOLD requested (supervisor or no fresh source); localization UNRELIABLE: HOLD unsupported; fallback requested
+[safety_gate-2] [WARN] [1795549221.448227539] [uav_1.safety_gate]: SafetyEvent REQ-SAF-12 action=3: HOLD requested (supervisor or no fresh source); localization UNRELIABLE: HOLD unsupported; fallback requested

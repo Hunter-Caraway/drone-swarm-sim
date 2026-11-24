@@ -1,0 +1,46 @@
+{
+  "ac": [
+    {
+      "id": "BUILD",
+      "result": "PASS",
+      "log": "handoffs/WP-05/logs/00_build.log",
+      "note": ""
+    },
+    {
+      "id": "AC1",
+      "result": "PASS",
+      "log": "handoffs/WP-05/logs/ac1_rules.log",
+      "note": "79 passed in 0.13s"
+    },
+    {
+      "id": "AC2",
+      "result": "PASS",
+      "log": "handoffs/WP-05/logs/ac2_property.log",
+      "note": "2 passed in 4.13s"
+    },
+    {
+      "id": "AC3-AC4",
+      "result": "PASS",
+      "log": "handoffs/WP-05/logs/ac3_ac4_arbiter_gate.log",
+      "note": "16 passed in 0.03s"
+    },
+    {
+      "id": "LINT",
+      "result": "PASS",
+      "log": "handoffs/WP-05/logs/lint.log",
+      "note": ""
+    },
+    {
+      "id": "LINT-REPO-VOCAB",
+      "result": "INFO",
+      "log": "handoffs/WP-05/logs/lint_repo_vocab.log",
+      "note": "rc=1 (pre-existing at base: ADR-11 'target' hit; not in WP-05 scope)"
+    },
+    {
+      "id": "AC5",
+      "result": "PASS",
+      "log": "handoffs/WP-05/logs/ac5_check_phase3.log",
+      "note": "ROS-graph closed loop with kinematic stand-in; PX4/Gazebo SITL variant pending WP-04 merge [OPEN]"
+    }
+  ]
+}
