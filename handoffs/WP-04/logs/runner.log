@@ -1,0 +1,5 @@
+RESULT AC5 PASS handoffs/WP-04/logs/ac5_frames_unit.log 
+RESULT AC1 PASS handoffs/WP-04/logs/ac1_directed_addressing.log manifest unit tests + 3-vehicle directed addressing
+RESULT AC2 PASS handoffs/WP-04/logs/ac2_takeoff_bands.log 
+RESULT AC3 PASS handoffs/WP-04/logs/ac3_setpoint_reached.log 
+RESULT AC4 PASS handoffs/WP-04/logs/ac4_offboard_loss.log PX4 native failsafe observed; params == WP-01 defaults on all 3

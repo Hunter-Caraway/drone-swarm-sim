@@ -7,6 +7,7 @@ IMG="${IMAGE_NAME}:${IMAGE_TAG}"; CNAME="${SIM_CONTAINER:-drone-swarm-sim}"
 usage() { cat <<U
 scripts/sim build [--no-cache]
 scripts/sim up [--drones N] [--world NAME] [--hud-bridge rosbridge|foxglove] [--gpu dri|nvidia|none] [--input] [--detach]
+scripts/sim up --swarm [--manifest config/vehicles.yaml] [--gpu dri|nvidia|none]   # WP-04: N vehicles from the manifest + adapters
 scripts/sim down | status | logs | shell | exec <cmd...>
 U
 }
@@ -17,10 +18,10 @@ case "$cmd" in
     docker build "${extra[@]}" -f "$ROOT/docker/Dockerfile" -t "$IMG" \
       --build-arg UBUNTU_IMAGE --build-arg ROS_DISTRO --build-arg GZ_DISTRO --build-arg PX4_TAG --build-arg PX4_MSGS_REF --build-arg XRCE_AGENT_REF "$ROOT" ;;
   up)
-    DRONES=1; WORLD=empty; HUD=rosbridge; GPU=dri; DETACH=1; INPUT=0
+    DRONES=1; WORLD=empty; HUD=rosbridge; GPU=dri; DETACH=1; INPUT=0; SWARM=0; MANIFEST_REL=config/vehicles.yaml
     while [ $# -gt 0 ]; do case "$1" in
       --drones) DRONES="$2"; shift 2;; --world) WORLD="$2"; shift 2;; --hud-bridge) HUD="$2"; shift 2;;
-      --gpu) GPU="$2"; shift 2;; --input) INPUT=1; shift;; --detach) DETACH=1; shift;; --foreground) DETACH=0; shift;; *) usage; exit 2;; esac; done
+      --gpu) GPU="$2"; shift 2;; --swarm) SWARM=1; shift;; --manifest) MANIFEST_REL="$2"; shift 2;; --input) INPUT=1; shift;; --detach) DETACH=1; shift;; --foreground) DETACH=0; shift;; *) usage; exit 2;; esac; done
     docker rm -f "$CNAME" >/dev/null 2>&1 || true
     gpuargs=()
     case "$GPU" in
@@ -37,15 +38,24 @@ case "$cmd" in
     freeport() { local p="$1"; while ss -ltn | awk '{print $4}' | grep -q ":$p\$"; do p=$((p+1)); done; echo "$p"; }
     HTTP_P="${SIM_HTTP_PORT:-$(freeport 8080)}"; WS_P="${SIM_WS_PORT:-$(freeport 9090)}"
     WORK="${SIM_WORK:-${XDG_STATE_HOME:-$HOME/.local/state}/drone-swarm-sim}"; mkdir -p "$WORK"
+    if [ "$SWARM" = 1 ]; then
+      # WP-04 multi-vehicle path: repo mounted read-only; manifest path is repo-relative (or absolute under the repo).
+      MREL="${MANIFEST_REL#$ROOT/}"; [ -f "$ROOT/$MREL" ] || { echo "manifest $MREL not found" >&2; exit 2; }
+      docker run -d --name "$CNAME" --init -p "$HTTP_P:8080" -p "$WS_P:9090" "${gpuargs[@]}" "${inputargs[@]}" \
+        -v "$WORK:/work" -v "$ROOT:/opt/swarm_repo:ro" -e MANIFEST="/opt/swarm_repo/$MREL" \
+        "$IMG" /opt/swarm_repo/src/swarm_bringup/scripts/swarm_up.sh >/dev/null
+      echo "started $CNAME (swarm manifest=$MREL gpu=$GPU) http=$HTTP_P ws=$WS_P"
+    else
     docker run -d --name "$CNAME" --init -p "$HTTP_P:8080" -p "$WS_P:9090" "${gpuargs[@]}" "${inputargs[@]}" \
       -v "$WORK:/work" -e DRONES="$DRONES" -e WORLD="$WORLD" -e HUD_BRIDGE="$HUD" \
       "$IMG" /opt/swarm_scripts/sim_up.sh >/dev/null
     echo "started $CNAME (drones=$DRONES world=$WORLD hud=$HUD gpu=$GPU) http=$HTTP_P ws=$WS_P"
+    fi
     [ "$DETACH" = 0 ] && docker logs -f "$CNAME" ;;
   down) docker rm -f "$CNAME" >/dev/null 2>&1 && echo stopped || echo "not running" ;;
   status) docker ps --filter "name=$CNAME" --format '{{.Names}} {{.Status}}' ;;
   logs) docker logs "$CNAME" "$@" ;;
   shell) docker exec -it "$CNAME" bash ;;
-  exec) docker exec "$CNAME" bash -c "source /opt/ros/$ROS_DISTRO/setup.bash; source /opt/px4_msgs_ws/install/setup.bash; $*" ;;
+  exec) docker exec "$CNAME" bash -c "source /opt/ros/$ROS_DISTRO/setup.bash; source /opt/px4_msgs_ws/install/setup.bash; [ -f /work/ws/install/setup.bash ] && source /work/ws/install/setup.bash; $*" ;;
   *) usage; exit 2;;
 esac

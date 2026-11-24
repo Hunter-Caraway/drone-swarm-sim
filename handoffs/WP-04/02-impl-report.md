@@ -1,0 +1,56 @@
+# H2 Implementation Report — WP-04 (brief r0)
+
+- **Implementer:** Claude Sonnet 5.5 (medium) · **Branch/SHA:** `t3/wp-04-multi-vehicle-px4-adapter` (SHA = the commit containing this file; see `git log -1`)
+
+## Changes
+| Path | Change |
+|---|---|
+| `config/vehicles.yaml` | manifest: 3 vehicles (uav_1 leader inst 0, uav_2/uav_3 scouts), identity, frames, spawn poses on the launch pad, preferred bands |
+| `src/swarm_bringup/**` | ament_python: `manifest.py` (loader/validator), `launch/swarm_sim.launch.py`, `scripts/swarm_up.sh`, `wp04_acceptance.py` (in-sim AC1–AC4 driver / stand-in gate), `test/test_manifest.py` |
+| `src/swarm_px4_adapter/**` | ament_python: `adapter_node.py`, `frames.py` (NED↔ENU), `test/test_frames.py` |
+| `scripts/sim` | new `up --swarm [--manifest]` path (repo mounted read-only at /opt/swarm_repo); `exec` also sources /work/ws if built. WP-01 `up --drones N` path untouched |
+| `scripts/tests/wp-04.sh` | non-interactive test (the generic `scripts/test_wp.sh WP-04` dispatcher already maps to it; no dispatcher edit needed) |
+| `handoffs/WP-04/{02-impl-report.md,logs/,results.json}` | this report + test evidence |
+
+## Design notes
+- **Launch:** Gazebo server (WP-03 `rubble_district`) → `/clock` bridge (sim clock; ROS nodes `use_sim_time:=true`) → XRCE agent → one PX4 SITL per vehicle (PX4 standalone spawns `x500_<instance>` at the manifest pose, `PX4_UXRCE_DDS_NS=uav_N` for every instance incl. 0) → stand-in GCS heartbeat (WP-01) → one adapter per vehicle in `/uav_N`. Workspace is colcon-built inside the container at `up` time into /work/ws (Dockerfile is out of scope).
+- **Derived world:** the WP-03 SDF declares its own plugins, so Gazebo ignores PX4's `server.config`; the x500 barometer/magnetometer never published ("barometer 0 missing / Found 0 compass", no EKF position). `src/swarm_world` is read-only, so launch writes `/work/world_derived.sdf` = WP-03 SDF + Contact/AirPressure/AirSpeed/ApplyLinkWrench/Magnetometer systems. Rendering `Sensors` system deliberately not added (no cameras yet). **Sensor WPs must own this.**
+- **px4_rootfs is wiped at each launch** so failsafe params are the airframe defaults (REQ-SAF-11). Params are never written by the adapter.
+- **Identity:** loader enforces namespace == `/id` (REQ-ID-2), uniqueness, role ∈ {leader, scout} independent of identity (REQ-ID-3, unit-tested), and `mav_system_id == dds_client_key == px4_instance+1` — this matches PX4 v1.16.2 `rcS` lines 140–141 (read in the container) [ENG].
+- **Frames:** `map`=ENU; each vehicle's PX4 local NED origin is its EKF start point = manifest spawn pose, so `map = spawn + ned_to_enu(local)`. Spawn pose is configuration, not simulator truth. Measured: reported pose within 0.05 m of spawn at rest. `alt_agl_m` = estimator z above the z=0 ground plane (REQ-W-8).
+- **PX4 topics (verified in container):** 1.16.2 puts live data on `fmu/out/vehicle_status_v1` (the unversioned `vehicle_status` topic exists but carried nothing for us); `vehicle_local_position` unversioned works. `px4-param --instance N` is needed to query instances > 0.
+- **Offboard:** adapter streams OffboardControlMode(position)+TrajectorySetpoint at 20 Hz only while "offboard_stream_on"; arm = stream ≥0.5 s → DO_SET_MODE offboard → ARM. All motion is Offboard. Hold = setpoint := current pose. Land = NAV_LAND. Timestamps to PX4 = wall µs (XRCE time-sync uses agent wall clock); to ROS = node (sim) clock. **[OPEN]** not tested at RTF ≠ 1.
+- **Gated input:** `/uav_N/gated_setpoint` (geometry_msgs/PoseStamped, `map`). Adapter rejects z outside [0, 50] as a sanity check [ENG]; real clamping is WP-05.
+- **Interim command/ack interface** (JSON on `std_msgs/String`: `/uav_N/adapter/command`, `/uav_N/adapter/ack`) because `swarm_interfaces` is frozen and has no suitable type. Commands carry `vehicle_id`; a mismatch is rejected (`wrong_vehicle`). **Needs an interface amendment decision before WP-05/WP-10 depend on it.**
+- Thresholds (reach tol 1.0 m, 20 Hz, arm timeout 12 s, stagger 8 s) are `[ENG]`. Sim results are not flight validation.
+
+## Deviations from brief
+| Item | Deviation | REQ id | Reason |
+|---|---|---|---|
+| Command/ack as JSON strings | not a typed `swarm_interfaces` msg | REQ-ID-4 | interfaces frozen; flagged |
+| Derived SDF with extra sensor plugins | launch-time copy of WP-03 world | — | WP-03 world read-only; needed for EKF |
+| `scripts/test_wp.sh` | no edit | — | already generic; maps WP-04 → `scripts/tests/wp-04.sh` |
+
+## Known gaps / risks
+- **GPU/rendering not exercised** (no camera sensors; Sensors system absent). Ran with `--gpu dri`; no renderer used.
+- Gazebo real-time factor not measured; host load was high (load avg 8–14) during runs; WP-01's gcs heartbeat still masks real data-link-loss behaviour.
+- AC4 action: PX4 moved OFFBOARD(14) → nav_state 2 (POSCTL/position mode) ~1.1 s after the stream stopped (matches COM_OF_LOSS_T=1.0, COM_OBL_RC_ACT=0) with `failsafe` true and `offboard_control_signal_lost` true. Whether position mode is a *safe* fallback without RC is a WP-01/ADR question; we did not retune.
+- Adapter has no unit tests beyond frames (state machine is exercised in-sim only). `phase` in DroneStatus is fixed to TAKEOFF; link-loss state unset.
+- Startup takes ~3.5 min (sequential PX4 starts + DDS).
+
+## Test instructions for the test runner
+Run exactly, from repo root (no sim container running, host :8080 free):
+```bash
+scripts/sim build            # image already built is fine; no Dockerfile changes in WP-04
+scripts/test_wp.sh WP-04     # ~10 min; writes handoffs/WP-04/logs/* and results.json; non-zero exit on any FAIL
+docker ps --filter name=drone-swarm-sim -q   # must print nothing afterwards
+```
+| AC # | How it is checked | Expected evidence |
+|---|---|---|
+| AC1 | `logs/ac1_manifest_unit.log` (unittest OK) + `logs/ac1_directed_addressing.log`: telemetry per vehicle, directed arm/disarm of each vehicle, other two stay disarmed with no ack, 3 mis-addressed commands rejected, no bare `/fmu/*`, no cross-namespace topics | `AC1_OK` |
+| AC2 | `logs/ac2_takeoff_bands.log`: leader→35 m, scouts→15 m, status `alt_agl_m` inside bands | `AC2_OK` |
+| AC3 | `logs/ac3_setpoint_reached.log`: gated setpoints (±3–5 m lateral over the pad), error ≤1.0 m | `AC3_OK` |
+| AC4 | `logs/ac4_offboard_loss.log` + `logs/px4_failsafe_params.log` + `logs/px4_2.log`: kill uav_3 adapter → nav_state leaves 14, `failsafe`, `offboard_control_signal_lost`; others stay 14; params equal WP-01 defaults on all 3 | `AC4_OK`; px4_2.log has `Failsafe activated` |
+| AC5 | `logs/ac5_frames_unit.log` | 5 tests `OK` |
+
+Results of my run: see `handoffs/WP-04/results.json` (committed).
