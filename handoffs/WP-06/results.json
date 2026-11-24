@@ -1,0 +1,22 @@
+{
+  "ac": [
+    {
+      "id": "AC1",
+      "result": "PASS",
+      "log": "handoffs/WP-06/logs/ac1-perf.log",
+      "note": "3 and 12 vehicles >= 30 fps"
+    },
+    {
+      "id": "AC2",
+      "result": "PASS",
+      "log": "handoffs/WP-06/logs/ac2-badges.log",
+      "note": "stale/unknown badges from Meta ages"
+    },
+    {
+      "id": "AC3",
+      "result": "PASS",
+      "log": "handoffs/WP-06/logs/ac3-lint.log",
+      "note": "only /operator/request publisher"
+    }
+  ]
+}

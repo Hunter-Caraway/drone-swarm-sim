@@ -109,7 +109,7 @@ consumes only the sensed occupancy map, never truth.
   clearance-margin mechanism we need; well-tested grid planners and smoothers. [SRC Nav2]
 - **Cons:**
   - Nav2 is **2D / 2.5-D ground-robot oriented**; full multirotor **3-D** planning with
-    overhangs, altitude bands, swept-volume + uncertainty margin is not its target — heavy
+    overhangs, altitude bands, swept-volume + uncertainty margin is not its design focus — heavy
     to bend into this shape. [ENG]
   - Adopting the whole framework (lifecycle, behaviour trees, recovery) conflicts with the
     project's own arbiter → gate → adapter chain and the `NavigateTo`/corridor/escort

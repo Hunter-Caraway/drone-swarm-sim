@@ -306,6 +306,9 @@ Any state ──(no valid corridor | reserve below limit | localization UNRELIAB
 | `VoteRequest` / `VoteReply` / `LeaseRenew` | msg | term, candidate, rank evidence / granted / ack |
 | `NavigateTo` | action (planner) | goal, max speed, tolerance → feedback; result incl. INFEASIBLE |
 | `SafetyEvent` | msg | Meta, rule_id, action (REJECT/CLAMP/HOLD/HOLD_FAILED), detail |
+| `Setpoint` | msg | Meta, type (POSITION, VELOCITY), position, yaw, velocity, yaw_rate, max_speed_mps — gated setpoint on the control chain (WP-02a amend-1) |
+| `VehicleCommand` | msg | Meta, vehicle_id, command (ARM, DISARM, TAKEOFF, LAND, HOLD), command_id, altitude_m (WP-02a amend-1) |
+| `VehicleCommandAck` | msg | Meta, vehicle_id, command, command_id, stage (RECEIVED, REJECTED, PX4_ACK, COMPLETED, FAILED), detail (WP-02a amend-1) |
 
 ---
 

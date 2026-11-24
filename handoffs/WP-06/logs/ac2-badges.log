@@ -1,0 +1,18 @@
+ok: fresh: meas age 0.2s
+ok: stale: meas age 2s
+ok: unknown: meas age 6s
+ok: unknown: no Meta
+ok: unknown: zero measurement_time
+ok: stale: valid_until passed
+ok: relayed old measurement is stale despite fresh publication_time
+ok: mock 3: 3 vehicles, 1 leader
+ok: mock 3: uav_3 stale
+ok: mock 3: rendered stale badge
+ok: mock 3: one card per vehicle
+ok: mock 12: 12 vehicles, 1 leader
+ok: mock 12: uav_3 stale
+ok: mock 12: uav_6 unknown
+ok: mock 12: rendered stale badge
+ok: mock 12: rendered unknown badge + greyed card
+ok: mock 12: one card per vehicle
+RESULT: PASS
