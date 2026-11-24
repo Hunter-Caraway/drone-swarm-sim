@@ -15,6 +15,13 @@ Gazebo Harmonic + PX4 SITL + ROS 2 Jazzy drone-swarm **simulation** (Ubuntu 24.0
 5. **Scope:** edit only the paths your brief allows. `src/swarm_interfaces` is frozen once WP-02 is accepted; changes need an amendment brief.
 6. **Handoffs:** produce the artifact your stage owns (docs/templates/) in `handoffs/<WP-ID>/`. Testers don't edit code; reviewers don't edit code.
 
+## Research & verification (anti-hallucination)
+7. **Check facts against Vane before relying on them.** Before you state or build on an external fact (PX4/Gazebo/ROS 2 params, defaults, APIs, topic/message names, version behaviour, papers), check it with the local Vane engine: `python3 scripts/research/vane_query.py "<question>"` (Vane at http://127.0.0.1:3001, backed by Ollama).
+   - Open at least one cited URL and confirm it backs the claim. Vane's answer alone is a lead, not proof.
+   - If Vane returns no sources or contradicts you, say the fact is unverified and tag it `[OPEN]`. Don't guess.
+   - In handoffs, cite the source URL for each verified fact. Use `--save docs/research/<id>.md` for research notes you want to keep.
+   - If Vane is down, say so and mark the facts unverified. Don't skip the check silently.
+
 ## Layout (planned)
 - `src/<package>` — colcon workspace packages (see doc 01 §4.1)
 - `docker/`, `scripts/sim`, `scripts/test_wp.sh <WP-ID>`, `scripts/tests/<wp-id>.sh`
