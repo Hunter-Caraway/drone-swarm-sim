@@ -69,3 +69,66 @@ Correct. `VehicleCommand`/`VehicleCommandAck` on `adapter/command`/`adapter/ack`
 ## Questions for Opus / user
 - Is a bare `arm` intended to leave the vehicle *armed and in Offboard* (hence lifting off), or *armed on the ground*? The AC only requires directed arm/disarm addressing, which argues for ground-arm. Confirm the intended contract before the F1 fix, since WP-05's arbiter/gate will depend on it.
 - Accept the simulated-battery pin as permanent sim config, or prefer a per-arm battery reset so the simulated low-battery path stays exercisable in later WPs?
+
+---
+
+# r1 re-review (REVISE loop 1) — WP-04
+
+- **Reviewer:** Opus 4.8 (S3 independent reviewer) · **Re-reviewed SHA:** `da4d5dd` · branch `t3/wp-04-multi-vehicle-px4-adapter`
+- **Scope of loop:** verify blocking finding **F1** is fixed and the refactor is sound. F3/F4/F5 were explicitly deferred (carry-forward, not in this loop).
+- **Evidence basis:** committed r1 logs — run 2 in `handoffs/WP-04/logs/`, run 1 in `handoffs/WP-04/logs/r1_run1/`. I did **not** re-run SITL; the two committed runs are internally consistent, both exit 0, and now include deterministic off-SITL state-machine unit tests (20) plus per-vehicle PX4-log snapshots that make the F1 claim directly checkable. The arm/takeoff/disarm/land logic was also read directly in `flight_logic.py`. Simulation result, not flight validation.
+
+## Verdict: **ACCEPT**
+F1 is **closed**. The command state machine was extracted into `flight_logic.py` (no ROS imports) and now enforces the intended contract: a bare `arm` arms on the ground only; `takeoff` is the sole Offboard entry; `disarm` is a clean commanded disarm that is sent only while landed and never forces itself by dropping the stream; an airborne disarm is rejected. The sibling `land` defect is fixed the same way. The refactor keeps the adapter the sole PX4 talker, reads no simulator truth, leaves REQ-SAF-11 failsafe params untouched, and is covered by 20 real unit tests that would now catch an F1-class regression. All five ACs plus the three new r1 checks PASS in both committed runs.
+
+## F1 disposition — CLOSED
+
+**Code (`src/swarm_px4_adapter/swarm_px4_adapter/flight_logic.py`):**
+- `arm` (`_arm`, `_drive_arm`): rejects if land state is stale/unknown (`land_state_unknown`) or not landed (`airborne`); requests PX4 Hold (`DO_SET_MODE 1,4,3`) and sends ARM only once Hold is confirmed; completes `armed_on_ground`. **No `_begin_offboard`, no stream, no setpoint, no liftoff** — the r0 defect path is gone. `set_mode_offboard()` is never called on the arm path.
+- `takeoff` (`_takeoff`, `_drive_takeoff`): the **only** command that sets `streaming=True` and calls `set_mode_offboard()`. Works from disarmed and after a bare arm (unit-tested).
+- `disarm` (`_disarm`, `_drive_disarm`): rejects airborne with `airborne_use_land` and **no state change**; when landed, sends DISARM and retries every 2 s while a fresh land sample still says landed; completes only when PX4 reports disarmed; the stream is dropped only *after* PX4 confirms disarm, never to force it. On timeout it fails and leaves the stream running.
+- `land` (`_land`, `_drive_land`): keeps the stream running (goal = current pose) and resends `NAV_LAND` until PX4 reports it has left Offboard — removes the r0 race where a lost NAV_LAND fell through to the Offboard-loss failsafe.
+
+**AC1 log evidence (both runs):** each `logs/px4_{0,1,2}_ac1.log` and `logs/r1_run1/px4_{0,1,2}_ac1.log` snapshot of the AC1 window contains exactly `Armed by external command` and `Disarmed by external command`, with **no** `Takeoff detected`, `Disarming denied`, `Failsafe activated`, `Disarmed by landing`, or preflight auto-disarm. `ac1_directed_addressing.log` corroborates per vehicle: `arm_detail=armed_on_ground`, `ever_offboard=ever_streaming=ever_not_landed=ever_failsafe=false`, `max_climb_m ≤ 0.02 m`, `disarm_detail=disarmed`. **The test now enforces this:** `scripts/tests/wp-04.sh:47-48` sets `cyc=0` (→ AC1 FAIL) if either positive line is missing *or* any of `Takeoff detected|Disarming denied|Failsafe activated|Disarmed by landing|auto preflight` appears in the snapshot. Confirmed the forbidden-line grep is wired into the AC1 PASS gate (`:50`).
+
+## AC / check matrix (re-derived from committed r1 logs)
+| Check | Result | Evidence (both runs consistent) |
+|---|---|---|
+| AC1 — directed addressing + **clean commanded arm/disarm** | PASS | `ac1_directed_addressing.log` `AC1_OK`; `bare_fmu_topics: []`, `cross_namespace_topics` empty, 3 mis-addressed rejected; PX4 snapshots show only external arm/disarm (see F1). |
+| AC2 — takeoff bands | PASS | `ac2_takeoff_bands.log`: uav_1 34.99 m ∈[30,40]; uav_2 14.99, uav_3 15.01 ∈[10,20]; all `completed_ack:true`. |
+| AC3 — gated setpoint reached | PASS | `ac3_setpoint_reached.log`: max err 0.16/0.16/0.10 m ≤ 1.0 m; gated on `cmd/setpoint_gated`. |
+| AC4 — Offboard-loss failsafe | PASS | `ac4_offboard_loss.log`: victim uav_3 nav_state 14→2 after 1.08 s, `failsafe_active`, `offboard_control_signal_lost`; uav_1/uav_2 stay Offboard; `px4_2.log` `Failsafe activated`; `wp-04.sh:55-59` asserts the 5 failsafe params == WP-01 defaults on all 3. |
+| AC5 — frame round-trips | PASS | `ac5_frames_unit.log`: 5 tests OK. |
+| STATE_UNIT — adapter state machine (new) | PASS | `adapter_state_unit.log`: **20 tests OK** (real assertions, fake clock + fake PX4; see below). |
+| AIRBORNE_DISARM (new) | PASS | `airborne_disarm.log`: all 3 rejected `airborne_use_land`, still armed/Offboard/streaming, altitude held, no failsafe. |
+| LAND (new) | PASS | `land_after_ac4.log`: uav_1/uav_2 land with `disarmed_after_land`, no failsafe; then uav_1 bare-arm (grounded) → takeoff 4.02 m → land. |
+
+## Unit-test adequacy (F1-class regressions now caught off-SITL)
+`src/swarm_px4_adapter/test/test_state_machine.py` — 20 genuine assertion tests, not stubs:
+- **arm (5):** `arm_only_armed_and_grounded_never_offboard` asserts `io.sent == ["mode_hold","arm"]`, `mode_offboard` never sent, `streaming` False, `goal` None, `streamed == 0`, `accepts_setpoint()` False — **this directly fails on the r0 defect**. Plus timeout-never-arms, reject-without-land-state, arm-while-flying-no-mode-change, busy-reject.
+- **takeoff (5):** disarmed and after-bare-arm climb (pre-stream → Offboard+arm → goal rises to alt → completion → proof-of-life continues), alt-out-of-range, failed-takeoff-stops-stream, hold.
+- **disarm (7):** landed commanded+confirmed, grounded-in-Offboard keeps stream until confirmed, denied→timeout keeps stream, airborne rejected with no side effects, low-altitude uses land-detector not height (F2), stale land state rejected, already-disarmed.
+- **land (3):** stream stays on until PX4 leaves Offboard, land preempts takeoff, external disarm stops stream.
+
+## Prior findings — disposition
+| # | r0 severity | r1 disposition |
+|---|---|---|
+| **F1** | major (gated merge) | **CLOSED** — see above. Code + AC1 PX4-log evidence (both runs) + enforcing test gate + 20 unit tests. |
+| **F2** | minor | **CLOSED** — the fixed 0.5 m height guard is replaced by a land-detector gate (`landed_state()` with 3 s freshness; `flight_logic.py:53-57,84-88,125-129`). Unit test `test_low_altitude_airborne_uses_land_detector_not_height` confirms a 0.2 m-but-airborne vehicle is rejected `airborne_use_land`. |
+| F3 | minor | **Carry-forward** (out of loop) — WP-01 `--drones 1` path + `docker/scripts/sim_up.sh` `SIM_BAT_*` still not rebuilt/smoke-tested. Unchanged in this diff. Verify or formally defer before the WP-01 path is relied on. |
+| F4 | nit | **Carry-forward** (out of loop) — `test_manifest.py` file-handle leak. |
+| F5 | nit | **Carry-forward** (out of loop) — per-instance sysid/key evidence (`px4-param --instance` quirk). |
+
+## Regression / compliance re-checks (all pass)
+- **Only-adapter-talks-to-PX4 (rule 3):** `adapter_node.py` remains the sole publisher to `fmu/in/*` (`pub_ocm`/`pub_sp`/`pub_cmd`). The extracted `flight_logic.py` has no ROS/PX4 I/O — it calls back through the `io` object. The new Hold request is `set_mode_hold()` on the adapter. ✔
+- **No sim truth (rule 3a / REQ-TRUTH-1):** `flight_logic.py` imports nothing; adapter state still comes only from EKF `fmu/out/*` topics; the only `truth`/`Gazebo` strings are comments asserting the opposite. ✔
+- **REQ-SAF-11 failsafe params untouched:** `px4_failsafe_params.log` is byte-identical between run 1 and run 2 and equals WP-01 defaults on all 3 vehicles (COM_OF_LOSS_T=1.0, COM_OBL_RC_ACT=0, NAV_DLL_ACT=2, COM_DL_LOSS_T=10, COM_RC_LOSS_T=0.5, …); AC4 asserts them. No param writes added. ✔
+- **Typed interface intact / frozen `swarm_interfaces`:** diff `7980ce9..da4d5dd` touches no `src/swarm_interfaces`; command/ack/setpoint types unchanged. ✔
+- **Vocabulary (REQ-TERM-1):** `scripts/check_vocabulary.sh` → `vocabulary check OK`. ✔
+- **Diff scope:** code changes limited to `swarm_px4_adapter` (flight_logic.py new, adapter_node.py refactor, README, test_state_machine.py new), `swarm_bringup/wp04_acceptance.py`, `scripts/tests/wp-04.sh`, and handoffs docs/logs. ✔
+
+## Carry-forwards into WP-05 / later
+- **[OPEN]** PX4 `COM_DISARM_PRFLT` (default ~10 s) auto-disarms a bare-armed vehicle that never gets a `takeoff`. Documented in the impl report; the auto-disarm itself was **not exercised** in these runs. WP-05's arbiter must account for this when it sequences arm→takeoff.
+- **F3** (WP-01 single-vehicle `SIM_BAT_*` smoke test), **F4**, **F5**, and `DroneStatus.phase` hard-coded to `PHASE_TAKEOFF` / unset link-loss phase remain open.
+- Simulated-battery pin (`SIM_BAT_MIN_PCT=100`) masks the *simulated* low-battery path; decide per-arm reset vs permanent pin before that path matters in a later WP.
+- Not re-run here: SITL. Relied on the two committed, consistent r1 runs + deterministic unit tests.
