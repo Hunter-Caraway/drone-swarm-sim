@@ -21,6 +21,7 @@ for ((i=0;i<DRONES;i++)); do
   # REQ-ID-2: explicit namespace uav_N for every instance incl. instance 0.
   ( cd "$RW" && PX4_UXRCE_DDS_NS="uav_$N" PX4_GZ_STANDALONE=1 PX4_GZ_WORLD="$WORLD_NAME" PX4_SYS_AUTOSTART=4001 PX4_SIM_MODEL=gz_x500 \
       PX4_GZ_MODEL_POSE="0,$((i*3)),0.2,0,0,0" \
+      PX4_PARAM_SIM_BAT_MIN_PCT=100 PX4_PARAM_SIM_BAT_DRAIN=86400 \
       "$PX4_DIR/build/px4_sitl_default/bin/px4" -i "$i" -d "$PX4_DIR/build/px4_sitl_default/etc" >"$LOGD/px4_$i.log" 2>&1 ) &
   sleep 8
 done

@@ -6,6 +6,6 @@ test_repo_manifest_loads_three_vehicles (test_manifest.TestManifest.test_repo_ma
 test_role_independent_of_identity (test_manifest.TestManifest.test_role_independent_of_identity) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 0.012s
+Ran 3 tests in 0.009s
 
 OK

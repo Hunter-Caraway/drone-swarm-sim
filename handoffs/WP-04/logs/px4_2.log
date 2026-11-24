@@ -14,6 +14,8 @@ env SYS_AUTOSTART: 4001
 INFO  [param] selected parameter default file parameters.bson
 INFO  [param] selected parameter backup file parameters_backup.bson
   SYS_AUTOCONFIG: curr: 0 -> new: 1
+  SIM_BAT_MIN_PCT: curr: 50.0000 -> new: 100.0000
+  SIM_BAT_DRAIN: curr: 60.0000 -> new: 86400.0000
   MAV_SYS_ID: curr: 1 -> new: 3
   UXRCE_DDS_KEY: curr: 1 -> new: 3
   SYS_AUTOSTART: curr: 0 -> new: 4001
@@ -36,26 +38,27 @@ INFO  [init] Gazebo world is ready
 INFO  [init] Spawning model at position: 11.0 -22.0 0.3
 INFO  [init] Spawning model
 INFO  [gz_bridge] world: rubble_district, model: x500_2
-INFO  [lockstep_scheduler] setting initial absolute time to 25656000 us
+INFO  [lockstep_scheduler] setting initial absolute time to 25352000 us
 INFO  [commander] LED: open /dev/led0 failed (22)
 WARN  [health_and_arming_checks] Preflight Fail: ekf2 missing data
 WARN  [health_and_arming_checks] Preflight Fail: No connection to the ground control station	
 INFO  [uxrce_dds_client] init UDP agent IP:127.0.0.1, port:8888
-INFO  [tone_alarm] home set
 INFO  [mavlink] mode: Normal, data rate: 4000000 B/s on udp port 18572 remote port 14550
 INFO  [mavlink] mode: Onboard, data rate: 4000000 B/s on udp port 14582 remote port 14542
 INFO  [mavlink] mode: Onboard, data rate: 4000 B/s on udp port 14282 remote port 14032
 INFO  [mavlink] mode: Gimbal, data rate: 400000 B/s on udp port 13032 remote port 13282
 INFO  [logger] logger started (mode=all)
 INFO  [logger] Start file log (type: full)
-INFO  [logger] [logger] ./log/2026-11-24/20_36_09.ulg	
-INFO  [logger] Opened full log file: ./log/2026-11-24/20_36_09.ulg
+INFO  [logger] [logger] ./log/2026-11-24/22_26_44.ulg	
+INFO  [logger] Opened full log file: ./log/2026-11-24/22_26_44.ulg
 INFO  [mavlink] MAVLink only on localhost (set param MAV_{i}_BROADCAST = 1 to enable network)
 INFO  [mavlink] MAVLink only on localhost (set param MAV_{i}_BROADCAST = 1 to enable network)
 INFO  [px4] Startup script returned successfully
+INFO  [tone_alarm] home set
+WARN  [health_and_arming_checks] Preflight Fail: No connection to the ground control station	
 INFO  [mavlink] partner IP: 127.0.0.1
 INFO  [commander] [32mReady for takeoff![0m
-INFO  [uxrce_dds_client] synchronized with time offset 1795552543430136us
+INFO  [uxrce_dds_client] synchronized with time offset 1795559178702501us
 INFO  [uxrce_dds_client] successfully created rt/uav_3/fmu/out/register_ext_component_reply data writer, topic id: 198
 INFO  [uxrce_dds_client] successfully created rt/uav_3/fmu/out/arming_check_request data writer, topic id: 17
 INFO  [uxrce_dds_client] successfully created rt/uav_3/fmu/out/mode_completed data writer, topic id: 150
@@ -90,22 +93,15 @@ WARN  [failsafe] Failsafe activated
 INFO  [tone_alarm] battery warning (fast)
 ERROR [flight_mode_manager] Matching flight task was not able to run, Nav state: 2, Task: 1
 INFO  [commander] Landing detected	
-WARN  [failsafe] Failsafe activated	
 INFO  [commander] Disarmed by landing	
 INFO  [tone_alarm] notify neutral
-INFO  [logger] closed logfile, bytes written: 7418037
-WARN  [health_and_arming_checks] Preflight Fail: Battery unhealthy
-WARN  [health_and_arming_checks] Preflight Fail: Battery unhealthy
-WARN  [commander] Arming denied: Resolve system health failures first	
-INFO  [tone_alarm] notify negative
-WARN  [commander] Arming denied: Resolve system health failures first	
-INFO  [tone_alarm] notify negative
-WARN  [commander] Arming denied: Resolve system health failures first	
-INFO  [tone_alarm] notify negative
-WARN  [commander] Arming denied: Resolve system health failures first	
-INFO  [tone_alarm] notify negative
-WARN  [commander] Arming denied: Resolve system health failures first	
-INFO  [tone_alarm] notify negative
-WARN  [commander] Arming denied: Resolve system health failures first	
-INFO  [tone_alarm] notify negative
-WARN  [health_and_arming_checks] Preflight Fail: Battery unhealthy
+INFO  [logger] closed logfile, bytes written: 6224720
+INFO  [commander] Armed by external command	
+INFO  [tone_alarm] arming warning
+INFO  [logger] Start file log (type: full)
+INFO  [logger] [logger] ./log/2026-11-24/22_27_15.ulg	
+INFO  [logger] Opened full log file: ./log/2026-11-24/22_27_15.ulg
+INFO  [commander] Takeoff detected	
+WARN  [failsafe] Failsafe activated	
+INFO  [tone_alarm] battery warning (fast)
+ERROR [flight_mode_manager] Matching flight task was not able to run, Nav state: 2, Task: 1

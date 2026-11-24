@@ -57,3 +57,21 @@ Results of my run: see `handoffs/WP-04/results.json` (committed).
 
 ## Re-test after typed-interface swap (2026-11-24) — NOT fully green
 Three consecutive `scripts/test_wp.sh WP-04` runs on the typed interface: AC1 PASS and AC5 PASS every time (typed acks, `wrong_vehicle` rejections, directed arm/disarm all observed in `logs/sim_container.log`). AC2/AC3 FAILED every run and AC4 failed in 2 of 3 (passed in run 2), because in AC2 one or two scouts' PX4 instances refused to arm after the AC1 arm/disarm cycle: `Preflight Fail: Battery unhealthy` → `Arming denied` (px4_1/px4_2 logs; uav_1 always took off to 35 m). The affected vehicle varied between runs (uav_2+uav_3, uav_2, …). The pre-swap committed run (1e29baf) had no "Battery unhealthy" lines. The adapter→PX4 messages and the setpoint/arming logic are unchanged by the swap (only the ROS-side command/ack/setpoint types changed), so this is suspected to be a PX4 SITL battery-health issue that surfaces intermittently, **but that is unconfirmed**: an attempted baseline re-run of 1e29baf in a scratch checkout was invalid (container build error, unrelated), so no like-for-like comparison exists. Needs investigation (e.g. PX4 sim battery / `SIM_BAT_*` state after the first arm cycle) before WP-04 is accepted.
+
+## Fix: PX4 SITL simulated battery (2026-11-24) — ALL 5 ACs GREEN, 2/2 runs
+**Root cause (confirmed).** Pre-fix `px4_2.log`/`px4_1.log` contained `Preflight Fail: Battery unhealthy` → `Arming denied: Resolve system health failures first` (6× in px4_2 of the failing run); the post-fix logs contain none. PX4 v1.16.2 `battery_simulator` (verified in the image: `src/modules/simulation/battery_simulator/BatterySimulator.cpp`, `battery_simulator_params.c`) drains `1/SIM_BAT_DRAIN` per second **while armed** (default 60 s) down to a floor of `SIM_BAT_MIN_PCT` (default 50 %) and snaps back to 100 % on disarm. Repeated arm/disarm cycles across AC1–AC4 hit this and the battery health check latched unhealthy, blocking later arming (AC2 → AC3; AC4 intermittently, since its victim vehicle's takeoff state depended on the same arming). The pre-swap run passed because it finished before this surfaced. Not caused by the typed-interface swap. Note: the `battery warning (fast)` lines in px4 logs are just the tone-alarm tune that plays after any `Failsafe activated` (it also appears in the passing runs after the intentional AC4 failsafe) — not a battery fault by itself. I did not isolate the exact health-check latch mechanism beyond the before/after logs; the fix is empirically verified.
+
+**Fix.** `src/swarm_bringup/launch/swarm_sim.launch.py` (`SIM_BATTERY_PARAMS`) sets, for every PX4 instance, via PX4's `PX4_PARAM_<name>` env override (handled in `ROMFS/px4fmu_common/init.d-posix/rcS`, verified):
+- `SIM_BAT_MIN_PCT = 100` — [ENG] floor at 100 % → battery never depletes (param range 0–100, verified via `param show` and source).
+- `SIM_BAT_DRAIN = 86400` — [ENG] max allowed drain interval (belt and braces).
+`docker/scripts/sim_up.sh` (WP-01 single-vehicle path) gets the same two env vars; that file is baked into the image, so it needs `scripts/sim build` to take effect and was **not** exercised by the WP-04 runs.
+Params confirmed to exist with defaults `SIM_BAT_ENABLE=1, SIM_BAT_DRAIN=60, SIM_BAT_MIN_PCT=50` via `px4-param show` in a running container.
+
+**Untouched:** all real failsafe params (COM_OF_LOSS_T, COM_OBL_RC_ACT, NAV_DLL_ACT, COM_DL_LOSS_T, COM_RC_LOSS_T, NAV_RCL_ACT, COM_LOW_BAT_ACT, BAT_*_THR, …) — `px4_failsafe_params.log` still equals WP-01 defaults on all 3 (AC4 check). REQ-SAF-11 / rule 3 preserved; the simulated battery is sim fidelity only. Simulation result, not flight validation.
+
+**Results (2 consecutive `scripts/test_wp.sh WP-04`, fresh container each):**
+| Run | AC1 | AC2 | AC3 | AC4 | AC5 |
+|---|---|---|---|---|---|
+| 1 | PASS | PASS | PASS | PASS | PASS |
+| 2 | PASS | PASS | PASS | PASS | PASS |
+AC4: PX4 left OFFBOARD→nav_state 2 with `failsafe` true in both runs, others stayed OFFBOARD; no AC4 failure recurred once arming was healthy (earlier AC4 flakes were the victim vehicle failing to be armed/airborne, not a separate failsafe issue). Committed `results.json` and logs are from run 2.

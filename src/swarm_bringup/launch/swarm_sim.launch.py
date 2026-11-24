@@ -20,6 +20,12 @@ EXTRA_PLUGINS = [("gz-sim-contact-system", "gz::sim::systems::Contact"),
                  ("gz-sim-air-speed-system", "gz::sim::systems::AirSpeed"),
                  ("gz-sim-apply-link-wrench-system", "gz::sim::systems::ApplyLinkWrench"),
                  ("gz-sim-magnetometer-system", "gz::sim::systems::Magnetometer")]
+# Simulated-battery fidelity (NOT a flight-safety param; real failsafe params COM_OF_LOSS_T/COM_OBL_RC_ACT/NAV_DLL_ACT/COM_DL_LOSS_T/COM_RC_LOSS_T/
+# NAV_RCL_ACT/COM_LOW_BAT_ACT/BAT_*_THR are untouched). PX4 v1.16.2 battery_simulator drains 1/SIM_BAT_DRAIN per second while armed (default 60 s) down
+# to a floor of SIM_BAT_MIN_PCT (default 50 %), which in multi-arm/disarm test runs ended in "battery warning" -> "Preflight Fail: Battery unhealthy"
+# -> "Arming denied". Pin the simulated battery at 100 % and slow the drain to the param max (86400 s). Applied to every vehicle via PX4's
+# documented PX4_PARAM_<name> env override in rcS. [ENG]
+SIM_BATTERY_PARAMS = {"PX4_PARAM_SIM_BAT_MIN_PCT": "100", "PX4_PARAM_SIM_BAT_DRAIN": "86400"}
 STAGGER_S = 8.0   # [ENG] seconds between PX4 instance starts (WP-01 sim_up.sh value)
 
 
@@ -53,7 +59,7 @@ def _setup(context):
         rw = f"{rootfs}/instance_{v.px4_instance}"; os.makedirs(rw, exist_ok=True)
         x, y, z = v.spawn_xyz
         env = {"PX4_UXRCE_DDS_NS": v.namespace.lstrip("/"), "PX4_GZ_STANDALONE": "1", "PX4_GZ_WORLD": m.world_name,
-               "PX4_SYS_AUTOSTART": str(m.px4_autostart), "PX4_SIM_MODEL": m.px4_model, "PX4_GZ_MODEL_POSE": f"{x},{y},{z},0,0,0"}
+               "PX4_SYS_AUTOSTART": str(m.px4_autostart), "PX4_SIM_MODEL": m.px4_model, "PX4_GZ_MODEL_POSE": f"{x},{y},{z},0,0,0", **SIM_BATTERY_PARAMS}
         acts.append(TimerAction(period=t, actions=[proc(f"px4_{v.px4_instance}", f"{px4}/bin/px4 -i {v.px4_instance} -d {px4}/etc", env=env, cwd=rw)]))
         t += STAGGER_S
     acts.append(TimerAction(period=t, actions=[proc("gcs_heartbeat", f"python3 /opt/swarm_scripts/gcs_heartbeat.py {len(m.vehicles)}")]))
