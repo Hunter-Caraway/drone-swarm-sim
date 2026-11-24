@@ -24,7 +24,10 @@ EMBED_PROVIDER = os.environ.get("VANE_EMBED_PROVIDER", "Transformers")
 EMBED_MODEL = os.environ.get("VANE_EMBED_MODEL", "Xenova/all-MiniLM-L6-v2")
 
 
-def _request(path, body=None, timeout=600):
+TIMEOUT_S = int(os.environ.get("VANE_TIMEOUT_S", "240"))
+
+
+def _request(path, body=None, timeout=30):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(
         VANE_URL + path, data=data, headers={"Content-Type": "application/json"}
@@ -44,16 +47,23 @@ def provider_ids():
 
 def query(question, mode, sources):
     chat_id, embed_id = provider_ids()
-    result = _request(
-        "/api/search",
-        {
-            "query": question,
-            "sources": sources,
-            "optimizationMode": mode,
-            "chatModel": {"providerId": chat_id, "key": CHAT_MODEL},
-            "embeddingModel": {"providerId": embed_id, "key": EMBED_MODEL},
-        },
-    )
+    body = {
+        "query": question,
+        "sources": sources,
+        "optimizationMode": mode,
+        "chatModel": {"providerId": chat_id, "key": CHAT_MODEL},
+        "embeddingModel": {"providerId": embed_id, "key": EMBED_MODEL},
+    }
+    # gpt-oss occasionally emits a malformed tool call and Vane never responds,
+    # so use a bounded timeout and retry once before giving up.
+    for attempt in (1, 2):
+        try:
+            result = _request("/api/search", body, timeout=TIMEOUT_S)
+            break
+        except TimeoutError:
+            if attempt == 2:
+                raise
+            print(f"Vane timed out after {TIMEOUT_S}s; retrying once...", file=sys.stderr)
     refs = []
     for src in result.get("sources", []):
         meta = src.get("metadata", {})
@@ -96,7 +106,10 @@ def main():
     try:
         answer, refs = query(args.question, args.mode, args.sources)
     except OSError as exc:
-        sys.exit(f"Vane unreachable at {VANE_URL}: {exc} (is the `vane` container running?)")
+        sys.exit(
+            f"Vane query failed ({exc}). Treat the fact as UNVERIFIED / [OPEN]. "
+            f"Check `docker ps` for the `vane` container, or rephrase the question."
+        )
 
     if args.json:
         print(json.dumps({"answer": answer, "sources": refs}, indent=2))
