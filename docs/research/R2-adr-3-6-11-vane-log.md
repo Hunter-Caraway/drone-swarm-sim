@@ -49,3 +49,24 @@
 - Planning: http://idm-lab.org/bib/abstracts/papers/aaai02b.pdf (D\* Lite) ·
   https://doi.org/10.1109/TSSC.1968.300136 (A\*) · https://arxiv.org/abs/1105.1186 (RRT\*) ·
   https://arxiv.org/abs/1404.2334 (Informed RRT\*) · https://docs.nav2.org/
+
+## Coordinator verification via GitHub `git ls-remote` (2026-11-24)
+Because Vane's web search returned nothing, the coordinator (Opus) verified package
+availability directly against GitHub refs — the method that worked for the WP-01 XRCE pin.
+This is primary-source verification of *existence of a ROS 2 port*, NOT of a clean build on
+the pinned Jazzy+PX4 container (that remains a WP-00 / WP-20 spike; R13/R18).
+
+| Package | Finding (refs) | Effect on ADR |
+|---|---|---|
+| Nav2 `ros-navigation/navigation2` | **`jazzy` branch exists** (+ humble/iron) | ADR-11: borrowing Nav2's inflation-layer concept is viable on Jazzy. [VALIDATE]→supported |
+| FAST_LIO `hku-mars/FAST_LIO` | **`ROS2` branch exists** | ADR-6: a FAST-LIO2 ROS 2 port exists; Jazzy+PX4 fusion still a WP-20 spike (R18). [VALIDATE] stands |
+| LIO-SAM `TixiaoShan/LIO-SAM` | **`ros2` branch exists** | ADR-6: alternative LIO has a ROS 2 port. [VALIDATE] stands for Jazzy+PX4 |
+| OctoMap `OctoMap/octomap_mapping` | generic **`ros2` branch** (no jazzy-tagged branch) | ADR-3: OctoMap ROS 2 support exists; exact Jazzy packaging/build unconfirmed. [VALIDATE] stands |
+| `iory/octomap_server2` | no matching heads returned (repo/branch unconfirmed) | ADR-3: this specific port stays [OPEN]; prefer verifying `ros-jazzy-octomap*` binaries in WP-00 |
+| nvblox `NVIDIA-ISAAC-ROS/isaac_ros_nvblox` | `main` + Isaac-ROS version tags only; Isaac-ROS/GPU-coupled | ADR-3: supports rejecting nvblox as primary (couples to GPU gate ADR-10) |
+| voxblox `ethz-asl/voxblox` | only `devel/*` branches, **no ros2/jazzy** | ADR-3: supports rejecting voxblox as primary (ROS 2/Jazzy maturity) |
+
+**Net:** the two *rejections* in ADR-3 (nvblox, voxblox) are now empirically supported; Nav2's
+Jazzy availability for ADR-11 is confirmed; the LIO ROS 2 ports for ADR-6 exist. The remaining
+[VALIDATE] items are all "builds/fuses cleanly on the pinned versions", which are WP-00/WP-20
+spikes by design — not guesswork in the ADR.
