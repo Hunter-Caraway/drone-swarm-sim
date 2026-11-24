@@ -1,5 +1,5 @@
 
-added 4 packages, and audited 5 packages in 491ms
+added 4 packages, and audited 5 packages in 434ms
 
 found 0 vulnerabilities
 npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
