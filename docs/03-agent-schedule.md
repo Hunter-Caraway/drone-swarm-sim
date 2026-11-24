@@ -15,7 +15,8 @@ How work packages from [`02-execution-plan.md`](02-execution-plan.md) flow throu
 Dispatch notes:
 - Sonnet 5.5 runs via native subagent (same provider) or `delegate_task` when worktree isolation is needed (it is, for parallel WPs). Ollama and Codex run via `delegate_task` with `target.options` for model/effort. Call `orchestrator_capabilities` once before the first dispatch and confirm `gpt-oss:20b` and Codex Luna are available; if not, **stop and tell the user** — do not substitute models.
 - `gpt-oss:20b` has a small context: give it only the brief's §Test Commands, the script path, and the report template. Never the whole doc set.
-- Perplexity is **not available** in this workspace. External research (doc 04) is a user-supplied input, not an agent stage.
+- Perplexity is **not available** in this workspace. External research is a user-supplied input, not an agent stage. First input received: [`research/R1-perplexity-reference.md`](research/R1-perplexity-reference.md).
+- Reviewer (Codex Luna) also checks basis tags: a new default must be tagged `[ENG]`/`[OPEN]`, never presented as research-established.
 
 ## 2. Per-WP pipeline and handoff artifacts
 
@@ -49,15 +50,17 @@ Concurrency cap: **3 implementers** at a time, disjoint file scopes. Testing run
 
 | Batch | WPs (parallel) | Gate to start | Notes |
 |---|---|---|---|
-| B0 | WP-00 (Opus + user) | — | Research checklist (external Perplexity) + ADRs. B1 may start WP-02/03 in parallel; WP-01 uses provisional pins if B0 is open. |
-| **B1** | **WP-01, WP-02, WP-03** | B0 started; provisional pins accepted for WP-01 | Disjoint scopes: `docker/ scripts/` · `swarm_interfaces/` · `swarm_world/` |
-| B2 | WP-04, WP-05, WP-06 | WP-01 + WP-02 ACCEPT (WP-03 for WP-04) | WP-05/06 can use mocks |
-| B3 | WP-07, WP-08, WP-10 | WP-04 ACCEPT | WP-09 follows WP-07 |
-| B4 | WP-09, WP-11, WP-12 | WP-07 ACCEPT (+ WP-08 for WP-11) | |
-| B5 | WP-13 → WP-14 | WP-11 + WP-12 ACCEPT | Sequential; WP-14 consumes envelope API |
-| B6 | WP-15, WP-16 | WP-14 ACCEPT | Shared code in `swarm_agent`; split file scopes carefully |
-| B7 | WP-17 → WP-18 | WP-10, WP-15, WP-16 ACCEPT | E2E suite last |
-| B8 | WP-19 | WP-18 ACCEPT | |
+| B0 | WP-00 (Opus + user) | — | Research input R1 **received** (Perplexity, 2026-11-24; citations not re-verified here). Remaining: version-specific checks (doc 04) + ADR-1..10. |
+| **B1** | **WP-01, WP-02, WP-03** — dispatch **brief r1** | B0 started; provisional pins accepted for WP-01 | Disjoint scopes: `docker/ scripts/` · `src/swarm_interfaces/` · `src/swarm_world/`. r1 supersedes r0 (doc 01 v0.2). |
+| B2 | WP-04, WP-05, WP-06 | WP-01 + WP-02 ACCEPT (WP-03 for WP-04) | WP-05/06 use mocks |
+| B2b | WP-22 | WP-03 + WP-04 ACCEPT | Eval recorder early so later ACs can compare with truth |
+| B3 | WP-07, WP-08, WP-10 | WP-04 + WP-05 ACCEPT | WP-10 early per R1 sequence (Manual Leader/deadman before autonomy) |
+| B4 | WP-20 → WP-09, WP-12 | WP-07 ACCEPT | WP-09 needs WP-20 |
+| B5 | WP-11 → WP-21 | WP-09 + WP-08 ACCEPT | Planner consumes map |
+| B6 | WP-13 → WP-14 | WP-21 + WP-12 + WP-22 ACCEPT | Sequential |
+| B7 | WP-15, WP-16 | WP-14 ACCEPT | Scopes: `swarm_agent` (15) · `swarm_authority` (16) |
+| B8 | WP-17 → WP-18 | WP-06, WP-10, WP-15, WP-16 ACCEPT | E2E last |
+| B9 | WP-19 | WP-18 ACCEPT | |
 
 Testing queue per batch: tester runs WPs in brief-id order; each test run starts from `scripts/sim down && scripts/sim up` clean state.
 
