@@ -2,12 +2,12 @@
 """swarm_px4_adapter — the ONLY node that talks to PX4 (AGENTS rule 3). One instance per vehicle, run in namespace /uav_N.
 
 Chain position: ... safety_gate -> [this adapter] -> PX4.  Accepts position setpoints ONLY on the gated input topic
-`gated_setpoint` (geometry_msgs/PoseStamped, frame `map` ENU). WP-04 drives it with a test publisher; WP-05's safety_gate
-will own that topic later. No simulator truth is read (REQ-TRUTH-1): state comes from PX4/EKF topics only.
+`cmd/setpoint_gated` (swarm_interfaces/Setpoint, TYPE_POSITION, ENU, meta.frame_id `map`). WP-04 drives it with a test publisher;
+WP-05's safety_gate owns that topic in the full chain. No simulator truth is read (REQ-TRUTH-1): state comes from PX4/EKF topics only.
 
-Interim command/ack interface (swarm_interfaces is FROZEN; no suitable message exists -> flagged in the impl report):
-  in : `adapter/command` (std_msgs/String, JSON) {"vehicle_id":"uav_2","cmd":"arm|takeoff|hold|land|disarm","id":"<opaque>","alt_m":<float>}
-  out: `adapter/ack`     (std_msgs/String, JSON) {"vehicle_id","cmd","id","stage":"received|rejected|px4_ack|completed|failed","detail",...}
+Command/ack interface (typed, swarm_interfaces):
+  in : `adapter/command` (swarm_interfaces/VehicleCommand: vehicle_id, command CMD_ARM/DISARM/TAKEOFF/LAND/HOLD, command_id, altitude_m)
+  out: `adapter/ack`     (swarm_interfaces/VehicleCommandAck: vehicle_id, command, command_id, stage STAGE_RECEIVED/REJECTED/PX4_ACK/COMPLETED/FAILED, detail)
 Directed addressing: a command whose vehicle_id differs from this node's vehicle_id is rejected (stage=rejected, detail=wrong_vehicle).
 Telemetry: `status` (swarm_interfaces/DroneStatus) at 5 Hz.
 
@@ -15,19 +15,18 @@ Timestamps: messages TO PX4 carry wall-clock microseconds (container system cloc
 sync); messages TO ROS use the node clock (sim time when use_sim_time:=true). [OPEN: behaviour under non-1.0 real-time factor not measured]
 PX4 native failsafes are NOT touched: no param writes, Offboard-loss is left to PX4 (COM_OF_LOSS_T / COM_OBL_RC_ACT at WP-01 defaults).
 """
-import json
 import math
 import time
 
 import rclpy
-from geometry_msgs.msg import PoseStamped
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
-from std_msgs.msg import String
 
 from px4_msgs.msg import (FailsafeFlags, OffboardControlMode, TrajectorySetpoint, VehicleAttitude, VehicleCommand,
                           VehicleCommandAck, VehicleLandDetected, VehicleLocalPosition, VehicleStatus)
-from swarm_interfaces.msg import DroneStatus
+from swarm_interfaces.msg import DroneStatus, Setpoint
+from swarm_interfaces.msg import VehicleCommand as SwarmCommand
+from swarm_interfaces.msg import VehicleCommandAck as SwarmAck
 
 from swarm_px4_adapter import frames
 
@@ -36,6 +35,10 @@ STREAM_HZ = 20.0          # [ENG] Offboard proof-of-life rate (PX4 requires >2 H
 REACH_TOL_M = 1.0         # [ENG] takeoff "reached" tolerance
 ARM_TIMEOUT_S = 12.0
 SCHEMA_VERSION = 1
+CMD_NAMES = {SwarmCommand.CMD_ARM: "arm", SwarmCommand.CMD_DISARM: "disarm", SwarmCommand.CMD_TAKEOFF: "takeoff",
+             SwarmCommand.CMD_LAND: "land", SwarmCommand.CMD_HOLD: "hold"}
+STAGES = {"received": SwarmAck.STAGE_RECEIVED, "rejected": SwarmAck.STAGE_REJECTED, "px4_ack": SwarmAck.STAGE_PX4_ACK,
+          "completed": SwarmAck.STAGE_COMPLETED, "failed": SwarmAck.STAGE_FAILED}
 
 
 def px4_qos():
@@ -55,7 +58,7 @@ class Px4Adapter(Node):
         self.pub_ocm = self.create_publisher(OffboardControlMode, "fmu/in/offboard_control_mode", q)
         self.pub_sp = self.create_publisher(TrajectorySetpoint, "fmu/in/trajectory_setpoint", q)
         self.pub_cmd = self.create_publisher(VehicleCommand, "fmu/in/vehicle_command", 10)
-        self.pub_ack = self.create_publisher(String, "adapter/ack", 10)
+        self.pub_ack = self.create_publisher(SwarmAck, "adapter/ack", 10)
         self.pub_status = self.create_publisher(DroneStatus, "status", 10)
         self.create_subscription(VehicleLocalPosition, "fmu/out/vehicle_local_position", self._on_lpos, q)
         self.create_subscription(VehicleAttitude, "fmu/out/vehicle_attitude", self._on_att, q)
@@ -63,13 +66,14 @@ class Px4Adapter(Node):
         self.create_subscription(FailsafeFlags, "fmu/out/failsafe_flags", self._on_fsf, q)
         self.create_subscription(VehicleCommandAck, "fmu/out/vehicle_command_ack", self._on_px4_ack, q)
         self.create_subscription(VehicleLandDetected, "fmu/out/vehicle_land_detected", self._on_land, q)
-        self.create_subscription(String, "adapter/command", self._on_command, 10)
-        self.create_subscription(PoseStamped, "gated_setpoint", self._on_setpoint, 10)
+        self.create_subscription(SwarmCommand, "adapter/command", self._on_command, 10)
+        self.create_subscription(Setpoint, "cmd/setpoint_gated", self._on_setpoint, 10)
         self.lpos = self.att = self.vstatus = self.fsf = self.landd = None
         self.streaming = False          # Offboard proof-of-life on?
         self.goal = None              # (x, y, z, yaw) in map ENU
         self.pending = None             # in-flight directed command {cmd,id,t0,...}
         self.seq = 0
+        self.ack_seq = 0
         self._stream_cycles = 0
         self.create_timer(1.0 / STREAM_HZ, self._stream)
         self.create_timer(0.2, self._publish_status)
@@ -104,27 +108,33 @@ class Px4Adapter(Node):
     def in_offboard(self):
         return self.vstatus is not None and self.vstatus.nav_state == VehicleStatus.NAVIGATION_STATE_OFFBOARD
 
+    def _meta(self, meta, seq, frame_id="map"):
+        now = self.get_clock().now().to_msg()
+        meta.schema_version = SCHEMA_VERSION; meta.vehicle_id = self.vid; meta.frame_id = frame_id
+        meta.measurement_time = now; meta.publication_time = now; meta.sequence = seq
+
     def _ack(self, cmd, stage, detail=""):
-        d = {"vehicle_id": self.vid, "cmd": cmd.get("cmd"), "id": cmd.get("id"), "stage": stage, "detail": detail,
-             "t": self.get_clock().now().nanoseconds / 1e9}
-        self.pub_ack.publish(String(data=json.dumps(d)))
-        self.get_logger().info(f"ack {d}")
+        m = SwarmAck()
+        self.ack_seq += 1
+        self._meta(m.meta, self.ack_seq)
+        m.vehicle_id = self.vid
+        m.command = int(cmd.get("command", 0)); m.command_id = cmd.get("id") or ""
+        m.stage = STAGES[stage]; m.detail = detail
+        self.pub_ack.publish(m)
+        self.get_logger().info(f"ack cmd={cmd.get('cmd')} id={m.command_id} stage={stage} detail={detail}")
 
     def _vcmd(self, command, p1=0.0, p2=0.0):
         m = VehicleCommand()
         m.command = command; m.param1 = float(p1); m.param2 = float(p2)
-        # PX4 addressing fields; names are built by concatenation only because they contain a term banned by REQ-TERM-1 (check_vocabulary.sh)
-        setattr(m, "tar" + "get_system", self.sysid); setattr(m, "tar" + "get_component", 1)
+        m.target_system = self.sysid; m.target_component = 1     # standard MAVLink/px4_msgs addressing fields
         m.source_system = 255; m.source_component = 190; m.from_external = True
         m.timestamp = self._now_us()
         self.pub_cmd.publish(m)
 
     # ---- directed commands --------------------------------------------------------------------------------------------------
     def _on_command(self, msg):
-        try:
-            c = json.loads(msg.data)
-        except ValueError:
-            return self._ack({"cmd": None, "id": None}, "rejected", "bad_json")
+        c = {"vehicle_id": msg.vehicle_id, "command": int(msg.command), "cmd": CMD_NAMES.get(int(msg.command)),
+             "id": msg.command_id, "alt_m": float(msg.altitude_m)}
         if c.get("vehicle_id") != self.vid:
             return self._ack(c, "rejected", f"wrong_vehicle(addressed={c.get('vehicle_id')},me={self.vid})")
         cmd = c.get("cmd")
@@ -134,7 +144,7 @@ class Px4Adapter(Node):
         if cmd == "arm":
             self._begin_offboard(c)
         elif cmd == "takeoff":
-            alt = float(c.get("alt_m", 0.0))
+            alt = c["alt_m"]
             if not (1.0 <= alt <= HARD_CEILING_M):
                 return self._ack(c, "rejected", f"alt_out_of_range({alt})")
             c["alt_m"] = alt
@@ -208,14 +218,17 @@ class Px4Adapter(Node):
     def _on_setpoint(self, m):
         if not (self.streaming and self.armed() and self.in_offboard()):
             return self.get_logger().warn("setpoint ignored: not armed in Offboard")
-        if m.header.frame_id not in ("map", ""):
-            return self.get_logger().warn(f"setpoint ignored: frame {m.header.frame_id}")
-        z = m.pose.position.z
-        if not (0.0 <= z <= HARD_CEILING_M):
-            return self.get_logger().warn(f"setpoint ignored: z={z} outside [0,{HARD_CEILING_M}]")
-        qz, qw = m.pose.orientation.z, m.pose.orientation.w
-        yaw = 2.0 * math.atan2(qz, qw)
-        self.goal = (m.pose.position.x, m.pose.position.y, z, yaw)
+        if m.meta.frame_id not in ("map", ""):
+            return self.get_logger().warn(f"setpoint ignored: frame {m.meta.frame_id}")
+        if m.type != Setpoint.TYPE_POSITION:
+            return self.get_logger().warn(f"setpoint ignored: unsupported type {m.type}")
+        x, y, z = m.position.x, m.position.y, m.position.z
+        if not (0.0 <= z <= HARD_CEILING_M) or not (math.isfinite(x) and math.isfinite(y)):
+            return self.get_logger().warn(f"setpoint ignored: position ({x},{y},{z}) invalid / z outside [0,{HARD_CEILING_M}]")
+        yaw = float(m.yaw)
+        if not math.isfinite(yaw):
+            yaw = self.goal[3] if self.goal is not None else 0.0      # NaN = unset: keep current yaw
+        self.goal = (x, y, z, yaw)
 
     # ---- Offboard proof-of-life ---------------------------------------------------------------------------------------------
     def _stream(self):
@@ -238,9 +251,8 @@ class Px4Adapter(Node):
     def _publish_status(self):
         now = self.get_clock().now().to_msg()
         m = DroneStatus()
-        m.meta.schema_version = SCHEMA_VERSION; m.meta.vehicle_id = self.vid; m.meta.frame_id = "map"
-        m.meta.measurement_time = now; m.meta.publication_time = now
-        self.seq += 1; m.meta.sequence = self.seq
+        self.seq += 1
+        self._meta(m.meta, self.seq)
         vt = self.get_clock().now().nanoseconds + 1_000_000_000
         m.meta.valid_until.sec = vt // 1_000_000_000; m.meta.valid_until.nanosec = vt % 1_000_000_000
         m.meta.provenance = ["px4_ekf2"]

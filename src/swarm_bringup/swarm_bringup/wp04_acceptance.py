@@ -2,7 +2,7 @@
 """WP-04 in-sim acceptance driver (AC1-AC4). Run inside the sim container: `wp04_acceptance <ac1|ac2|ac3|ac4|params>`.
 
 Acts as a stand-in for the future safety_gate: it publishes directed commands to `/uav_N/adapter/command` and position setpoints to
-`/uav_N/gated_setpoint`. It observes via the adapters' `/uav_N/status` (estimator-derived) and PX4 `fmu/out/*` topics. It never reads
+`/uav_N/cmd/setpoint_gated`. It observes via the adapters' `/uav_N/status` (estimator-derived) and PX4 `fmu/out/*` topics. It never reads
 Gazebo truth or /sim/*. Prints `ACn_OK ...` / `ACn_FAIL ...` plus an `EVIDENCE {json}` line; exit code 0 only on OK.
 Thresholds are [ENG] (not research-established): reach tolerance 1.0 m, arm/takeoff timeouts, settle windows.
 """
@@ -13,16 +13,18 @@ import sys
 import time
 
 import rclpy
-from geometry_msgs.msg import PoseStamped
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
-from std_msgs.msg import String
 
 from px4_msgs.msg import FailsafeFlags, VehicleStatus
 from swarm_bringup import manifest as mf
-from swarm_interfaces.msg import DroneStatus
+from swarm_interfaces.msg import DroneStatus, Setpoint, VehicleCommand, VehicleCommandAck
 
 TOL_M = 1.0
+CMD = {"arm": VehicleCommand.CMD_ARM, "disarm": VehicleCommand.CMD_DISARM, "takeoff": VehicleCommand.CMD_TAKEOFF,
+       "land": VehicleCommand.CMD_LAND, "hold": VehicleCommand.CMD_HOLD}
+STAGE = {"received": VehicleCommandAck.STAGE_RECEIVED, "rejected": VehicleCommandAck.STAGE_REJECTED, "px4_ack": VehicleCommandAck.STAGE_PX4_ACK,
+         "completed": VehicleCommandAck.STAGE_COMPLETED, "failed": VehicleCommandAck.STAGE_FAILED}
 MANIFEST = os.environ.get("MANIFEST", "/opt/swarm_repo/config/vehicles.yaml")
 
 
@@ -35,13 +37,13 @@ class Driver(Node):
         self.cmd_pub, self.sp_pub = {}, {}
         for v in m.vehicles:
             n = v.namespace
-            self.cmd_pub[v.id] = self.create_publisher(String, f"{n}/adapter/command", 10)
-            self.sp_pub[v.id] = self.create_publisher(PoseStamped, f"{n}/gated_setpoint", 10)
+            self.cmd_pub[v.id] = self.create_publisher(VehicleCommand, f"{n}/adapter/command", 10)
+            self.sp_pub[v.id] = self.create_publisher(Setpoint, f"{n}/cmd/setpoint_gated", 10)
             self.acks[v.id] = []
             self.create_subscription(DroneStatus, f"{n}/status", lambda msg, i=v.id: self.status.__setitem__(i, msg), 10)
             self.create_subscription(VehicleStatus, f"{n}/fmu/out/vehicle_status_v1", lambda msg, i=v.id: self.vstat.__setitem__(i, msg), q)
             self.create_subscription(FailsafeFlags, f"{n}/fmu/out/failsafe_flags", lambda msg, i=v.id: self.fsf.__setitem__(i, msg), q)
-            self.create_subscription(String, f"{n}/adapter/ack", lambda msg, i=v.id: self.acks[i].append(json.loads(msg.data)), 10)
+            self.create_subscription(VehicleCommandAck, f"{n}/adapter/ack", lambda msg, i=v.id: self.acks[i].append(msg), 10)
 
     def spin(self, secs):
         end = time.time() + secs
@@ -57,10 +59,14 @@ class Driver(Node):
         return False
 
     def send(self, to_topic_vid, vehicle_id, cmd, cid, **kw):
-        self.cmd_pub[to_topic_vid].publish(String(data=json.dumps({"vehicle_id": vehicle_id, "cmd": cmd, "id": cid, **kw})))
+        m = VehicleCommand()
+        m.meta.vehicle_id = "wp04_acceptance"; m.meta.frame_id = "map"
+        m.vehicle_id = vehicle_id; m.command = CMD[cmd]; m.command_id = cid
+        m.altitude_m = float(kw.get("alt_m", 0.0))
+        self.cmd_pub[to_topic_vid].publish(m)
 
     def ack_stage(self, vid, cid, stage):
-        return [a for a in self.acks[vid] if a.get("id") == cid and a.get("stage") == stage]
+        return [a for a in self.acks[vid] if a.command_id == cid and a.stage == STAGE[stage]]
 
     def armed(self, vid):
         return vid in self.vstat and self.vstat[vid].arming_state == VehicleStatus.ARMING_STATE_ARMED
@@ -110,7 +116,7 @@ def ac1(d):
         done = d.wait(lambda: bool(d.ack_stage(k, cid, "completed")), 30)
         d.spin(2.0)
         others_armed = [j for j in ids if j != k and d.armed(j)]
-        others_acked = [j for j in ids if j != k and any(a.get("id") == cid for a in d.acks[j])]
+        others_acked = [j for j in ids if j != k and any(a.command_id == cid for a in d.acks[j])]
         c = {"directed_arm": k, "completed": done, "addressed_armed": d.armed(k), "others_armed": others_armed, "others_acked": others_acked}
         ok &= done and d.armed(k) and not others_armed and not others_acked
         did = f"ac1-disarm-{k}"
@@ -165,8 +171,9 @@ def ac3(d):
     for v in d.m.vehicles:
         p = d.status[v.id].pose.position; dx, dy = offs[v.id]
         tgt[v.id] = (p.x + dx, p.y + dy, p.z)
-        msg = PoseStamped(); msg.header.frame_id = "map"
-        msg.pose.position.x, msg.pose.position.y, msg.pose.position.z = tgt[v.id]; msg.pose.orientation.w = 1.0
+        msg = Setpoint(); msg.meta.frame_id = "map"; msg.meta.vehicle_id = "wp04_acceptance"
+        msg.type = Setpoint.TYPE_POSITION; msg.yaw = float("nan")
+        msg.position.x, msg.position.y, msg.position.z = tgt[v.id]
         d.sp_pub[v.id].publish(msg)
     def reached():
         for v in d.m.vehicles:

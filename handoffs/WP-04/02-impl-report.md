@@ -20,14 +20,14 @@
 - **Frames:** `map`=ENU; each vehicle's PX4 local NED origin is its EKF start point = manifest spawn pose, so `map = spawn + ned_to_enu(local)`. Spawn pose is configuration, not simulator truth. Measured: reported pose within 0.05 m of spawn at rest. `alt_agl_m` = estimator z above the z=0 ground plane (REQ-W-8).
 - **PX4 topics (verified in container):** 1.16.2 puts live data on `fmu/out/vehicle_status_v1` (the unversioned `vehicle_status` topic exists but carried nothing for us); `vehicle_local_position` unversioned works. `px4-param --instance N` is needed to query instances > 0.
 - **Offboard:** adapter streams OffboardControlMode(position)+TrajectorySetpoint at 20 Hz only while "offboard_stream_on"; arm = stream ≥0.5 s → DO_SET_MODE offboard → ARM. All motion is Offboard. Hold = setpoint := current pose. Land = NAV_LAND. Timestamps to PX4 = wall µs (XRCE time-sync uses agent wall clock); to ROS = node (sim) clock. **[OPEN]** not tested at RTF ≠ 1.
-- **Gated input:** `/uav_N/gated_setpoint` (geometry_msgs/PoseStamped, `map`). Adapter rejects z outside [0, 50] as a sanity check [ENG]; real clamping is WP-05.
-- **Interim command/ack interface** (JSON on `std_msgs/String`: `/uav_N/adapter/command`, `/uav_N/adapter/ack`) because `swarm_interfaces` is frozen and has no suitable type. Commands carry `vehicle_id`; a mismatch is rejected (`wrong_vehicle`). **Needs an interface amendment decision before WP-05/WP-10 depend on it.**
+- **Gated input:** `/uav_N/cmd/setpoint_gated` (`swarm_interfaces/Setpoint`, TYPE_POSITION, ENU, `meta.frame_id=map`; yaw NaN = keep current). This is the canonical topic WP-05's `safety_gate` publishes. Adapter rejects z outside [0, 50] and non-finite x/y as a sanity check [ENG]; real clamping is WP-05. TYPE_VELOCITY is ignored (warn) for now.
+- **Command/ack (typed, WP-02a):** `/uav_N/adapter/command` (`swarm_interfaces/VehicleCommand`: vehicle_id, command CMD_ARM/DISARM/TAKEOFF/LAND/HOLD, command_id, altitude_m) and `/uav_N/adapter/ack` (`swarm_interfaces/VehicleCommandAck`: STAGE_RECEIVED/REJECTED/PX4_ACK/COMPLETED/FAILED + detail; Meta populated with vehicle_id, times, sequence). A vehicle_id mismatch is rejected (`STAGE_REJECTED`, detail `wrong_vehicle(...)`).
+- PX4 `target_system`/`target_component` fields are used directly; added to the REQ-TERM-1 allow-list (standard MAVLink names).
 - Thresholds (reach tol 1.0 m, 20 Hz, arm timeout 12 s, stagger 8 s) are `[ENG]`. Sim results are not flight validation.
 
 ## Deviations from brief
 | Item | Deviation | REQ id | Reason |
 |---|---|---|---|
-| Command/ack as JSON strings | not a typed `swarm_interfaces` msg | REQ-ID-4 | interfaces frozen; flagged |
 | Derived SDF with extra sensor plugins | launch-time copy of WP-03 world | — | WP-03 world read-only; needed for EKF |
 | `scripts/test_wp.sh` | no edit | — | already generic; maps WP-04 → `scripts/tests/wp-04.sh` |
 
@@ -54,3 +54,6 @@ docker ps --filter name=drone-swarm-sim -q   # must print nothing afterwards
 | AC5 | `logs/ac5_frames_unit.log` | 5 tests `OK` |
 
 Results of my run: see `handoffs/WP-04/results.json` (committed).
+
+## Re-test after typed-interface swap (2026-11-24) — NOT fully green
+Three consecutive `scripts/test_wp.sh WP-04` runs on the typed interface: AC1 PASS and AC5 PASS every time (typed acks, `wrong_vehicle` rejections, directed arm/disarm all observed in `logs/sim_container.log`). AC2/AC3 FAILED every run and AC4 failed in 2 of 3 (passed in run 2), because in AC2 one or two scouts' PX4 instances refused to arm after the AC1 arm/disarm cycle: `Preflight Fail: Battery unhealthy` → `Arming denied` (px4_1/px4_2 logs; uav_1 always took off to 35 m). The affected vehicle varied between runs (uav_2+uav_3, uav_2, …). The pre-swap committed run (1e29baf) had no "Battery unhealthy" lines. The adapter→PX4 messages and the setpoint/arming logic are unchanged by the swap (only the ROS-side command/ack/setpoint types changed), so this is suspected to be a PX4 SITL battery-health issue that surfaces intermittently, **but that is unconfirmed**: an attempted baseline re-run of 1e29baf in a scratch checkout was invalid (container build error, unrelated), so no like-for-like comparison exists. Needs investigation (e.g. PX4 sim battery / `SIM_BAT_*` state after the first arm cycle) before WP-04 is accepted.
