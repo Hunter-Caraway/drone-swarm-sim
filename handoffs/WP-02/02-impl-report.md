@@ -1,6 +1,6 @@
 # H2 Implementation Report — WP-02 (brief r1)
 
-- **Implementer:** Claude Sonnet 5.5 (medium) · **Branch/SHA:** `t3/implement-wp-02` @ see `git log` (commit "feat(WP-02): swarm_interfaces v0.2")
+- **Implementer:** Claude Sonnet 5.5 (medium) · **Branch/SHA:** `t3/implement-wp-02` @ HEAD of branch (see final message)
 
 ## Changes
 | Path | Change |
