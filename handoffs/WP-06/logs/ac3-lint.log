@@ -1,0 +1,30 @@
+ok: src/main.ts: no publish primitive
+ok: src/mock.ts: no publish primitive
+ok: src/panels.ts: no publish primitive
+ok: src/render.ts: no publish primitive
+ok: src/source.ts: no publish primitive
+ok: src/staleness.ts: no publish primitive
+ok: src/types.ts: no publish primitive
+ok: gateway publishes only /operator/request (literals: /operator/request, /operator/ack)
+ok: transport rejects any topic != gateway request topic
+ok: src/gateway.ts: no drone/PX4 topic pattern
+ok: src/main.ts: no drone/PX4 topic pattern
+ok: src/mock.ts: no drone/PX4 topic pattern
+ok: src/panels.ts: no drone/PX4 topic pattern
+ok: src/render.ts: no drone/PX4 topic pattern
+ok: src/source.ts: no drone/PX4 topic pattern
+ok: src/staleness.ts: no drone/PX4 topic pattern
+ok: src/types.ts: no drone/PX4 topic pattern
+ok: src/gateway.ts: vocabulary clean
+ok: src/main.ts: vocabulary clean
+ok: src/mock.ts: vocabulary clean
+ok: src/panels.ts: vocabulary clean
+ok: src/render.ts: vocabulary clean
+ok: src/source.ts: vocabulary clean
+ok: src/staleness.ts: vocabulary clean
+ok: src/types.ts: vocabulary clean
+ok: public/index.html: vocabulary clean
+ok: tests/unit.ts: vocabulary clean
+ok: tests/lint_publish.mjs: vocabulary clean
+ok: tests/perf.mjs: vocabulary clean
+RESULT: PASS
