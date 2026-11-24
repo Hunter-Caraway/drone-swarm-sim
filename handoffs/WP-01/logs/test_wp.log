@@ -1,0 +1,61 @@
+RESULT AC1 PASS handoffs/WP-01/logs/ac1_build.log 
+RESULT AC3 PASS handoffs/WP-01/logs/ac3_topics.log 
+RESULT AC2 PASS handoffs/WP-01/logs/ac2_hover.log 
+RESULT AC4 PASS handoffs/WP-01/logs/ac4_http.log 
+RESULT AC5b PASS handoffs/WP-01/logs/gate_b_network.log 
+RESULT AC5c SKIPPED handoffs/WP-01/logs/gate_c_controller.log SKIPPED - no controller attached
+RESULT AC5a PASS handoffs/WP-01/logs/gate_a_gpu.log 
+RESULT SPIKE2 INFO handoffs/WP-01/logs/spike2_topics.log PASS-like: both namespaces present
+{
+  "ac": [
+    {
+      "id": "AC1",
+      "result": "PASS",
+      "log": "handoffs/WP-01/logs/ac1_build.log",
+      "note": ""
+    },
+    {
+      "id": "AC3",
+      "result": "PASS",
+      "log": "handoffs/WP-01/logs/ac3_topics.log",
+      "note": ""
+    },
+    {
+      "id": "AC2",
+      "result": "PASS",
+      "log": "handoffs/WP-01/logs/ac2_hover.log",
+      "note": ""
+    },
+    {
+      "id": "AC4",
+      "result": "PASS",
+      "log": "handoffs/WP-01/logs/ac4_http.log",
+      "note": ""
+    },
+    {
+      "id": "AC5b",
+      "result": "PASS",
+      "log": "handoffs/WP-01/logs/gate_b_network.log",
+      "note": ""
+    },
+    {
+      "id": "AC5c",
+      "result": "SKIPPED",
+      "log": "handoffs/WP-01/logs/gate_c_controller.log",
+      "note": "SKIPPED - no controller attached"
+    },
+    {
+      "id": "AC5a",
+      "result": "PASS",
+      "log": "handoffs/WP-01/logs/gate_a_gpu.log",
+      "note": ""
+    },
+    {
+      "id": "SPIKE2",
+      "result": "INFO",
+      "log": "handoffs/WP-01/logs/spike2_topics.log",
+      "note": "PASS-like: both namespaces present"
+    }
+  ]
+}
+EXIT 0
