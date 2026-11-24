@@ -29,6 +29,9 @@ set(MSGS
   msg/VoteReply.msg
   msg/LeaseRenew.msg
   msg/SafetyEvent.msg
+  msg/Setpoint.msg
+  msg/VehicleCommand.msg
+  msg/VehicleCommandAck.msg
 )
 
 rosidl_generate_interfaces(${PROJECT_NAME}

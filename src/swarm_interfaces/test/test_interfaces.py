@@ -74,6 +74,14 @@ EXPECTED = {
     'LeaseRenew': ('msg', ['term', 'leader_id', 'voter', 'ack', 'lease_expiry'], {}),
     'SafetyEvent': ('msg', ['meta', 'rule_id', 'action', 'detail'], {
         'ACTION_REJECT': 0, 'ACTION_CLAMP': 1, 'ACTION_HOLD': 2, 'ACTION_HOLD_FAILED': 3}),
+    'Setpoint': ('msg', ['meta', 'type', 'position', 'yaw', 'velocity', 'yaw_rate',
+                         'max_speed_mps'], {'TYPE_POSITION': 0, 'TYPE_VELOCITY': 1}),
+    'VehicleCommand': ('msg', ['meta', 'vehicle_id', 'command', 'command_id', 'altitude_m'], {
+        'CMD_ARM': 0, 'CMD_DISARM': 1, 'CMD_TAKEOFF': 2, 'CMD_LAND': 3, 'CMD_HOLD': 4}),
+    'VehicleCommandAck': ('msg', ['meta', 'vehicle_id', 'command', 'command_id', 'stage',
+                                  'detail'], {
+        'STAGE_RECEIVED': 0, 'STAGE_REJECTED': 1, 'STAGE_PX4_ACK': 2,
+        'STAGE_COMPLETED': 3, 'STAGE_FAILED': 4}),
     'ObservationAction': ('srv', ['observation_id', 'action', 'note'], {
         'ACTION_MARK': 0, 'ACTION_DISMISS': 1, 'ACTION_REQUEST_REOBSERVE': 2}),
     'NavigateTo': ('action', ['goal', 'max_speed_mps', 'tolerance_m'], {}),
@@ -139,6 +147,19 @@ def test_navigate_to_infeasible_and_enums_complete():
         'ACTION_REJECT', 'ACTION_CLAMP', 'ACTION_HOLD', 'ACTION_HOLD_FAILED'}
     assert consts(_cls('ObservationAction', 'srv').Request, 'ACTION_') == {
         'ACTION_MARK', 'ACTION_DISMISS', 'ACTION_REQUEST_REOBSERVE'}
+
+
+def test_control_chain_amend1_exact_constant_sets():
+    # WP-02a: exact constant sets for the control-chain messages (no extras, none missing).
+    def consts(cls):
+        return {k: getattr(cls, k) for k in dir(cls) if k.isupper() and not k.startswith('_')
+                and isinstance(getattr(cls, k), int)}
+    assert consts(_cls('Setpoint', 'msg')) == {'TYPE_POSITION': 0, 'TYPE_VELOCITY': 1}
+    assert consts(_cls('VehicleCommand', 'msg')) == {
+        'CMD_ARM': 0, 'CMD_DISARM': 1, 'CMD_TAKEOFF': 2, 'CMD_LAND': 3, 'CMD_HOLD': 4}
+    assert consts(_cls('VehicleCommandAck', 'msg')) == {
+        'STAGE_RECEIVED': 0, 'STAGE_REJECTED': 1, 'STAGE_PX4_ACK': 2,
+        'STAGE_COMPLETED': 3, 'STAGE_FAILED': 4}
 
 
 def test_dynamic_arrays():
