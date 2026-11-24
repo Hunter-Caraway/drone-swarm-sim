@@ -8,10 +8,19 @@ Gazebo Harmonic + PX4 SITL + ROS 2 Jazzy drone-swarm **simulation** (Ubuntu 24.0
 ## Hard rules
 1. **Exclusions (doc 01 §1):** no payload/effector, no targeting/engagement/pursuit logic, no real-hardware deployment, no real GNSS/radio attack techniques. Simulated GPS degradation exists only to exercise detection + fallback.
 2. **Vocabulary:** observations are *marked*, *dismissed*, or *re-observation requested*. Never use target/engage/eliminate/neutralize in code, UI, logs, or docs (outside the exclusion table).
-3. **Safety choke point:** every setpoint (autonomy or manual) goes through `swarm_safety`; only `swarm_px4_adapter` talks to PX4. Ceiling 50 m, clearance 5 m, leader 30–40 m AGL, scouts 10–20 m AGL.
+3. **Safety choke point:** every setpoint (autonomy or manual) goes planner/manual → `command_arbiter` → `safety_gate` → `swarm_px4_adapter` → PX4; only the adapter talks to PX4. PX4 native failsafes stay enabled underneath. Hard: ceiling 50 m AGL, clearance 5 m. Preferred bands: leader 30–40 m, scouts 10–20 m AGL. "Manual Leader" is an app mode; PX4 stays in Offboard.
+3a. **No simulator truth in autonomy** (REQ-TRUTH-1): only emulators and `swarm_eval` read Gazebo truth, `/sim/*`, or truth YAMLs.
+3b. **Basis tags:** new defaults/thresholds are tagged `[ENG]` or `[OPEN]` in doc 01. Never present them as research-established. Simulation results are not real-world flight validation.
 4. **Comms realism:** drone nodes never subscribe to another drone's namespace directly; inter-drone traffic goes through `swarm_comms`.
 5. **Scope:** edit only the paths your brief allows. `src/swarm_interfaces` is frozen once WP-02 is accepted; changes need an amendment brief.
 6. **Handoffs:** produce the artifact your stage owns (docs/templates/) in `handoffs/<WP-ID>/`. Testers don't edit code; reviewers don't edit code.
+
+## Research & verification (anti-hallucination)
+7. **Check facts against Vane before relying on them.** Before you state or build on an external fact (PX4/Gazebo/ROS 2 params, defaults, APIs, topic/message names, version behaviour, papers), check it with the local Vane engine: `python3 scripts/research/vane_query.py "<question>"` (Vane at http://127.0.0.1:3001, backed by Ollama).
+   - Open at least one cited URL and confirm it backs the claim. Vane's answer alone is a lead, not proof.
+   - If Vane returns no sources or contradicts you, say the fact is unverified and tag it `[OPEN]`. Don't guess.
+   - In handoffs, cite the source URL for each verified fact. Use `--save docs/research/<id>.md` for research notes you want to keep.
+   - If Vane is down, say so and mark the facts unverified. Don't skip the check silently.
 
 ## Layout (planned)
 - `src/<package>` — colcon workspace packages (see doc 01 §4.1)
