@@ -85,7 +85,7 @@ Critical path: 00 → 01 → 04 → 07 → 20 → 09 → 11 → 21 → 13 → 14
 **WP-12 Observations** — detection → lifecycle → actions.
 - AC1 recall on placed POIs (visible ones) ≥ budget; occluded POI not reported until line of sight. AC2 de-dup. AC3 action service enforces lifecycle; dismissal does not alter occupancy. AC4 vocabulary check.
 
-**WP-21 Planner** — clearance-respecting paths, `NavigateTo`, corridors, escort station geometry.
+**WP-21 Planner** — clearance-respecting paths, `NavigateTo`, corridors, escort station geometry. Algorithm per **ADR-11** (proposed: D\* Lite on a bounded 3-D occupancy grid; A\* replan-from-scratch fallback; exploration frontier/viewpoint selection is a separate greedy layer, REQ-EXP, not this WP).
 - AC1 paths keep ≥ 5 m swept clearance incl. overhang. AC2 INFEASIBLE returned when no path (REQ-SAF-13). AC3 escort station keeps separation while leader moves.
 
 ### M5

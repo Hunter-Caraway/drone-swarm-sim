@@ -374,4 +374,6 @@ Any state ──(no valid corridor | reserve below limit | localization UNRELIAB
 | O14 | Inter-vehicle separation | 8 m | REQ-SAF-6 |
 
 ## 15. ADRs required (WP-00)
-ADR-1 sim-time scheme · ADR-2 comms model params · ADR-3 map backend · ADR-4 HUD transport (rosbridge vs foxglove_bridge) · ADR-5 GPS fault injection method · ADR-6 localization integration (external LIO→EKF2 vs separate) · ADR-7 fallback when hold unsupported / vehicle failure · ADR-8 performance budgets · ADR-9 PX4/XRCE/`px4_msgs` version pin · ADR-10 container runtime + GPU path.
+ADR-1 sim-time scheme · ADR-2 comms model params · ADR-3 map backend · ADR-4 HUD transport (rosbridge vs foxglove_bridge) · ADR-5 GPS fault injection method · ADR-6 localization integration (external LIO→EKF2 vs separate) · ADR-7 fallback when hold unsupported / vehicle failure · ADR-8 performance budgets · ADR-9 PX4/XRCE/`px4_msgs` version pin · ADR-10 container runtime + GPU path · ADR-11 path planner algorithm (`swarm_planner`; D\* Lite vs A\* vs sampling vs Nav2).
+
+Drafts (status PROPOSED; owner decides): [ADR-3](adr/ADR-3-map-backend.md), [ADR-6](adr/ADR-6-localization-integration.md), [ADR-11](adr/ADR-11-path-planner-algorithm.md). Index + format: [docs/adr/](adr/README.md).
