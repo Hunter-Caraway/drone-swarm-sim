@@ -19,7 +19,7 @@ import urllib.request
 
 VANE_URL = os.environ.get("VANE_URL", "http://127.0.0.1:3001")
 CHAT_PROVIDER = os.environ.get("VANE_CHAT_PROVIDER", "Ollama (local)")
-CHAT_MODEL = os.environ.get("VANE_CHAT_MODEL", "gpt-oss:20b")
+CHAT_MODEL = os.environ.get("VANE_CHAT_MODEL", "gemma4:12b")
 EMBED_PROVIDER = os.environ.get("VANE_EMBED_PROVIDER", "Transformers")
 EMBED_MODEL = os.environ.get("VANE_EMBED_MODEL", "Xenova/all-MiniLM-L6-v2")
 

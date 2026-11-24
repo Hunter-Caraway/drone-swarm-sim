@@ -21,6 +21,10 @@ Gazebo Harmonic + PX4 SITL + ROS 2 Jazzy drone-swarm **simulation** (Ubuntu 24.0
    - If Vane returns no sources or contradicts you, say the fact is unverified and tag it `[OPEN]`. Don't guess.
    - In handoffs, cite the source URL for each verified fact. Use `--save docs/research/<id>.md` for research notes you want to keep.
    - If Vane is down, say so and mark the facts unverified. Don't skip the check silently.
+8. **Planner (Opus) sources its planning with Vane.** Before an ADR, a work-package brief, a requirement change, or any architecture/design recommendation, the coordinator queries Vane for supporting sources (`python3 scripts/research/vane_query.py "<question>"`, default model `gemma4:12b`) rather than guiding from memory.
+   - Save substantive planning research with `--save docs/research/<id>.md` and cite those source URLs in the ADR/brief that uses them.
+   - Every recommendation, default, and threshold in a planning artifact is either backed by a cited source or tagged `[ENG]`/`[OPEN]`; never present an unsourced claim as research-established (ties to rule 3b).
+   - Vane is a lead, not proof: open the cited URLs and confirm they support the point. If Vane returns nothing usable, say the guidance is unsourced and tag it `[OPEN]`; do not invent citations.
 
 ## Layout (planned)
 - `src/<package>` — colcon workspace packages (see doc 01 §4.1)
