@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""AC5 (ROS-graph): run against live command_arbiter + safety_gate nodes (require_map:=false) with a kinematic
-vehicle stand-in that publishes DroneStatus and integrates the GATED setpoint. No Gazebo/PX4 (adapter is WP-04).
+"""AC5 stand-in (ROS-graph, complements the SITL check sitl_ac5_check.py; covers MISSION-free phases the adapter never reports): run against live command_arbiter + safety_gate nodes (require_map:=false) with a kinematic
+vehicle stand-in that publishes DroneStatus and integrates the GATED setpoint. No Gazebo/PX4.
 Stages: (1) autonomy commands a 60 m climb -> gated output must saturate at <= 50 m with REQ-SAF-3 CLAMP event;
 (2) autonomy stream stops -> HOLD event, gated setpoint == current pose; (3) localization UNRELIABLE -> HOLD_FAILED
 event, fallback_request, no gated setpoint. Usage: inros_climb_check.py <out.json> [phase_int=3]"""
@@ -9,10 +9,9 @@ import sys
 import time
 
 import rclpy
-from geometry_msgs.msg import PoseStamped
 from rclpy.node import Node
 from std_msgs.msg import Bool
-from swarm_interfaces.msg import DroneStatus, LocalizationState, SafetyEvent
+from swarm_interfaces.msg import DroneStatus, LocalizationState, SafetyEvent, Setpoint
 
 OUT = sys.argv[1]
 PHASE = int(sys.argv[2]) if len(sys.argv) > 2 else DroneStatus.PHASE_RECOVERY
@@ -23,28 +22,33 @@ class H(Node):
         super().__init__('climb_check')
         self.z = 20.0; self.gated = []; self.events = []; self.fb = False; self.loc = None; self.autonomy_on = True
         self.last_gated_t = 0.0
-        self.pa = self.create_publisher(PoseStamped, '/uav_1/cmd/autonomy', 10)
+        self.pa = self.create_publisher(Setpoint, '/uav_1/cmd/autonomy', 10)
         self.ps = self.create_publisher(DroneStatus, '/uav_1/status', 10)
         self.pl = self.create_publisher(LocalizationState, '/uav_1/localization_state', 10)
-        self.create_subscription(PoseStamped, '/uav_1/cmd/setpoint_gated', self.on_g, 10)
+        self.create_subscription(Setpoint, '/uav_1/cmd/setpoint_gated', self.on_g, 10)
         self.create_subscription(SafetyEvent, '/uav_1/safety/events', lambda m: self.events.append((m.rule_id, m.action, m.detail)), 50)
         self.create_subscription(Bool, '/uav_1/safety/fallback_request', lambda m: setattr(self, 'fb', m.data), 10)
         self.create_timer(0.05, self.tick)
 
     def on_g(self, m):
-        self.gated.append(m.pose.position.z); self.last_gated_t = time.time()
-        self.tgt = m.pose.position.z
+        self.gated.append(m.position.z); self.last_gated_t = time.time()
+        self.tgt = m.position.z
+
+    def stamp(self, meta):
+        meta.vehicle_id = 'uav_1'; meta.frame_id = 'map'
+        meta.measurement_time = meta.publication_time = self.get_clock().now().to_msg()
 
     def tick(self):
         tgt = getattr(self, 'tgt', self.z)
         self.z += max(-0.15, min(0.15, tgt - self.z))           # 3 m/s vertical rate at 20 Hz [ENG stand-in]
         s = DroneStatus(); s.role = DroneStatus.ROLE_SCOUT; s.phase = PHASE
-        s.meta.vehicle_id = 'uav_1'; s.pose.position.z = self.z; s.alt_agl_m = self.z
+        self.stamp(s.meta); s.pose.position.z = self.z; s.alt_agl_m = self.z
         self.ps.publish(s)
-        l = LocalizationState(); l.state = self.loc if self.loc is not None else LocalizationState.STATE_NOMINAL
+        l = LocalizationState(); self.stamp(l.meta); l.state = self.loc if self.loc is not None else LocalizationState.STATE_NOMINAL
         self.pl.publish(l)
         if self.autonomy_on:
-            a = PoseStamped(); a.pose.position.z = 60.0; self.pa.publish(a)   # commanded 60 m climb
+            a = Setpoint(); self.stamp(a.meta); a.type = Setpoint.TYPE_POSITION; a.yaw = float('nan')
+            a.position.z = 60.0; self.pa.publish(a)                            # commanded 60 m climb
 
 
 def spin_for(n, s):

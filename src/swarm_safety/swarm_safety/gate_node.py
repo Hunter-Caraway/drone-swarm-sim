@@ -1,18 +1,17 @@
 import importlib
-import time
+import math
 
 import rclpy
 import yaml
-from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import Path
 from rclpy.node import Node
 from std_msgs.msg import Bool, String
-from swarm_interfaces.msg import (DroneStatus, LeaderAdmissibleSpace, LocalizationState, SafetyEvent, SwarmState,
-                                  VolumeStatus)
+from swarm_interfaces.msg import (DroneStatus, LeaderAdmissibleSpace, LocalizationState, SafetyEvent, Setpoint, SwarmState,
+                                  VehicleCommand, VehicleCommandAck, VolumeStatus)
 
 from . import rules
-from .common import meta, stamp_s
-from .gate_core import GateInputs, gate_step
+from .common import effective_time, expiry_time, meta, stamp_s, time_msg
+from .gate_core import GateInputs, HoldLatch, TakeoffYield, gate_step
 from .rules import Config, GridAdmissible, Peer, VehicleCtx, Verdict
 
 
@@ -43,19 +42,21 @@ class SafetyGateNode(Node):
         if spec:
             mod, fn = spec.split(':')
             self.provider = getattr(importlib.import_module(mod), fn)()
-        self.seq = 0
-        self.sp = None; self.sp_t = 0.0; self.src = None; self.src_t = 0.0
-        self.status = None; self.status_t = 0.0; self.loc = None
+        self.seq = 0; self.sp_seq = 0
+        self.sp = None; self.sp_rx = 0.0; self.src = None; self.src_t = 0.0
+        self.status = None; self.status_rx = 0.0; self.loc = None; self.loc_rx = 0.0
+        self.latch = HoldLatch(); self.takeoff = TakeoffYield()
         self.peers = {}; self.adm = None
-        self._last_evt = {}; self._hold_state = None
-        self.create_subscription(PoseStamped, 'cmd/arbitrated', self._sp, 10)
+        self._last_evt = {}
+        self.create_subscription(Setpoint, 'cmd/arbitrated', self._sp, 10)
+        self.create_subscription(VehicleCommandAck, 'adapter/ack', self._ack, 10)
         self.create_subscription(String, 'cmd/active_source', self._src, 10)
         self.create_subscription(DroneStatus, 'status', self._status, 10)
         self.create_subscription(LocalizationState, 'localization_state', self._loc, 10)
         self.create_subscription(SwarmState, 'comms/in/swarm_state', self._swarm, 10)
         self.create_subscription(LeaderAdmissibleSpace, 'envelope/leader_admissible', self._adm, 10)
         self.create_subscription(Path, 'cmd/route_in', self._route, 10)
-        self.pub_sp = self.create_publisher(PoseStamped, 'cmd/setpoint_gated', 10)
+        self.pub_sp = self.create_publisher(Setpoint, 'cmd/setpoint_gated', 10)
         self.pub_evt = self.create_publisher(SafetyEvent, 'safety/events', 50)
         self.pub_fb = self.create_publisher(Bool, 'safety/fallback_request', 10)
         self.create_timer(1.0 / self.get_parameter('rate_hz').value, self._tick)
@@ -64,16 +65,28 @@ class SafetyGateNode(Node):
         return self.get_clock().now().nanoseconds * 1e-9
 
     def _sp(self, m):
-        p = m.pose.position; self.sp = (p.x, p.y, p.z); self.sp_t = self._now()
+        self.sp = m; self.sp_rx = self._now()
 
     def _src(self, m):
         self.src = m.data; self.src_t = self._now()
 
     def _status(self, m):
-        self.status = m; self.status_t = self._now()
+        self.status = m; self.status_rx = self._now()
 
     def _loc(self, m):
-        self.loc = m
+        self.loc = m; self.loc_rx = self._now()
+
+    def _ack(self, m):
+        if m.command == VehicleCommand.CMD_TAKEOFF and m.vehicle_id == self.vid:
+            # the adapter may reject a takeoff AFTER "received" (bad altitude, no pose); a "busy" rejection is another request
+            ended = m.stage in (VehicleCommandAck.STAGE_COMPLETED, VehicleCommandAck.STAGE_FAILED) or (
+                m.stage == VehicleCommandAck.STAGE_REJECTED and not m.detail.startswith('busy_with'))
+            self.takeoff.on_ack(m.command_id, m.stage == VehicleCommandAck.STAGE_RECEIVED, ended, self._now())
+
+    @staticmethod
+    def _age_basis(msg, rx, now):
+        """Meta-based data time for the freshness checks; an expired message (past valid_until) is stale."""
+        return -math.inf if now > expiry_time(msg.meta) else effective_time(msg.meta, rx)
 
     def _swarm(self, m):
         now = self._now()
@@ -97,7 +110,7 @@ class SafetyGateNode(Node):
 
     def _ctx(self):
         s = self.status
-        if s is None:
+        if s is None or 'no_position_estimate' in s.health_flags:   # adapter then publishes a zero pose: not usable
             return None
         loc_state = self.loc.state if self.loc is not None else s.loc_state
         c = VehicleCtx(pos=(s.pose.position.x, s.pose.position.y, s.pose.position.z), role=s.role, phase=s.phase,
@@ -129,17 +142,59 @@ class SafetyGateNode(Node):
             self._emit(e)
 
     def _tick(self):
+        now = self._now()
         ctx = self._ctx()
-        d = gate_step(self.cfg, GateInputs(self._now(), self.src, self.src_t, self.sp, self.sp_t, ctx, self.status_t))
+        ctx_t = -math.inf
+        if ctx is not None:
+            ctx_t = self._age_basis(self.status, self.status_rx, now)
+            if self.loc is not None:          # once seen, a stalled localization stream is as bad as a stalled pose
+                ctx_t = min(ctx_t, self._age_basis(self.loc, self.loc_rx, now))
+        sp, sp_t, sp_error = None, -math.inf, None
+        if self.sp is not None:
+            m = self.sp
+            sp = (m.position.x, m.position.y, m.position.z)
+            sp_t = self._age_basis(m, self.sp_rx, now)
+            if m.type != Setpoint.TYPE_POSITION:
+                sp_error = f'unsupported setpoint type {m.type}: only TYPE_POSITION can be envelope-checked'
+            elif m.meta.frame_id != 'map':
+                sp_error = f'unsupported setpoint frame {m.meta.frame_id!r}: expected map (ENU)'
+        d = gate_step(self.cfg, GateInputs(now, self.src, self.src_t, sp, sp_t, ctx, ctx_t, sp_error))
+        failed = d.verdict is Verdict.HOLD_FAILED
+        yielding = self.takeoff.active(now)
+        if yielding:
+            self.latch.clear()
+        else:
+            d = self.latch.apply(d)
         for e in d.events:
+            if yielding and not failed:       # nothing is being applied, so claim no HOLD / CLAMP / REJECT
+                continue
             self._emit(e)
-        if d.setpoint is not None:
-            out = PoseStamped(); out.header.stamp = self.get_clock().now().to_msg(); out.header.frame_id = 'map'
-            out.pose.position.x, out.pose.position.y, out.pose.position.z = d.setpoint
-            out.pose.orientation.w = 1.0
-            self.pub_sp.publish(out)
-        # Hold-failed: publish nothing (stream lapses => PX4 native Offboard-loss failsafe, REQ-SAF-11) and ask for fallback.
-        self.pub_fb.publish(Bool(data=d.verdict is Verdict.HOLD_FAILED))
+        if d.setpoint is not None and not yielding:
+            self.pub_sp.publish(self._gated(d, now))
+        # HOLD_FAILED: publish no setpoint and request fallback. NOTE the merged adapter keeps streaming its last goal when this
+        # topic goes quiet, so PX4's Offboard-loss failsafe is NOT triggered by this alone (see WP-05 impl report, ADR-7 [OPEN]).
+        self.pub_fb.publish(Bool(data=failed))
+
+    def _gated(self, d, now):
+        """Gated output. PASS keeps the input's measurement_time / validity / yaw; a hold is new data based on the own pose."""
+        out = Setpoint()
+        self.sp_seq += 1
+        out.meta = meta(self, self.vid, self.sp_seq, self.cfg.cmd_timeout_s)
+        out.type = Setpoint.TYPE_POSITION
+        out.position.x, out.position.y, out.position.z = d.setpoint
+        out.yaw = out.yaw_rate = float('nan')
+        if d.verdict is Verdict.PASS:
+            m = self.sp
+            out.meta.measurement_time = m.meta.measurement_time
+            out.meta.mission_id, out.meta.authority_term = m.meta.mission_id, m.meta.authority_term
+            out.meta.provenance = list(m.meta.provenance) + ['safety_gate']
+            out.meta.valid_until = time_msg(min(expiry_time(m.meta), now + self.cfg.cmd_timeout_s))
+            out.yaw, out.max_speed_mps = m.yaw, m.max_speed_mps
+        else:
+            out.meta.measurement_time = self.status.meta.measurement_time
+            out.meta.provenance = ['safety_gate']
+        out.meta.quality_reasons = [d.verdict.value] + sorted({e.rule_id for e in d.events})
+        return out
 
 
 def main():

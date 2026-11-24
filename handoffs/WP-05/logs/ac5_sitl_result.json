@@ -1,0 +1,622 @@
+{
+  "climb": {
+    "arm_attempts": [
+      "armed_on_ground"
+    ],
+    "arm_to_takeoff_s": 0.0,
+    "takeoff_s": 9.0,
+    "gated_during_takeoff": 0,
+    "commanded_z": 60.0,
+    "reached_ceiling": true,
+    "climb_s": 13.3,
+    "n_gated": 496,
+    "max_gated_z": 50.0,
+    "last_gated_z": 50.0,
+    "n_px4_setpoints": 495,
+    "max_px4_setpoint_alt": 50.00000076293945,
+    "last_px4_setpoint_alt": 50.00000076293945,
+    "vehicle_z_end": 50.008488464355466,
+    "max_status_z": 50.016598510742185,
+    "max_px4_estimator_alt": 50.01671676635742,
+    "clamp_events": 26,
+    "clamp_detail": "z 60.00 m clamped to ceiling 50.0 m AGL",
+    "ok": true
+  },
+  "hold": {
+    "descending_before_stop": true,
+    "z_at_stream_stop": 43.71858291625976,
+    "hold_events": 16,
+    "hold_detail": "setpoint input timeout",
+    "n_held_setpoints": 221,
+    "held_z": 43.12456588745117,
+    "held_z_spread": 0.0,
+    "vehicle_z_after_12s": 43.12087707519531,
+    "vehicle_z_after_16s": 43.138878631591794,
+    "max_px4_setpoint_alt": 43.12456588745117,
+    "ok": true
+  },
+  "hold_failed": {
+    "hold_failed_events": 9,
+    "detail": "localization UNRELIABLE: HOLD unsupported; fallback requested (ADR-7 [OPEN])",
+    "fallback_request": true,
+    "gated_setpoints_while_unreliable": 0,
+    "hold_success_events": 0,
+    "observed": {
+      "z_when_unreliable": 39.86306457519531,
+      "z_9s_later": 30.06254653930664,
+      "n_px4_setpoints_after": 159,
+      "px4_setpoint_alt_after": [
+        30.000000762939454,
+        30.000000762939454
+      ],
+      "px4_still_offboard": true,
+      "px4_failsafe": false
+    },
+    "ok": true
+  },
+  "land": {
+    "gated_output_resumed": true,
+    "completed": true,
+    "detail": "disarmed_after_land",
+    "disarmed": true,
+    "z": 0.3260716676712036,
+    "max_status_z_whole_flight": 50.016598510742185,
+    "max_px4_estimator_alt_whole_flight": 50.01671676635742,
+    "max_px4_setpoint_alt_whole_flight": 50.00000076293945,
+    "ok": true
+  },
+  "events": [
+    [
+      1795561678.66,
+      "REQ-SAF-12",
+      3,
+      "arbiter heartbeat timeout; no valid pose: HOLD unsupported"
+    ],
+    [
+      1795561679.69,
+      "REQ-SAF-12",
+      3,
+      "own pose/localization timeout; no valid pose: HOLD unsupported"
+    ],
+    [
+      1795561679.84,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561680.84,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561681.84,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561691.54,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561692.54,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561693.54,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561693.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561694.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561695.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561696.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561697.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561698.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561699.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561700.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561701.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561702.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561703.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561704.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561705.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561706.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561707.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561708.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561709.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561710.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561711.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561712.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561713.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561714.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561715.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561716.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561717.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561718.64,
+      "REQ-SAF-3",
+      1,
+      "z 60.00 m clamped to ceiling 50.0 m AGL"
+    ],
+    [
+      1795561723.69,
+      "REQ-SAF-10",
+      2,
+      "setpoint input timeout"
+    ],
+    [
+      1795561724.69,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561725.69,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561726.69,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561727.69,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561728.69,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561729.69,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561730.69,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561731.69,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561732.69,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561733.69,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561734.69,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561735.69,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561736.69,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561737.69,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561738.69,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561741.74,
+      "REQ-SAF-12",
+      3,
+      "localization UNRELIABLE: HOLD unsupported; fallback requested (ADR-7 [OPEN])"
+    ],
+    [
+      1795561742.74,
+      "REQ-SAF-12",
+      3,
+      "localization UNRELIABLE: HOLD unsupported; fallback requested (ADR-7 [OPEN])"
+    ],
+    [
+      1795561743.74,
+      "REQ-SAF-12",
+      3,
+      "localization UNRELIABLE: HOLD unsupported; fallback requested (ADR-7 [OPEN])"
+    ],
+    [
+      1795561744.74,
+      "REQ-SAF-12",
+      3,
+      "localization UNRELIABLE: HOLD unsupported; fallback requested (ADR-7 [OPEN])"
+    ],
+    [
+      1795561745.74,
+      "REQ-SAF-12",
+      3,
+      "localization UNRELIABLE: HOLD unsupported; fallback requested (ADR-7 [OPEN])"
+    ],
+    [
+      1795561746.74,
+      "REQ-SAF-12",
+      3,
+      "localization UNRELIABLE: HOLD unsupported; fallback requested (ADR-7 [OPEN])"
+    ],
+    [
+      1795561747.74,
+      "REQ-SAF-12",
+      3,
+      "localization UNRELIABLE: HOLD unsupported; fallback requested (ADR-7 [OPEN])"
+    ],
+    [
+      1795561748.74,
+      "REQ-SAF-12",
+      3,
+      "localization UNRELIABLE: HOLD unsupported; fallback requested (ADR-7 [OPEN])"
+    ],
+    [
+      1795561749.74,
+      "REQ-SAF-12",
+      3,
+      "localization UNRELIABLE: HOLD unsupported; fallback requested (ADR-7 [OPEN])"
+    ],
+    [
+      1795561751.14,
+      "REQ-SAF-10",
+      2,
+      "setpoint input timeout"
+    ],
+    [
+      1795561752.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561753.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561754.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561755.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561756.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561757.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561758.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561759.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561760.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561761.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561762.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561763.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561764.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561765.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561766.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561767.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561768.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561769.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561770.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561771.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561772.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561773.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561774.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561775.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561776.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561777.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561778.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561779.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561780.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561781.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561782.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ],
+    [
+      1795561783.14,
+      "REQ-SAF-10",
+      2,
+      "HOLD requested (supervisor or no fresh source)"
+    ]
+  ]
+}

@@ -1,0 +1,8 @@
+CHECK climb OK
+{"climb": {"arm_attempts": ["armed_on_ground"], "arm_to_takeoff_s": 0.0, "takeoff_s": 9.0, "gated_during_takeoff": 0, "commanded_z": 60.0, "reached_ceiling": true, "climb_s": 13.3, "n_gated": 496, "max_gated_z": 50.0, "last_gated_z": 50.0, "n_px4_setpoints": 495, "max_px4_setpoint_alt": 50.00000076293945, "last_px4_setpoint_alt": 50.00000076293945, "vehicle_z_end": 50.008488464355466, "max_status_z": 50.016598510742185, "max_px4_estimator_alt": 50.01671676635742, "clamp_events": 26, "clamp_detail": "z 60.00 m clamped to ceiling 50.0 m AGL", "ok": true}}
+CHECK hold OK
+{"hold": {"descending_before_stop": true, "z_at_stream_stop": 43.71858291625976, "hold_events": 16, "hold_detail": "setpoint input timeout", "n_held_setpoints": 221, "held_z": 43.12456588745117, "held_z_spread": 0.0, "vehicle_z_after_12s": 43.12087707519531, "vehicle_z_after_16s": 43.138878631591794, "max_px4_setpoint_alt": 43.12456588745117, "ok": true}}
+CHECK hold_failed OK
+{"hold_failed": {"hold_failed_events": 9, "detail": "localization UNRELIABLE: HOLD unsupported; fallback requested (ADR-7 [OPEN])", "fallback_request": true, "gated_setpoints_while_unreliable": 0, "hold_success_events": 0, "observed": {"z_when_unreliable": 39.86306457519531, "z_9s_later": 30.06254653930664, "n_px4_setpoints_after": 159, "px4_setpoint_alt_after": [30.000000762939454, 30.000000762939454], "px4_still_offboard": true, "px4_failsafe": false}, "ok": true}}
+CHECK land OK
+{"land": {"gated_output_resumed": true, "completed": true, "detail": "disarmed_after_land", "disarmed": true, "z": 0.3260716676712036, "max_status_z_whole_flight": 50.016598510742185, "max_px4_estimator_alt_whole_flight": 50.01671676635742, "max_px4_setpoint_alt_whole_flight": 50.00000076293945, "ok": true}}

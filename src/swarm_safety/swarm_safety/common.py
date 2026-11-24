@@ -23,3 +23,22 @@ def meta(node, vehicle_id: str, seq: int, valid_s: float = 1.0) -> Meta:
 
 def stamp_s(t) -> float:
     return t.sec + t.nanosec * 1e-9
+
+
+def effective_time(m: Meta, rx: float) -> float:
+    """Time used for REQ-SAF-10 age checks: the OLDER of receipt time and meta.measurement_time, so a relayed or re-published
+    message never looks younger than its data (REQ-ENV-4), and a future stamp never extends freshness past receipt.
+    An unstamped message (measurement_time 0) is stale: fail safe [ENG]."""
+    t = stamp_s(m.measurement_time)
+    return min(rx, t) if t > 0.0 else -math.inf
+
+
+def expiry_time(m: Meta) -> float:
+    """meta.valid_until in seconds; +inf when unset (the age timeout still applies)."""
+    t = stamp_s(m.valid_until)
+    return t if t > 0.0 else math.inf
+
+
+def time_msg(seconds: float) -> TimeMsg:
+    ns = int(round(seconds * 1e9))
+    return TimeMsg(sec=ns // 10**9, nanosec=ns % 10**9)
