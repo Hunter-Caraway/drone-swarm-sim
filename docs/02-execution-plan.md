@@ -72,7 +72,7 @@ Critical path: 00 → 01 → 04 → 07 → 20 → 09 → 11 → 21 → 13 → 14
 **WP-10 Operator gateway + gamepad (Manual Leader)** — moved earlier per R1 §8 step 4.
 - AC1 synthetic `Joy` tests: 2.9 s chord cancels; 3.0 s toggles once; **chord never produces movement**; re-arm requires release; **fresh LB press required** after entering Manual Leader; LB release/stale/disconnect ⇒ HOLD request within budget. AC2 in sim: bumper release → braking begins within declared budget; stopping distance measured separately. AC3 manual commands cannot exceed band/ceiling/envelope stub. AC4 PX4 remains in Offboard throughout (Manual Leader ≠ PX4 Manual). AC5 typed requests acknowledged; unacknowledged shown as pending.
 
-**WP-20 Localization pipeline** — LiDAR–IMU odometry + gated GNSS per ADR-6.
+**WP-20 Localization pipeline** — per ADR-6 (ACCEPTED): **EKF2-local + gated GNSS baseline** (no external LIO initially); LIO→EKF2 is a later enhancement WP. Confidence monitor still implements REQ-LOC-2 states.
 - AC1 drift vs truth over scripted 3-vehicle flight within ADR budget. AC2 GNSS gated out under inconsistent zone without estimate jump beyond budget. AC3 reset events published and counted.
 
 **WP-09 Localization confidence + GPS faults** — per ADR-5.
@@ -85,7 +85,7 @@ Critical path: 00 → 01 → 04 → 07 → 20 → 09 → 11 → 21 → 13 → 14
 **WP-12 Observations** — detection → lifecycle → actions.
 - AC1 recall on placed POIs (visible ones) ≥ budget; occluded POI not reported until line of sight. AC2 de-dup. AC3 action service enforces lifecycle; dismissal does not alter occupancy. AC4 vocabulary check.
 
-**WP-21 Planner** — clearance-respecting paths, `NavigateTo`, corridors, escort station geometry. Algorithm per **ADR-11** (proposed: D\* Lite on a bounded 3-D occupancy grid; A\* replan-from-scratch fallback; exploration frontier/viewpoint selection is a separate greedy layer, REQ-EXP, not this WP).
+**WP-21 Planner** — clearance-respecting paths, `NavigateTo`, corridors, escort station geometry. Algorithm per **ADR-11** (ACCEPTED: D\* Lite on a bounded 3-D occupancy grid; A\* replan-from-scratch fallback; exploration frontier/viewpoint selection is a separate greedy layer, REQ-EXP, not this WP).
 - AC1 paths keep ≥ 5 m swept clearance incl. overhang. AC2 INFEASIBLE returned when no path (REQ-SAF-13). AC3 escort station keeps separation while leader moves.
 
 ### M5
@@ -136,7 +136,7 @@ Critical path: 00 → 01 → 04 → 07 → 20 → 09 → 11 → 21 → 13 → 14
 | R15 | Operator cannot reach scouts after leader loss | M | H | Operator route is restored only through elected leader relay; no-quorum recovery returns scouts to safe-area slots | 08/16 |
 | R16 | Hold reported as success while localization failed | M | H | REQ-SAF-12 `HOLD_FAILED`; ADR-7 fallback | 05/09 |
 | R17 | Truth leakage into autonomy inflates results | M | H | REQ-TRUTH-1 lint in WP-22 | 22 |
-| R18 | LIO integration effort underestimated (no drop-in Jazzy/PX4 package) | H | M | ADR-6 early; fallback baseline using EKF2 local estimate with documented limits | 20 |
+| R18 | LIO integration effort underestimated (no drop-in Jazzy/PX4 package) | H | M | **Mitigated: ADR-6 adopts EKF2-local baseline first; LIO deferred to a later enhancement WP** | 20 |
 
 ## 4. Definition of done (every WP)
 1. ACs demonstrated in `03-test-report.md` with raw logs. 2. Review verdict `ACCEPT` (or Opus override with rationale). 3. Unit tests without Gazebo; integration headless. 4. No forbidden vocabulary, no excluded functionality, no truth leakage. 5. Doc 01 updated for any changed default (with REQ id and basis tag).

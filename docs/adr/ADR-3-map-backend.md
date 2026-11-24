@@ -1,6 +1,6 @@
 # ADR-3 — Map backend (per-vehicle 3D occupancy + visibility)
 
-- **Status:** PROPOSED — _(2026-11-24)_
+- **Status:** ACCEPTED (owner, 2026-11-24) — primary adopted: OctoMap substrate + thin custom `swarm_mapping` wrapper; custom-grid fallback retained.
 - **Deciders:** project owner (decider); research/architecture agent (draft)
 - **Requirements:** REQ-MAP-1 (per-vehicle 3D occupancy + visibility, export 2.5D
   occupancy/height/explored/visibility), REQ-MAP-2/3/4 (deltas, merge, provenance,

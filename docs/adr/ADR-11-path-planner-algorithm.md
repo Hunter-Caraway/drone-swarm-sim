@@ -1,6 +1,6 @@
 # ADR-11 — Path planner algorithm (`swarm_planner`)
 
-- **Status:** PROPOSED — _(2026-11-24)_
+- **Status:** ACCEPTED (owner, 2026-11-24) — primary adopted: D\* Lite on a bounded 3D occupancy grid; A\* replan-from-scratch fallback retained.
 - **Deciders:** project owner (decider); research/architecture agent (draft)
 - **Requirements:** REQ-SAF-4 (hard 5 m clearance on **swept vehicle volume +
   pose-uncertainty margin**), REQ-SAF-8 (unknown = occupied), REQ-SAF-13 (infeasible

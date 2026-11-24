@@ -182,7 +182,7 @@ Representation `[ENG]`: 3D voxel columns on a 2 m horizontal grid spanning the l
 ### 8.1 Mapping
 | ID | Requirement |
 |---|---|
-| REQ-MAP-1 | Per-vehicle 3D occupancy + visibility map from LiDAR (backend ADR-3 `[VALIDATE]`); export 2.5D layers: occupancy, height, explored, visibility. |
+| REQ-MAP-1 | Per-vehicle 3D occupancy + visibility map from LiDAR (backend ADR-3 **ACCEPTED: OctoMap + custom wrapper** `[VALIDATE build-on-Jazzy]`); export 2.5D layers: occupancy, height, explored, visibility. |
 | REQ-MAP-2 | Scouts send map deltas (with provenance + measurement time) to the leader; the leader merges into a versioned shared map and rebroadcasts compressed deltas. |
 | REQ-MAP-3 | During link loss vehicles keep mapping locally (until the recovery limit, REQ-LL-4) and sync backlog on reconnect. |
 | REQ-MAP-4 | Cells observed under degraded localization are tagged and down-weighted; localization resets trigger repair/invalidation `[SRC R1 §7.6]`. |
@@ -211,7 +211,7 @@ Representation `[ENG]`: 3D voxel columns on a 2 m horizontal grid spanning the l
 ### 8.4 Localization and confidence `[SRC S10, S12 + ENG]`
 | ID | Requirement |
 |---|---|
-| REQ-LOC-1 | Baseline: LiDAR–IMU odometry + **gated** GNSS. Integration pattern (external LIO fused into EKF2 vs separate estimator) is ADR-6 `[OPEN]`. Thermal is **not** a localization input initially (S11 is a later experiment). |
+| REQ-LOC-1 | Baseline: LiDAR–IMU odometry + **gated** GNSS. Integration pattern is ADR-6 **ACCEPTED: EKF2-local (gated GNSS) baseline first; external LIO→EKF2 deferred** to a later enhancement WP (owner, 2026-11-24). Thermal is **not** a localization input initially (S11 is a later experiment). |
 | REQ-LOC-2 | Confidence state: `NOMINAL | DEGRADED | UNRELIABLE | RECOVERING`, each with reason codes (e.g., `GNSS_ABSENT`, `GNSS_NOISY`, `GNSS_INCONSISTENT`, `ODOM_STALE`, `ESTIMATOR_RESET`, `COVARIANCE_HIGH`). Replaces v0.1 NOMINAL/DEGRADED/DENIED/SUSPECT. |
 | REQ-LOC-3 | Inputs: estimate validity, covariance/diagnostics, measurement age, GNSS quality, external-odometry freshness, reset events, GNSS-vs-odometry residual. Never satellite count alone. Hysteresis + recovery dwell (default 10 s `[OPEN]`). |
 | REQ-LOC-4 | Responses: DEGRADED → reduce speed, tag map; UNRELIABLE → stop exploration, HOLD if supported else fallback (REQ-SAF-12), reject envelope evidence; RECOVERING → no new evidence until NOMINAL/DEGRADED dwell passes. |
@@ -376,4 +376,4 @@ Any state ──(no valid corridor | reserve below limit | localization UNRELIAB
 ## 15. ADRs required (WP-00)
 ADR-1 sim-time scheme · ADR-2 comms model params · ADR-3 map backend · ADR-4 HUD transport (rosbridge vs foxglove_bridge) · ADR-5 GPS fault injection method · ADR-6 localization integration (external LIO→EKF2 vs separate) · ADR-7 fallback when hold unsupported / vehicle failure · ADR-8 performance budgets · ADR-9 PX4/XRCE/`px4_msgs` version pin · ADR-10 container runtime + GPU path · ADR-11 path planner algorithm (`swarm_planner`; D\* Lite vs A\* vs sampling vs Nav2).
 
-Drafts (status PROPOSED; owner decides): [ADR-3](adr/ADR-3-map-backend.md), [ADR-6](adr/ADR-6-localization-integration.md), [ADR-11](adr/ADR-11-path-planner-algorithm.md). Index + format: [docs/adr/](adr/README.md).
+Decided (owner, 2026-11-24): [ADR-3](adr/ADR-3-map-backend.md) OctoMap + wrapper; [ADR-6](adr/ADR-6-localization-integration.md) EKF2-local baseline first (LIO→EKF2 deferred); [ADR-11](adr/ADR-11-path-planner-algorithm.md) D\* Lite. All ACCEPTED. Index + format: [docs/adr/](adr/README.md).

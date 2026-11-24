@@ -1,6 +1,6 @@
 # ADR-6 — Localization integration (external LIO → EKF2 vs separate estimator)
 
-- **Status:** PROPOSED — _(2026-11-24)_
+- **Status:** ACCEPTED (owner, 2026-11-24) — **adopted: EKF2-local (gated GNSS) baseline FIRST** (the draft's Option C fallback), consistent with EXC-4 (detection + fallback only, not sustained GNSS-denied flight). External LIO→EKF2 (the draft's recommended primary) is **DEFERRED** to a later enhancement WP, not the initial WP-20 build.
 - **Deciders:** project owner (decider); research/architecture agent (draft)
 - **Requirements:** REQ-LOC-1 (LiDAR–IMU odometry + gated GNSS; integration pattern is
   this ADR), REQ-LOC-2/3/4 (confidence states, inputs, responses), REQ-LOC-5/6 (GPS
