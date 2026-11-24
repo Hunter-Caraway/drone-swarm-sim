@@ -1,4 +1,6 @@
-# H2 Implementation Report — WP-04 (brief r0)
+# H2 Implementation Report — WP-04 (brief r0, revision **r1**)
+
+**r1 (REVISE loop 1) is described at the end. It supersedes the r0 statements below about arm, land, `armed_in_offboard`, and the adapter having no state-machine tests.**
 
 - **Implementer:** Claude Sonnet 5.5 (medium) · **Branch/SHA:** `t3/wp-04-multi-vehicle-px4-adapter` (SHA = the commit containing this file; see `git log -1`)
 
@@ -75,3 +77,54 @@ Params confirmed to exist with defaults `SIM_BAT_ENABLE=1, SIM_BAT_DRAIN=60, SIM
 | 1 | PASS | PASS | PASS | PASS | PASS |
 | 2 | PASS | PASS | PASS | PASS | PASS |
 AC4: PX4 left OFFBOARD→nav_state 2 with `failsafe` true in both runs, others stayed OFFBOARD; no AC4 failure recurred once arming was healthy (earlier AC4 flakes were the victim vehicle failing to be armed/airborne, not a separate failsafe issue). Committed `results.json` and logs are from run 2.
+
+## r1 — fix for review finding F1 (2026-11-24)
+
+**Defect (confirmed from the r0 logs cited in `04-review-packet.md`).** A bare `arm` entered Offboard with a ground-level setpoint, PX4 logged `Takeoff detected`, denied the following disarm (`Disarming denied: not landed`), the adapter had already stopped the stream, and the Offboard-loss failsafe landed and disarmed the vehicle.
+
+### Changes
+| Path | Change |
+|---|---|
+| `src/swarm_px4_adapter/swarm_px4_adapter/flight_logic.py` (new) | command state machine moved out of the node, no ROS imports |
+| `.../adapter_node.py` | now only ROS/PX4 I/O; sole publisher to `fmu/in/*` as before; adds the Hold mode request (`DO_SET_MODE` 1, 4, 3) |
+| `src/swarm_px4_adapter/test/test_state_machine.py` (new) | 20 unit tests |
+| `src/swarm_px4_adapter/README.md` | command semantics table |
+| `src/swarm_bringup/swarm_bringup/wp04_acceptance.py` | AC1 now asserts armed-and-grounded and a clean disarm; new `airdisarm` and `land` steps |
+| `scripts/tests/wp-04.sh` | PX4 log check inside AC1; new results `STATE_UNIT`, `AIRBORNE_DISARM`, `LAND` |
+
+### Command behaviour
+- **arm:** request PX4 Hold (auto loiter), send ARM only after `vehicle_status` reports Hold; completes with `armed_on_ground`. No Offboard, no stream, no setpoint. Rejected `land_state_unknown` / `airborne` if the land detector does not say landed. Hold is requested first because the vehicle may still be in Offboard or Land mode from an earlier flight. PX4 v1.16.2 `navigator/loiter.cpp` sets an idle setpoint for a landed vehicle in Hold (read in the container image).
+- **takeoff:** the only entry into Offboard (stream 0.5 s, mode + arm, climb). Works from disarmed or after a bare arm.
+- **disarm:** sent only while a land-detector sample no older than 3 s `[ENG]` says landed (replaces the 0.5 m height guard, finding F2). Retried every 2 s `[ENG]`, never forced; completes when PX4 reports disarmed; on 5 s timeout it fails and leaves any stream running.
+- **disarm while airborne: REJECTED `airborne_use_land`**, with no state change (stream, goal and mode untouched). Chosen over automatic land-then-disarm: a disarm request should not start a descent over a location nobody chose, and the caller (WP-05 arbiter) can send `land`, which already ends in PX4's auto-disarm. Unknown/stale land state is rejected as `land_state_unknown`.
+- **land (hardening, same class of defect):** r0 stopped the stream before PX4 confirmed the mode change, so a lost `NAV_LAND` would have ended in the Offboard-loss failsafe. The stream now runs (goal = current pose) until PX4 reports it has left Offboard; `NAV_LAND` is resent every 2 s `[ENG]` meanwhile. Setpoints are ignored during a pending land/disarm. A land that preempts a pending command acks that command `failed preempted_by_land`.
+- The stream also stops once the vehicle is disarmed. Takeoff proof-of-life and failure handling are as in r0. No PX4 params written; failsafes unchanged (REQ-SAF-11).
+- **For WP-05:** PX4's preflight auto-disarm (`COM_DISARM_PRFLT`, default 10 s in the v1.16.2 source, plus spool-up) applies to a bare arm, so an armed vehicle that gets no `takeoff` disarms itself. Not retuned; the auto-disarm itself was not exercised in these runs `[OPEN]`.
+
+### Unit tests (`logs/adapter_state_unit.log`, 20 OK, fake clock and fake PX4 outputs)
+- arm: Hold then arm, armed and grounded, never Offboard, zero stream cycles; timeout never arms; unknown land state rejected; arm in flight rejected without mode change; busy reject.
+- takeoff: from disarmed and after bare arm (pre-stream, Offboard, climb, completion, stream continues); altitude range; failed takeoff stops stream; hold.
+- disarm: landed is commanded and completes only on PX4 confirmation; grounded in Offboard keeps streaming until confirmed; denial times out with stream kept; airborne rejected with no side effects; low-altitude airborne rejected; stale land state rejected; already disarmed.
+- land: stream kept until Offboard left; preempts takeoff; external disarm stops stream.
+
+### Full SITL results: `scripts/test_wp.sh WP-04`, 2 consecutive runs, fresh container each, both exit 0
+| Run | AC1 | AC2 | AC3 | AC4 | AC5 | STATE_UNIT | AIRBORNE_DISARM | LAND | Logs |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | `logs/r1_run1/` |
+| 2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | `logs/` + `results.json` |
+
+**AC1 evidence (both runs).** Each `logs/px4_{0,1,2}_ac1.log` (PX4 log snapshot taken right after AC1) has exactly these arm/disarm/flight events:
+```
+INFO  [commander] Armed by external command
+INFO  [commander] Disarmed by external command
+```
+No `Takeoff detected`, `Disarming denied`, `Failsafe activated`, `Disarmed by landing` or preflight auto-disarm; `wp-04.sh` fails AC1 if any appears. `ac1_directed_addressing.log`: for all 3, `arm_detail=armed_on_ground`, `ever_offboard/ever_streaming/ever_not_landed/ever_failsafe=false` over 3 s armed, estimated altitude change at most 0.02 m in both runs, `disarm_detail=disarmed`.
+
+**Later flight events in the full PX4 logs** are expected: `Takeoff detected` from AC2/LAND takeoffs, and one `Failsafe activated` per run, on uav_3 (`px4_2.log`), which is AC4's intentional adapter kill.
+
+**Live checks of the new paths.** `airborne_disarm.log`: all 3 rejected `airborne_use_land`, still armed, Offboard and streaming, altitude held. `land_after_ac4.log`: uav_1 and uav_2 land without failsafe, then uav_1 bare arm (grounded), takeoff to 5 m, land.
+
+### Not addressed in r1 / limits
+- Review items F3 (image rebuild / WP-01 smoke test), F4, F5 and `DroneStatus.phase` are unchanged.
+- `scripts/test_wp.sh` deletes old files under `logs/`; the H3 tester's `h3_*.log` files were restored from git. The other r0 logs in `logs/` are replaced by r1 run 2.
+- Thresholds are `[ENG]`. Simulation results are not real-world flight validation.

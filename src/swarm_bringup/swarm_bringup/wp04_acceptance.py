@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WP-04 in-sim acceptance driver (AC1-AC4). Run inside the sim container: `wp04_acceptance <ac1|ac2|ac3|ac4|params>`.
+"""WP-04 in-sim acceptance driver (AC1-AC4). Run inside the sim container: `wp04_acceptance <ac1|ac2|airdisarm|ac3|ac4|land|params>`.
 
 Acts as a stand-in for the future safety_gate: it publishes directed commands to `/uav_N/adapter/command` and position setpoints to
 `/uav_N/cmd/setpoint_gated`. It observes via the adapters' `/uav_N/status` (estimator-derived) and PX4 `fmu/out/*` topics. It never reads
@@ -16,7 +16,7 @@ import rclpy
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 
-from px4_msgs.msg import FailsafeFlags, VehicleStatus
+from px4_msgs.msg import FailsafeFlags, VehicleLandDetected, VehicleStatus
 from swarm_bringup import manifest as mf
 from swarm_interfaces.msg import DroneStatus, Setpoint, VehicleCommand, VehicleCommandAck
 
@@ -33,7 +33,7 @@ class Driver(Node):
         super().__init__("wp04_acceptance")
         self.m = m
         q = QoSProfile(reliability=ReliabilityPolicy.BEST_EFFORT, durability=DurabilityPolicy.TRANSIENT_LOCAL, history=HistoryPolicy.KEEP_LAST, depth=1)
-        self.status, self.vstat, self.fsf, self.acks = {}, {}, {}, {}
+        self.status, self.vstat, self.fsf, self.acks, self.landd = {}, {}, {}, {}, {}
         self.cmd_pub, self.sp_pub = {}, {}
         for v in m.vehicles:
             n = v.namespace
@@ -43,6 +43,7 @@ class Driver(Node):
             self.create_subscription(DroneStatus, f"{n}/status", lambda msg, i=v.id: self.status.__setitem__(i, msg), 10)
             self.create_subscription(VehicleStatus, f"{n}/fmu/out/vehicle_status_v1", lambda msg, i=v.id: self.vstat.__setitem__(i, msg), q)
             self.create_subscription(FailsafeFlags, f"{n}/fmu/out/failsafe_flags", lambda msg, i=v.id: self.fsf.__setitem__(i, msg), q)
+            self.create_subscription(VehicleLandDetected, f"{n}/fmu/out/vehicle_land_detected", lambda msg, i=v.id: self.landd.__setitem__(i, msg), q)
             self.create_subscription(VehicleCommandAck, f"{n}/adapter/ack", lambda msg, i=v.id: self.acks[i].append(msg), 10)
 
     def spin(self, secs):
@@ -68,13 +69,39 @@ class Driver(Node):
     def ack_stage(self, vid, cid, stage):
         return [a for a in self.acks[vid] if a.command_id == cid and a.stage == STAGE[stage]]
 
+    def detail(self, vid, cid, stage):
+        a = self.ack_stage(vid, cid, stage)
+        return a[-1].detail if a else None
+
+    def offboard(self, vid):
+        return self.vstat[vid].nav_state == VehicleStatus.NAVIGATION_STATE_OFFBOARD
+
+    def streaming(self, vid):
+        return "offboard_stream_on" in self.status[vid].health_flags
+
+    def command(self, vid, cmd, cid, timeout, stage="completed", **kw):
+        self.send(vid, vid, cmd, cid, **kw)
+        return self.wait(lambda: bool(self.ack_stage(vid, cid, stage)), timeout)
+
+    def observe(self, vid, secs):
+        """Sample a vehicle for `secs`: was it ever in Offboard / streaming / not landed / in failsafe, and how far did it climb."""
+        z0 = self.status[vid].pose.position.z
+        o = {"ever_offboard": False, "ever_streaming": False, "ever_not_landed": False, "ever_failsafe": False, "max_climb_m": 0.0}
+        end = time.time() + secs
+        while time.time() < end:
+            rclpy.spin_once(self, timeout_sec=0.05)
+            o["ever_offboard"] |= self.offboard(vid); o["ever_streaming"] |= self.streaming(vid)
+            o["ever_not_landed"] |= not self.landd[vid].landed; o["ever_failsafe"] |= bool(self.vstat[vid].failsafe)
+            o["max_climb_m"] = round(max(o["max_climb_m"], self.status[vid].pose.position.z - z0), 2)
+        return o
+
     def armed(self, vid):
         return vid in self.vstat and self.vstat[vid].arming_state == VehicleStatus.ARMING_STATE_ARMED
 
     def ready(self, timeout=240):
         ids = [v.id for v in self.m.vehicles]
         # also wait for DDS discovery of our publishers (a command sent before the adapter's subscription matches is silently lost)
-        return self.wait(lambda: all(i in self.status and i in self.vstat and i in self.fsf and "no_position_estimate" not in self.status[i].health_flags
+        return self.wait(lambda: all(i in self.status and i in self.vstat and i in self.fsf and i in self.landd and "no_position_estimate" not in self.status[i].health_flags
                                      and self.cmd_pub[i].get_subscription_count() > 0 and self.sp_pub[i].get_subscription_count() > 0 for i in ids), timeout)
 
 
@@ -114,16 +141,23 @@ def ac1(d):
         cid = f"ac1-arm-{k}"
         d.send(k, k, "arm", cid)
         done = d.wait(lambda: bool(d.ack_stage(k, cid, "completed")), 30)
-        d.spin(2.0)
+        # a bare arm must leave the vehicle armed and grounded (dwell kept below PX4's 10 s preflight auto-disarm)
+        seen = d.observe(k, 3.0)
         others_armed = [j for j in ids if j != k and d.armed(j)]
         others_acked = [j for j in ids if j != k and any(a.command_id == cid for a in d.acks[j])]
-        c = {"directed_arm": k, "completed": done, "addressed_armed": d.armed(k), "others_armed": others_armed, "others_acked": others_acked}
+        c = {"directed_arm": k, "completed": done, "arm_detail": d.detail(k, cid, "completed"), "addressed_armed": d.armed(k),
+             "others_armed": others_armed, "others_acked": others_acked, "while_armed": seen}
         ok &= done and d.armed(k) and not others_armed and not others_acked
+        ok &= c["arm_detail"] == "armed_on_ground" and not any(seen[x] for x in ("ever_offboard", "ever_streaming", "ever_not_landed", "ever_failsafe"))
+        ok &= seen["max_climb_m"] < 0.5
         did = f"ac1-disarm-{k}"
         d.send(k, k, "disarm", did)
         c["disarm_completed"] = d.wait(lambda: bool(d.ack_stage(k, did, "completed")), 15)
+        c["disarm_detail"] = d.detail(k, did, "completed")
         c["disarmed"] = not d.armed(k)
-        ok &= c["disarm_completed"] and c["disarmed"]
+        c["after_disarm"] = d.observe(k, 2.0)
+        ok &= c["disarm_completed"] and c["disarmed"] and c["disarm_detail"] == "disarmed"
+        ok &= not c["after_disarm"]["ever_failsafe"] and not c["after_disarm"]["ever_offboard"]
         ev["checks"].append(c)
         d.spin(1.0)
     # mis-addressed: command for vehicle j delivered on vehicle i's topic must be rejected by i and must not arm j.
@@ -220,6 +254,62 @@ def ac4(d, victim="uav_3", logd="/work/logs"):
     return verdict("AC4", bool(ok), ev)
 
 
+def airdisarm(d):
+    """F1: disarm of a flying vehicle is rejected and changes nothing (stream, Offboard, altitude)."""
+    ids = [v.id for v in d.m.vehicles]; ev = {"checks": []}; ok = True
+    if not d.ready():
+        return verdict("AIRDISARM", False, {"error": "not ready"})
+    for k in ids:
+        cid = f"air-disarm-{k}"; z0 = d.status[k].pose.position.z
+        rej = d.command(k, "disarm", cid, 5, stage="rejected")
+        seen = d.observe(k, 4.0)
+        c = {"vehicle": k, "rejected": rej, "detail": d.detail(k, cid, "rejected"), "alt_before": round(z0, 2),
+             "alt_after": round(d.status[k].pose.position.z, 2), "armed": d.armed(k), "offboard": d.offboard(k), "streaming": d.streaming(k),
+             "ever_failsafe": seen["ever_failsafe"]}
+        c["ok"] = bool(rej and c["detail"] == "airborne_use_land" and c["armed"] and c["offboard"] and c["streaming"]
+                       and not c["ever_failsafe"] and abs(c["alt_after"] - c["alt_before"]) <= TOL_M)
+        ev["checks"].append(c); ok &= c["ok"]
+    return verdict("AIRDISARM", ok, ev)
+
+
+def land(d, flyers=("uav_1", "uav_2")):
+    """Commanded land of the still-flying vehicles (no failsafe), then bare arm -> takeoff -> land on one of them. Run after ac4."""
+    ev = {"checks": []}; ok = True
+    if not d.wait(lambda: all(i in d.status and i in d.vstat and i in d.landd and d.cmd_pub[i].get_subscription_count() > 0 for i in flyers), 60):
+        return verdict("LAND", False, {"error": "not ready"})
+
+    def landing(k, cid):
+        pre = d.offboard(k) and d.armed(k)
+        d.send(k, k, "land", cid)
+        failsafe = [False]
+
+        def done():
+            failsafe[0] |= bool(d.vstat[k].failsafe)
+            return bool(d.ack_stage(k, cid, "completed"))
+        fin = d.wait(done, 100)
+        d.spin(1.0)
+        c = {"land": k, "flying_before": pre, "completed": fin, "detail": d.detail(k, cid, "completed"), "armed": d.armed(k),
+             "streaming": d.streaming(k), "ever_failsafe": failsafe[0]}
+        c["ok"] = bool(pre and fin and not c["armed"] and not c["streaming"] and not c["ever_failsafe"])
+        ev["checks"].append(c)
+        return c["ok"]
+
+    for k in flyers:
+        ok &= landing(k, f"land-{k}")
+    k = flyers[0]
+    armed = d.command(k, "arm", "land-rearm", 30)
+    seen = d.observe(k, 2.0)
+    c = {"bare_arm_after_land": k, "completed": armed, "while_armed": seen}
+    c["ok"] = bool(armed and not seen["ever_offboard"] and not seen["ever_streaming"] and not seen["ever_not_landed"])
+    ev["checks"].append(c); ok &= c["ok"]
+    up = d.command(k, "takeoff", "land-takeoff", 60, alt_m=5.0)
+    ev["checks"].append({"takeoff_after_bare_arm": k, "completed": up, "detail": d.detail(k, "land-takeoff", "completed")})
+    ok &= up
+    d.spin(3.0)
+    ok &= landing(k, f"land-again-{k}")
+    return verdict("LAND", bool(ok), ev)
+
+
 def params_cmd():
     """Print the REQ-SAF-11 failsafe params of every instance (read-only `px4-param show`) for comparison with WP-01 defaults."""
     m = mf.load(MANIFEST)
@@ -238,7 +328,7 @@ def main():
     rclpy.init(args=["--ros-args", "-p", "use_sim_time:=true"])
     d = Driver(mf.load(MANIFEST))
     try:
-        rc = {"ac1": ac1, "ac2": ac2, "ac3": ac3, "ac4": ac4}[step](d)
+        rc = {"ac1": ac1, "ac2": ac2, "airdisarm": airdisarm, "ac3": ac3, "ac4": ac4, "land": land}[step](d)
     finally:
         d.destroy_node(); rclpy.try_shutdown()
     sys.exit(rc)

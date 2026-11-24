@@ -7,10 +7,28 @@
       "note": ""
     },
     {
+      "id": "STATE_UNIT",
+      "result": "PASS",
+      "log": "handoffs/WP-04/logs/adapter_state_unit.log",
+      "note": ""
+    },
+    {
       "id": "AC1",
       "result": "PASS",
       "log": "handoffs/WP-04/logs/ac1_directed_addressing.log",
-      "note": "manifest unit tests + 3-vehicle directed addressing"
+      "note": "manifest unit tests + 3-vehicle directed addressing; clean commanded arm/disarm in PX4 logs"
+    },
+    {
+      "id": "AIRBORNE_DISARM",
+      "result": "PASS",
+      "log": "handoffs/WP-04/logs/airborne_disarm.log",
+      "note": "rejected airborne_use_land; flight unaffected"
+    },
+    {
+      "id": "LAND",
+      "result": "PASS",
+      "log": "handoffs/WP-04/logs/land_after_ac4.log",
+      "note": "commanded land without failsafe; arm->takeoff->land"
     },
     {
       "id": "AC2",

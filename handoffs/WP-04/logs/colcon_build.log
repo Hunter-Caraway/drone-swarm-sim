@@ -1,8 +1,8 @@
 Starting >>> swarm_interfaces
-Finished <<< swarm_interfaces [1.65s]
+Finished <<< swarm_interfaces [1.59s]
 Starting >>> swarm_px4_adapter
-Finished <<< swarm_px4_adapter [0.50s]
+Finished <<< swarm_px4_adapter [0.48s]
 Starting >>> swarm_bringup
-Finished <<< swarm_bringup [0.49s]
+Finished <<< swarm_bringup [0.48s]
 
-Summary: 3 packages finished [2.68s]
+Summary: 3 packages finished [2.61s]
