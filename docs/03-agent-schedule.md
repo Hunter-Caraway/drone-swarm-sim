@@ -8,7 +8,7 @@ How work packages from [`02-execution-plan.md`](02-execution-plan.md) flow throu
 |---|---|---|---|---|
 | S0 Orchestrate | Orchestrator | **Claude Opus** (this thread's parent) | Writes task briefs, sequences batches, merges, decides on review packets, updates docs 01/02 | Implement large WPs itself |
 | S1 Implement | Implementer | **Claude Sonnet 5.5**, effort **medium** | Implements one WP on its own branch/worktree, adds tests, writes impl report + exact test commands | Touch packages outside the brief's file scope; change `swarm_interfaces` without brief permission; add excluded functionality |
-| S2 Test | Test runner | **Ollama `gpt-oss:20b`** (local) | Runs the brief's test script verbatim in the container, captures exit codes + logs, fills test report | Edit code, "fix" failures, rerun selectively to get green, interpret beyond pass/fail per AC |
+| S2 Test | Test runner | **Claude Sonnet 5.5** (was Ollama gpt-oss:20b; owner decision 2026-11-24, local model looped on simple steps) | Runs the brief's test script verbatim in the container, captures exit codes + logs, fills test report | Edit code, "fix" failures, rerun selectively to get green, interpret beyond pass/fail per AC |
 | S3 Review | Reviewer | **Claude Opus 5.5**, effort **high** (was Codex Luna medium; owner decision 2026-11-24, Codex usage exhausted) | Independent review of diff + raw test logs; re-derives AC verdicts; writes feedback packet to Opus | Edit code; accept the tester's summary without checking logs |
 | S4 Decide | Orchestrator | Claude Opus | ACCEPT → merge; REVISE → revision brief to S1; BLOCKED → escalate to user | — |
 
