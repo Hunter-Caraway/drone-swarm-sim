@@ -1,0 +1,9 @@
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.12.3
+Date: Tue, 24 Nov 2026 08:59:26 GMT
+Content-type: text/html
+Content-Length: 189
+Last-Modified: Tue, 24 Nov 2026 07:10:37 GMT
+
+<!doctype html><meta charset="utf-8"><title>drone-swarm-sim HUD placeholder</title>
+<h1>drone-swarm-sim</h1><p>WP-01 test page served on :8080 (placeholder; real HUD arrives in WP-06).</p>

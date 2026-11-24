@@ -1,0 +1,40 @@
+header {
+  stamp {
+    sec: 12
+    nsec: 972000000
+  }
+  data {
+    key: "frame_id"
+    value: "cam::l::camera"
+  }
+  data {
+    key: "seq"
+    value: "0"
+  }
+}
+width: 320
+height: 240
+step: 960
+data: "\332\332\332\332\332\332\332\332\332\332\332\332\332\332\332\332\332\332\332\332\332\332\332\332\33
+/probe_camera
+/world/gpu_probe/clock
+/world/gpu_probe/dynamic_pose/info
+/world/gpu_probe/pose/info
+/world/gpu_probe/scene/deletion
+/world/gpu_probe/scene/info
+/world/gpu_probe/state
+/world/gpu_probe/stats
+amdgpu: os_same_file_description couldn't determine if two DRM fds reference the same file description.
+If they do, bad things may happen!
+libEGL warning: pci id for fd 29: 10de:2d04, driver (null)
+
+pci id for fd 30: 10de:2d04, driver (null)
+pci id for fd 31: 10de:2d04, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 29: 10de:2d04, driver (null)
+
+pci id for fd 30: 10de:2d04, driver (null)
+pci id for fd 31: 10de:2d04, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 29: 10de:2d04, driver (null)
+

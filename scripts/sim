@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# drone-swarm-sim CLI (WP-01). Usage: scripts/sim {build|up|down|status|logs|shell|exec} [opts]
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+set -a; source "$ROOT/docker/versions.env"; set +a
+IMG="${IMAGE_NAME}:${IMAGE_TAG}"; CNAME="${SIM_CONTAINER:-drone-swarm-sim}"
+usage() { cat <<U
+scripts/sim build [--no-cache]
+scripts/sim up [--drones N] [--world NAME] [--hud-bridge rosbridge|foxglove] [--gpu dri|nvidia|none] [--input] [--detach]
+scripts/sim down | status | logs | shell | exec <cmd...>
+U
+}
+cmd="${1:-}"; [ $# -gt 0 ] && shift || true
+case "$cmd" in
+  build)
+    extra=(); [ "${1:-}" = "--no-cache" ] && extra+=(--no-cache)
+    docker build "${extra[@]}" -f "$ROOT/docker/Dockerfile" -t "$IMG" \
+      --build-arg UBUNTU_IMAGE --build-arg ROS_DISTRO --build-arg GZ_DISTRO --build-arg PX4_TAG --build-arg PX4_MSGS_REF --build-arg XRCE_AGENT_REF "$ROOT" ;;
+  up)
+    DRONES=1; WORLD=empty; HUD=rosbridge; GPU=dri; DETACH=1; INPUT=0
+    while [ $# -gt 0 ]; do case "$1" in
+      --drones) DRONES="$2"; shift 2;; --world) WORLD="$2"; shift 2;; --hud-bridge) HUD="$2"; shift 2;;
+      --gpu) GPU="$2"; shift 2;; --input) INPUT=1; shift;; --detach) DETACH=1; shift;; --foreground) DETACH=0; shift;; *) usage; exit 2;; esac; done
+    docker rm -f "$CNAME" >/dev/null 2>&1 || true
+    gpuargs=()
+    case "$GPU" in
+      dri) gpuargs+=(--device /dev/dri); for d in /dev/dri/*; do [ -c "$d" ] && gpuargs+=(--group-add "$(stat -c %g "$d")"); done;;
+      nvidia) gpuargs+=(--gpus all -e NVIDIA_DRIVER_CAPABILITIES=all);;
+      none) ;;
+      *) usage; exit 2;; esac
+    # Controller passthrough is opt-in (--input): read-only nodes, js* + event* only, no whole-/dev/input rw mount.
+    inputargs=()
+    if [ "$INPUT" = 1 ]; then
+      inputargs+=(--device-cgroup-rule='c 13:* r'); for d in /dev/input/js*; do [ -c "$d" ] && inputargs+=(--device "$d:$d:r"); done
+    fi
+    # Host port fallback: keep HTTP 8080 / WS 9090 unless busy (then next free port, printed below).
+    freeport() { local p="$1"; while ss -ltn | awk '{print $4}' | grep -q ":$p\$"; do p=$((p+1)); done; echo "$p"; }
+    HTTP_P="${SIM_HTTP_PORT:-$(freeport 8080)}"; WS_P="${SIM_WS_PORT:-$(freeport 9090)}"
+    WORK="${SIM_WORK:-${XDG_STATE_HOME:-$HOME/.local/state}/drone-swarm-sim}"; mkdir -p "$WORK"
+    docker run -d --name "$CNAME" --init -p "$HTTP_P:8080" -p "$WS_P:9090" "${gpuargs[@]}" "${inputargs[@]}" \
+      -v "$WORK:/work" -e DRONES="$DRONES" -e WORLD="$WORLD" -e HUD_BRIDGE="$HUD" \
+      "$IMG" /opt/swarm_scripts/sim_up.sh >/dev/null
+    echo "started $CNAME (drones=$DRONES world=$WORLD hud=$HUD gpu=$GPU) http=$HTTP_P ws=$WS_P"
+    [ "$DETACH" = 0 ] && docker logs -f "$CNAME" ;;
+  down) docker rm -f "$CNAME" >/dev/null 2>&1 && echo stopped || echo "not running" ;;
+  status) docker ps --filter "name=$CNAME" --format '{{.Names}} {{.Status}}' ;;
+  logs) docker logs "$CNAME" "$@" ;;
+  shell) docker exec -it "$CNAME" bash ;;
+  exec) docker exec "$CNAME" bash -c "source /opt/ros/$ROS_DISTRO/setup.bash; source /opt/px4_msgs_ws/install/setup.bash; $*" ;;
+  *) usage; exit 2;;
+esac
