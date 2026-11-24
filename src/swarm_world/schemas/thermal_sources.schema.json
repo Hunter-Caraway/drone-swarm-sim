@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "swarm_world thermal sources",
+  "type": "object",
+  "required": ["thermal_sources"],
+  "additionalProperties": false,
+  "properties": {
+    "thermal_sources": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "position", "temperature_k"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "kind": {"type": "string", "enum": ["warm_poi", "hot_hazard"]},
+          "position": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+          "temperature_k": {"type": "number", "minimum": 250, "maximum": 1500}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "swarm_world GPS zones",
+  "type": "object",
+  "required": ["gps_zones"],
+  "additionalProperties": false,
+  "properties": {
+    "gps_zones": {
+      "type": "array", "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "polygon", "effect"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "kind": {"type": "string", "enum": ["weak", "denied", "compromised"]},
+          "polygon": {
+            "type": "array", "minItems": 3,
+            "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}
+          },
+          "effect": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "noise_scale": {"type": "number", "minimum": 1},
+              "satellites_max": {"type": "number", "minimum": 0},
+              "offset_m": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+              "drift_mps": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}
+            }
+          }
+        }
+      }
+    }
+  }
+}

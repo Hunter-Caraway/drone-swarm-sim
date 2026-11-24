@@ -1,0 +1,10 @@
+# REQ-W-3: named, fictional landmarks for HUD orientation (ENU, metres).
+landmarks:
+  - {id: lm_water_tower_stub, name: Water Tower Stub, kind: tower, position: [-46.0, -42.0], height_m: 22.0}
+  - {id: lm_tower_crane, name: Tower Crane, kind: crane, position: [0.0, 72.0], height_m: 24.0}
+  - {id: lm_plaza_fountain, name: Plaza Fountain, kind: fountain, position: [-4.0, 4.0], height_m: 4.3}
+  - {id: lm_collapsed_bridge, name: Collapsed Bridge, kind: bridge, position: [0.0, -78.0], height_m: 6.0}
+structures:
+  - {id: bld_north_block, name: North Block, position: [-42.0, 32.0], footprint_m: [30.0, 20.0], height_m: 22.0}
+  - {id: bld_east_hall, name: East Hall, position: [36.0, 42.0], footprint_m: [24.0, 24.0], height_m: 24.0}
+  - {id: bld_south_depot, name: South Depot, position: [46.0, -34.0], footprint_m: [20.0, 16.0], height_m: 14.0}
