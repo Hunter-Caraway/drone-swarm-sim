@@ -25,7 +25,7 @@ Measurement, publication and validity times are **separate**. Relay never change
 | `ContingencyPlan` | msg | rendezvous slot, return corridor, safe-area slot, timers, reserve limit (REQ-LL-1) |
 | `EvidenceUpdate` | msg | category, voxel ids, coverage, occlusion, pose sigma |
 | `LeaderAdmissibleSpace` | msg | replaces v0.1 `LeaderSafeEnvelope`; version, grid meta, per-volume state + reason + per-category age |
-| `MapDelta` | msg | base version, layer, compressed cells |
+| `MapDelta` | msg | base version; layer = occupancy/height/explored/visibility (REQ-MAP-1) + thermal_hazard [ENG]; compressed cells |
 | `ObservationReport` | msg | kind, position, 3x3 covariance, confidence, sources, first/last measurement time, status |
 | `ObservationAction` | srv | `ACTION_MARK`, `ACTION_DISMISS`, `ACTION_REQUEST_REOBSERVE` only |
 | `LocalizationState` | msg | replaces v0.1 `GpsConfidence` |

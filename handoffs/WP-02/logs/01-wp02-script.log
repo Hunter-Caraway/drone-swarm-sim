@@ -2,17 +2,17 @@
 vocabulary check OK
 == AC1 colcon build
 Starting >>> swarm_interfaces
-Finished <<< swarm_interfaces [8.13s]
+Finished <<< swarm_interfaces [8.47s]
 
-Summary: 1 package finished [8.20s]
+Summary: 1 package finished [8.54s]
 == AC1/AC2/AC4 colcon test (pytest import/enums + C++ compile test)
 Starting >>> swarm_interfaces
 UpdateCTestConfiguration  from :/tmp/wp02_ws/build/swarm_interfaces/CTestConfiguration.ini
 Parse Config file:/tmp/wp02_ws/build/swarm_interfaces/CTestConfiguration.ini
-   Site: cc24bdac031f
+   Site: 0dbdf53159b9
    Build name: (empty)
  Add coverage exclude regular expressions.
-Create new tag: 20261124-1723 - Experimental
+Create new tag: 20261124-1743 - Experimental
 UpdateCTestConfiguration  from :/tmp/wp02_ws/build/swarm_interfaces/CTestConfiguration.ini
 Parse Config file:/tmp/wp02_ws/build/swarm_interfaces/CTestConfiguration.ini
 Test project /tmp/wp02_ws/build/swarm_interfaces
@@ -40,10 +40,10 @@ test 1
 1: ../../../../ws/src/swarm_interfaces/test/test_interfaces.py ....         [100%]
 1: 
 1: - generated xml file: /tmp/wp02_ws/build/swarm_interfaces/test_results/swarm_interfaces/test_interfaces_py.xunit.xml -
-1: ============================== 4 passed in 0.08s ===============================
+1: ============================== 4 passed in 0.09s ===============================
 1: -- run_test.py: return code 0
 1: -- run_test.py: verify result file '/tmp/wp02_ws/build/swarm_interfaces/test_results/swarm_interfaces/test_interfaces_py.xunit.xml'
-1/2 Test #1: test_interfaces_py ...............   Passed    0.25 sec
+1/2 Test #1: test_interfaces_py ...............   Passed    0.26 sec
 test 2
     Start 2: test_interfaces_cpp
 
@@ -56,12 +56,12 @@ test 2
 100% tests passed, 0 tests failed out of 2
 
 Label Time Summary:
-pytest    =   0.25 sec*proc (1 test)
+pytest    =   0.26 sec*proc (1 test)
 
-Total Test time (real) =   0.25 sec
-Finished <<< swarm_interfaces [0.27s]
+Total Test time (real) =   0.26 sec
+Finished <<< swarm_interfaces [0.28s]
 
-Summary: 1 package finished [0.35s]
+Summary: 1 package finished [0.36s]
 Summary: 2 tests, 0 errors, 0 failures, 0 skipped
 == AC2 explicit python import
 py import ok 1

@@ -49,7 +49,8 @@ EXPECTED = {
                                       'z_min_agl_m', 'z_max_agl_m', 'size_x', 'size_y',
                                       'volumes'], {}),
     'MapDelta': ('msg', ['meta', 'base_version', 'layer', 'encoding', 'cells'], {
-        'LAYER_OCCUPANCY': 0, 'LAYER_THERMAL_HAZARD': 1}),
+        'LAYER_OCCUPANCY': 0, 'LAYER_HEIGHT': 1, 'LAYER_EXPLORED': 2,
+        'LAYER_VISIBILITY': 3, 'LAYER_THERMAL_HAZARD': 4}),
     'ObservationReport': ('msg', ['meta', 'id', 'kind', 'position', 'covariance', 'confidence',
                                   'sources', 'first_measurement_time', 'last_measurement_time',
                                   'status'], {

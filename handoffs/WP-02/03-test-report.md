@@ -33,3 +33,6 @@ Overall: `logs/01-wp02-script.log:70` ("WP-02 ALL OK").
 
 ## Attachments
 - `logs/01-wp02-script.log`, `logs/02-vocabulary.log`
+
+## Post-review amendment (2026-11-24)
+- Review finding (ACCEPT, packet `42158c2`): `MapDelta` layer enum did not match REQ-MAP-1. Per owner decision, the enum was extended to `LAYER_OCCUPANCY/HEIGHT/EXPLORED/VISIBILITY` (REQ-MAP-1) plus `LAYER_THERMAL_HAZARD` (`[ENG]`, thermal theme). `MapDelta.msg`, `test/test_interfaces.py` and the README were updated and the full test re-run: all ACs PASS (logs above regenerated from the re-run; evidence lines unchanged).
