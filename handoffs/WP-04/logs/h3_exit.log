@@ -1,0 +1,4 @@
+exit_code=0
+2026-11-24T17:30:57-05:00
+ 17:30:57 up 22:37,  1 user,  load average: 2.35, 3.94, 5.18
+docker ps --filter name=drone-swarm-sim -q:

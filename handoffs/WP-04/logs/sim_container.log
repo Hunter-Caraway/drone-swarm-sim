@@ -1,5 +1,5 @@
 manifest OK: 3 vehicles uav_1(inst0,sys1,leader),uav_2(inst1,sys2,scout),uav_3(inst2,sys3,scout)
-[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-24-22-26-16-142329-46678a6a4b7e-7
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-24-22-29-17-814375-7ca3f20661a4-7
 [INFO] [launch]: Default logging verbosity is set to INFO
 [INFO] [gz-1]: process started with pid [266]
 [INFO] [clock_bridge-2]: process started with pid [280]
@@ -14,38 +14,37 @@ manifest OK: 3 vehicles uav_1(inst0,sys1,leader),uav_2(inst1,sys2,scout),uav_3(i
 [INFO] [bash-11]: process started with pid [1542]
 [bash-11] READY swarm vehicles=3
 [INFO] [bash-11]: process has finished cleanly [pid 1542]
-[adapter_node-10] [INFO] [1795559206.463189313] [uav_3.px4_adapter]: adapter up vehicle=uav_3 sysid=3 origin_enu=(11.0, -22.0, 0.3)
-[adapter_node-9] [INFO] [1795559206.463189943] [uav_2.px4_adapter]: adapter up vehicle=uav_2 sysid=2 origin_enu=(17.0, -22.0, 0.3)
-[adapter_node-8] [INFO] [1795559206.463197783] [uav_1.px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(14.0, -22.0, 0.3)
-[adapter_node-8] [INFO] [1795559211.305172755] [uav_1.px4_adapter]: ack cmd=arm id=ac1-arm-uav_1 stage=received detail=
-[adapter_node-8] [INFO] [1795559211.812512923] [uav_1.px4_adapter]: ack cmd=arm id=ac1-arm-uav_1 stage=px4_ack detail=px4_command=400 result=0
-[adapter_node-8] [INFO] [1795559211.904362096] [uav_1.px4_adapter]: ack cmd=arm id=ac1-arm-uav_1 stage=completed detail=armed_in_offboard
-[adapter_node-8] [INFO] [1795559213.908683544] [uav_1.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_1 stage=received detail=
-[adapter_node-8] [INFO] [1795559213.924238303] [uav_1.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_1 stage=px4_ack detail=px4_command=400 result=0
-[adapter_node-8] [INFO] [1795559214.004225509] [uav_1.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_1 stage=completed detail=disarmed
-[adapter_node-9] [INFO] [1795559215.008344042] [uav_2.px4_adapter]: ack cmd=arm id=ac1-arm-uav_2 stage=received detail=
-[adapter_node-9] [INFO] [1795559215.516160148] [uav_2.px4_adapter]: ack cmd=arm id=ac1-arm-uav_2 stage=px4_ack detail=px4_command=400 result=0
-[adapter_node-9] [INFO] [1795559215.604229793] [uav_2.px4_adapter]: ack cmd=arm id=ac1-arm-uav_2 stage=completed detail=armed_in_offboard
-[adapter_node-9] [INFO] [1795559217.608204045] [uav_2.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_2 stage=received detail=
-[adapter_node-9] [INFO] [1795559217.616174055] [uav_2.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_2 stage=px4_ack detail=px4_command=400 result=0
-[adapter_node-9] [INFO] [1795559217.704285249] [uav_2.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_2 stage=completed detail=disarmed
-[adapter_node-10] [INFO] [1795559218.708134512] [uav_3.px4_adapter]: ack cmd=arm id=ac1-arm-uav_3 stage=received detail=
-[adapter_node-10] [INFO] [1795559219.208184928] [uav_3.px4_adapter]: ack cmd=arm id=ac1-arm-uav_3 stage=px4_ack detail=px4_command=400 result=0
-[adapter_node-10] [INFO] [1795559219.304466130] [uav_3.px4_adapter]: ack cmd=arm id=ac1-arm-uav_3 stage=completed detail=armed_in_offboard
-[adapter_node-10] [INFO] [1795559221.308109706] [uav_3.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_3 stage=received detail=
-[adapter_node-10] [INFO] [1795559221.320149069] [uav_3.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_3 stage=px4_ack detail=px4_command=400 result=1
-[adapter_node-10] [INFO] [1795559225.904219491] [uav_3.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_3 stage=completed detail=disarmed
-[adapter_node-8] [INFO] [1795559226.908105682] [uav_1.px4_adapter]: ack cmd=arm id=ac1-mis-uav_2-via-uav_1 stage=rejected detail=wrong_vehicle(addressed=uav_2,me=uav_1)
-[adapter_node-9] [INFO] [1795559228.912191262] [uav_2.px4_adapter]: ack cmd=arm id=ac1-mis-uav_3-via-uav_2 stage=rejected detail=wrong_vehicle(addressed=uav_3,me=uav_2)
-[adapter_node-10] [INFO] [1795559230.916380564] [uav_3.px4_adapter]: ack cmd=arm id=ac1-mis-uav_1-via-uav_3 stage=rejected detail=wrong_vehicle(addressed=uav_1,me=uav_3)
-[adapter_node-10] [INFO] [1795559234.729338908] [uav_3.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_3 stage=received detail=
-[adapter_node-9] [INFO] [1795559234.729341178] [uav_2.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_2 stage=received detail=
-[adapter_node-8] [INFO] [1795559234.729342898] [uav_1.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_1 stage=received detail=
-[adapter_node-9] [INFO] [1795559235.208149705] [uav_2.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_2 stage=px4_ack detail=px4_command=176 result=0
-[adapter_node-8] [INFO] [1795559235.212276257] [uav_1.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_1 stage=px4_ack detail=px4_command=400 result=0
-[adapter_node-10] [INFO] [1795559235.216000648] [uav_3.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_3 stage=px4_ack detail=px4_command=400 result=0
-[adapter_node-9] [INFO] [1795559235.220245448] [uav_2.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_2 stage=px4_ack detail=px4_command=400 result=0
-[adapter_node-10] [INFO] [1795559244.304389419] [uav_3.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_3 stage=completed detail=alt=14.04
-[adapter_node-9] [INFO] [1795559244.304485937] [uav_2.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_2 stage=completed detail=alt=14.04
-[adapter_node-8] [INFO] [1795559251.004222332] [uav_1.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_1 stage=completed detail=alt=34.06
-[ERROR] [adapter_node-10]: process has died [pid 1541, exit code -9, cmd '/work/ws/install/swarm_px4_adapter/lib/swarm_px4_adapter/adapter_node --ros-args -r __node:=px4_adapter -r __ns:=/uav_3 --params-file /tmp/launch_params_ahzj6dnv'].
+[adapter_node-9] [INFO] [1795559388.126492681] [uav_2.px4_adapter]: adapter up vehicle=uav_2 sysid=2 origin_enu=(17.0, -22.0, 0.3)
+[adapter_node-10] [INFO] [1795559388.126490542] [uav_3.px4_adapter]: adapter up vehicle=uav_3 sysid=3 origin_enu=(11.0, -22.0, 0.3)
+[adapter_node-8] [INFO] [1795559388.126537691] [uav_1.px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(14.0, -22.0, 0.3)
+[adapter_node-8] [INFO] [1795559392.975725335] [uav_1.px4_adapter]: ack cmd=arm id=ac1-arm-uav_1 stage=received detail=
+[adapter_node-8] [INFO] [1795559393.783332403] [uav_1.px4_adapter]: ack cmd=arm id=ac1-arm-uav_1 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-8] [INFO] [1795559393.871245049] [uav_1.px4_adapter]: ack cmd=arm id=ac1-arm-uav_1 stage=completed detail=armed_in_offboard
+[adapter_node-8] [INFO] [1795559395.875348629] [uav_1.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_1 stage=received detail=
+[adapter_node-8] [INFO] [1795559395.883382682] [uav_1.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_1 stage=px4_ack detail=px4_command=400 result=1
+[adapter_node-8] [INFO] [1795559400.371532950] [uav_1.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_1 stage=completed detail=disarmed
+[adapter_node-9] [INFO] [1795559401.375386533] [uav_2.px4_adapter]: ack cmd=arm id=ac1-arm-uav_2 stage=received detail=
+[adapter_node-9] [INFO] [1795559401.883289741] [uav_2.px4_adapter]: ack cmd=arm id=ac1-arm-uav_2 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-9] [INFO] [1795559401.971513192] [uav_2.px4_adapter]: ack cmd=arm id=ac1-arm-uav_2 stage=completed detail=armed_in_offboard
+[adapter_node-9] [INFO] [1795559403.975391737] [uav_2.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_2 stage=received detail=
+[adapter_node-9] [INFO] [1795559403.995504721] [uav_2.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_2 stage=px4_ack detail=px4_command=400 result=1
+[adapter_node-9] [INFO] [1795559408.571330643] [uav_2.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_2 stage=completed detail=disarmed
+[adapter_node-10] [INFO] [1795559409.575358103] [uav_3.px4_adapter]: ack cmd=arm id=ac1-arm-uav_3 stage=received detail=
+[adapter_node-10] [INFO] [1795559410.079247254] [uav_3.px4_adapter]: ack cmd=arm id=ac1-arm-uav_3 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-10] [INFO] [1795559410.171393166] [uav_3.px4_adapter]: ack cmd=arm id=ac1-arm-uav_3 stage=completed detail=armed_in_offboard
+[adapter_node-10] [INFO] [1795559412.175308661] [uav_3.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_3 stage=received detail=
+[adapter_node-10] [INFO] [1795559412.191214212] [uav_3.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_3 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-10] [INFO] [1795559412.271365492] [uav_3.px4_adapter]: ack cmd=disarm id=ac1-disarm-uav_3 stage=completed detail=disarmed
+[adapter_node-8] [INFO] [1795559413.275223955] [uav_1.px4_adapter]: ack cmd=arm id=ac1-mis-uav_2-via-uav_1 stage=rejected detail=wrong_vehicle(addressed=uav_2,me=uav_1)
+[adapter_node-9] [INFO] [1795559415.279281883] [uav_2.px4_adapter]: ack cmd=arm id=ac1-mis-uav_3-via-uav_2 stage=rejected detail=wrong_vehicle(addressed=uav_3,me=uav_2)
+[adapter_node-10] [INFO] [1795559417.283222963] [uav_3.px4_adapter]: ack cmd=arm id=ac1-mis-uav_1-via-uav_3 stage=rejected detail=wrong_vehicle(addressed=uav_1,me=uav_3)
+[adapter_node-8] [INFO] [1795559421.098315640] [uav_1.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_1 stage=received detail=
+[adapter_node-9] [INFO] [1795559421.098317180] [uav_2.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_2 stage=received detail=
+[adapter_node-10] [INFO] [1795559421.098339459] [uav_3.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_3 stage=received detail=
+[adapter_node-8] [INFO] [1795559421.587462211] [uav_1.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_1 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-10] [INFO] [1795559421.587462201] [uav_3.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_3 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-9] [INFO] [1795559421.587525010] [uav_2.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_2 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-9] [INFO] [1795559430.671276848] [uav_2.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_2 stage=completed detail=alt=14.07
+[adapter_node-10] [INFO] [1795559430.671334027] [uav_3.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_3 stage=completed detail=alt=14.04
+[adapter_node-8] [INFO] [1795559437.371422104] [uav_1.px4_adapter]: ack cmd=takeoff id=ac2-takeoff-uav_1 stage=completed detail=alt=34.03
+[ERROR] [adapter_node-10]: process has died [pid 1541, exit code -9, cmd '/work/ws/install/swarm_px4_adapter/lib/swarm_px4_adapter/adapter_node --ros-args -r __node:=px4_adapter -r __ns:=/uav_3 --params-file /tmp/launch_params_6csusbcz'].
