@@ -1,0 +1,70 @@
+== AC3 vocabulary check
+vocabulary check OK
+== AC1 colcon build
+Starting >>> swarm_interfaces
+Finished <<< swarm_interfaces [8.47s]
+
+Summary: 1 package finished [8.54s]
+== AC1/AC2/AC4 colcon test (pytest import/enums + C++ compile test)
+Starting >>> swarm_interfaces
+UpdateCTestConfiguration  from :/tmp/wp02_ws/build/swarm_interfaces/CTestConfiguration.ini
+Parse Config file:/tmp/wp02_ws/build/swarm_interfaces/CTestConfiguration.ini
+   Site: 0dbdf53159b9
+   Build name: (empty)
+ Add coverage exclude regular expressions.
+Create new tag: 20261124-1743 - Experimental
+UpdateCTestConfiguration  from :/tmp/wp02_ws/build/swarm_interfaces/CTestConfiguration.ini
+Parse Config file:/tmp/wp02_ws/build/swarm_interfaces/CTestConfiguration.ini
+Test project /tmp/wp02_ws/build/swarm_interfaces
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: test_interfaces_py
+
+1: Test command: /usr/bin/python3 "-u" "/opt/ros/jazzy/share/ament_cmake_test/cmake/run_test.py" "/tmp/wp02_ws/build/swarm_interfaces/test_results/swarm_interfaces/test_interfaces_py.xunit.xml" "--package-name" "swarm_interfaces" "--output-file" "/tmp/wp02_ws/build/swarm_interfaces/ament_cmake_pytest/test_interfaces_py.txt" "--command" "/usr/bin/python3" "-u" "-m" "pytest" "/ws/src/swarm_interfaces/test/test_interfaces.py" "-o" "cache_dir=/tmp/wp02_ws/build/swarm_interfaces/ament_cmake_pytest/test_interfaces_py/.cache" "--junit-xml=/tmp/wp02_ws/build/swarm_interfaces/test_results/swarm_interfaces/test_interfaces_py.xunit.xml" "--junit-prefix=swarm_interfaces"
+1: Working Directory: /tmp/wp02_ws/build/swarm_interfaces
+1: Test timeout computed to be: 60
+1: -- run_test.py: invoking following command in '/tmp/wp02_ws/build/swarm_interfaces':
+1:  - /usr/bin/python3 -u -m pytest /ws/src/swarm_interfaces/test/test_interfaces.py -o cache_dir=/tmp/wp02_ws/build/swarm_interfaces/ament_cmake_pytest/test_interfaces_py/.cache --junit-xml=/tmp/wp02_ws/build/swarm_interfaces/test_results/swarm_interfaces/test_interfaces_py.xunit.xml --junit-prefix=swarm_interfaces
+1: ============================= test session starts ==============================
+1: platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0
+1: cachedir: /tmp/wp02_ws/build/swarm_interfaces/ament_cmake_pytest/test_interfaces_py/.cache
+1: rootdir: /ws/src/swarm_interfaces/test
+1: plugins: ament-copyright-0.17.5, ament-flake8-0.17.5, ament-lint-0.17.5, ament-pep257-0.17.5, ament-xmllint-0.17.5, launch-testing-3.4.13, launch-testing-ros-0.26.13, colcon-core-0.21.3
+1: collected 4 items
+1: 
+1: ../../../../ws/src/swarm_interfaces/test/test_interfaces.py ....         [100%]
+1: 
+1: - generated xml file: /tmp/wp02_ws/build/swarm_interfaces/test_results/swarm_interfaces/test_interfaces_py.xunit.xml -
+1: ============================== 4 passed in 0.09s ===============================
+1: -- run_test.py: return code 0
+1: -- run_test.py: verify result file '/tmp/wp02_ws/build/swarm_interfaces/test_results/swarm_interfaces/test_interfaces_py.xunit.xml'
+1/2 Test #1: test_interfaces_py ...............   Passed    0.26 sec
+test 2
+    Start 2: test_interfaces_cpp
+
+2: Test command: /tmp/wp02_ws/build/swarm_interfaces/test_interfaces_cpp
+2: Working Directory: /tmp/wp02_ws/build/swarm_interfaces
+2: Test timeout computed to be: 10000000
+2: cpp ok
+2/2 Test #2: test_interfaces_cpp ..............   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Label Time Summary:
+pytest    =   0.26 sec*proc (1 test)
+
+Total Test time (real) =   0.26 sec
+Finished <<< swarm_interfaces [0.28s]
+
+Summary: 1 package finished [0.36s]
+Summary: 2 tests, 0 errors, 0 failures, 0 skipped
+== AC2 explicit python import
+py import ok 1
+== AC2 explicit C++ run
+cpp ok
+WP-02 ALL OK

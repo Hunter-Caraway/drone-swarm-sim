@@ -1,0 +1,13 @@
+# REQ-W-7 / REQ-ENV-6: explicitly declared initial safe volume (bootstrap) [ENG].
+# A vertical column over the launch pad, the only admissible volume at start (the leader ascends inside it).
+# Obstacle-free with >= min_clearance_m horizontal margin (checked by tools/check_world.py).
+# Heights are AGL above the z = 0 ground plane (REQ-W-8); ceiling is below the 50 m hard ceiling.
+initial_safe_volume:
+  id: isv_launch_column
+  shape: cylinder
+  pad_id: launch_pad
+  center: [14.0, -22.0]
+  radius_m: 8.0
+  z_min_agl_m: 0.0
+  z_max_agl_m: 45.0
+  min_clearance_m: 5.0
