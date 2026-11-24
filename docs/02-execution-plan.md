@@ -66,7 +66,7 @@ Critical path: 00 → 01 → 04 → 07 → 20 → 09 → 11 → 21 → 13 → 14
 **WP-07 Sensors & bridge** — LiDAR, thermal, IMU, GPS on airframe; bridge config.
 - AC1 per-vehicle topics at configured rates headless. AC2 timestamps/extrinsics match manifest (TF test). AC3 occluded POI not visible from blocked viewpoint (thermal); low-contrast POI quantization documented. AC4 baseline RTF recorded for 3 vehicles with sensors (input to ADR-8).
 
-**WP-08 Comms emulator** — range, LOS, loss, latency, asymmetry, bandwidth, duplication; heartbeats; relay; operator direct fallback link; injection.
+**WP-08 Comms emulator** — range, LOS, loss, latency, asymmetry, bandwidth, duplication; heartbeats; leader relay; injection. The operator communicates only with the current leader by default.
 - AC1 unit tests for each link-model dimension. AC2 LOS block lowers ratio. AC3 asymmetric drop detected per direction. AC4 relayed messages keep original `measurement_time`. AC5 cross-namespace subscription lint passes.
 
 **WP-10 Operator gateway + gamepad (Manual Leader)** — moved earlier per R1 §8 step 4.
@@ -100,7 +100,7 @@ Critical path: 00 → 01 → 04 → 07 → 20 → 09 → 11 → 21 → 13 → 14
 - AC1 recovery never requires messages over the failed link (inject drop at L1 start; scout completes L2/L3 from preloaded plan). AC2 each transition + timer ± 1 s. AC3 mapping stops at recovery limit. AC4 rendezvous/holding slots stay separated. AC5 escort latch holds across reconnects until operator release. AC6 asymmetric, leader-only, scout-only, operator-only, delay, duplication, bandwidth cases. AC7 `CONTINGENCY_FAILED` exit exercised.
 
 **WP-16 Authority: election, fencing, transition** (REQ-SUC-1..10)
-- AC1 kill-leader: closest eligible (path metric) wins within `T_leader + 3 s`. AC2 **no interval with two accepted authorities** (eval metric = 0). AC3 partition with no quorum ⇒ no leader + operator appoint works via direct link. AC4 terms never regress; old leader rejoins as scout; stale-term commands rejected; lease expiry stops assignments. AC5 transition climbs only inside admissible column; unreachable column ⇒ hold-only leader.
+- AC1 leader-loss simulation: closest eligible (shortest clearance-respecting path metric) wins within `T_leader + 3 s`. AC2 **no interval with two accepted authorities** (eval metric = 0). AC3 partition with no quorum ⇒ no leader; scouts recover to their preloaded safe-area slots and await recovery. AC4 terms never regress; old leader rejoins as scout; stale-term commands rejected; lease expiry stops assignments. AC5 transition climbs only inside admissible column; unreachable column ⇒ hold-only leader.
 
 ### M7
 **WP-17 Full HUD** — all REQ-HUD-1..10 on live sim.
@@ -133,7 +133,7 @@ Critical path: 00 → 01 → 04 → 07 → 20 → 09 → 11 → 21 → 13 → 14
 | R12 | gpt-oss:20b misreports results | M | M | Scripted runs, raw logs, reviewer re-derives | schedule |
 | R13 | R1 citations wrong for pinned version | M | M | WP-00 version-specific verification; WP-01 spike | 00/01 |
 | R14 | Disconnected scout waits for instructions it cannot receive | M | H | Preloaded `ContingencyPlan` (REQ-LL-1); AC1 of WP-15 | 15 |
-| R15 | Operator cannot reach scouts after leader loss | M | H | Direct fallback link (O7); no-quorum appoint | 08/16 |
+| R15 | Operator cannot reach scouts after leader loss | M | H | Operator route is restored only through elected leader relay; no-quorum recovery returns scouts to safe-area slots | 08/16 |
 | R16 | Hold reported as success while localization failed | M | H | REQ-SAF-12 `HOLD_FAILED`; ADR-7 fallback | 05/09 |
 | R17 | Truth leakage into autonomy inflates results | M | H | REQ-TRUTH-1 lint in WP-22 | 22 |
 | R18 | LIO integration effort underestimated (no drop-in Jazzy/PX4 package) | H | M | ADR-6 early; fallback baseline using EKF2 local estimate with documented limits | 20 |

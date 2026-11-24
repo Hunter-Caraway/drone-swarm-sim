@@ -224,7 +224,7 @@ Representation `[ENG]`: 3D voxel columns on a 2 m horizontal grid spanning the l
 
 ### 9.1 Link emulation and failure taxonomy
 Links are emulated (one DDS domain): vehicles publish on `/uav_N/comms/out`; `comms_emulator` forwards per link model: range, LOS raycast vs world geometry, loss, latency, **asymmetry**, **bandwidth**, **duplication** `[SRC R1 §7.4]`. Fault injection: `/sim/comms/inject`. Relay enforcement: drone nodes never subscribe across namespaces (lint + test).
-Topology `[OPEN]`: scouts ↔ leader ↔ operator primary; **operator ↔ each vehicle direct fallback link with shorter range** (default 60 m) so the operator can still reach scouts after leader loss.
+Topology `[CONFIRMED]`: scouts ↔ leader ↔ operator. The operator communicates only with the current leader; scouts have no default direct operator link. After leader loss, only the elected replacement leader restores the operator path.
 
 | Failure | Detected by | Handled by | Not confused with |
 |---|---|---|---|
@@ -270,7 +270,7 @@ Any state ──(no valid corridor | reserve below limit | localization UNRELIAB
 | ID | Requirement |
 |---|---|
 | REQ-SUC-4 | Raft-style terms: monotonically increasing; candidate requests votes; voters grant one vote per term only to the top-ranked eligible candidate by their view; win = majority of the **membership** recorded in the last replicated snapshot (initially 3 → needs 2). |
-| REQ-SUC-5 | No quorum ⇒ **no new leader**; scouts run the link-loss SM toward their preloaded safe-area slots; operator may appoint a leader explicitly via the direct link `[OPEN]`. |
+| REQ-SUC-5 | No quorum ⇒ **no new leader**; scouts run the link-loss SM toward their preloaded safe-area slots and await recovery. The operator has no direct scout-control fallback. `[CONFIRMED]` |
 | REQ-SUC-6 | Fencing: leader authority is a **lease** (3 s) renewed by majority acks; an unrenewed leader stops issuing assignments; all vehicles reject commands with stale term or expired lease. A returning old leader rejoins as scout; terms never regress. |
 | REQ-SUC-7 | Mission snapshot (intent, map version, envelope, claims, observations, contingency plans, membership) replicated every 5 s; successor resumes from it. |
 
@@ -364,10 +364,10 @@ Any state ──(no valid corridor | reserve below limit | localization UNRELIAB
 | O4 | Evidence TTLs; expiry under leader | 300 s each; T_grace 60 s → retreat → hold | REQ-ENV-3/8 |
 | O5 | Recovered-escort meaning | Scout escorts leader until release (corrected) | REQ-LL-6 |
 | O6 | Recovery reserve | Energy to safe area + 30 % | REQ-LL-4 |
-| O7 | Operator reachability after leader loss | Direct fallback link, 60 m | §9.1 |
+| O7 | Operator reachability after leader loss | Restored only after an elected replacement leader establishes the relay path; no direct scout fallback | §9.1 |
 | O8 | Leader-loss definition | Majority-observed HB loss or self-report | REQ-SUC-1 |
 | O9 | "Closest" metric | Clearance-respecting path length to last leader pose | REQ-SUC-3 |
-| O10 | Electorate / no-quorum | Snapshot membership majority; no quorum ⇒ no leader, operator may appoint | REQ-SUC-4/5 |
+| O10 | Electorate / no-quorum | Snapshot membership majority; no quorum ⇒ no leader and scouts recover to safe-area slots | REQ-SUC-4/5 |
 | O11 | Mode after succession | AUTO; hold + prompt if was Manual | REQ-SUC-9 |
 | O12 | Comms parameters | 3 s windows/timeouts; range/LOS/loss/latency/asym/bandwidth per ADR-2 | §9.1 |
 | O13 | Gamepad axes/buttons | As REQ-PAD-5/6 | §11.2 |
