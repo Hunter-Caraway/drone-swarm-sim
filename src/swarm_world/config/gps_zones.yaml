@@ -1,9 +1,11 @@
+# SIMULATION TRUTH — emulators and swarm_eval only (REQ-TRUTH-1). Autonomy, planners and the HUD must not read this file.
 # REQ-W-5: simulated GPS zones (NOT in SDF). Invisible to the swarm until detected (doc 01 §8).
 # Simulated degradation exists only to exercise detection + fallback (EXC-4).
-# effect params (provisional, consumed by later WPs):
-#   weak:        noise_scale (x nominal), satellites_max
-#   denied:      (none)
-#   compromised: offset_m [east, north], drift_mps [east, north]
+# effect params (provisional [ENG], consumed by later WPs):
+#   weak:         noise_scale (x nominal), satellites_max
+#   denied:       (none)
+#   inconsistent: bias_m [east, north] constant offset; drift_m_per_s [east, north] ramp;
+#                 jump_m (step size) applied every jump_period_s seconds
 gps_zones:
   - id: gz_weak_north
     kind: weak
@@ -13,7 +15,7 @@ gps_zones:
     kind: denied
     polygon: [[30.0, -70.0], [70.0, -70.0], [70.0, -45.0], [30.0, -45.0]]
     effect: {}
-  - id: gz_compromised_east
-    kind: compromised
+  - id: gz_inconsistent_east
+    kind: inconsistent
     polygon: [[45.0, 20.0], [75.0, 20.0], [75.0, 60.0], [45.0, 60.0]]
-    effect: {offset_m: [8.0, -6.0], drift_mps: [0.2, 0.1]}
+    effect: {bias_m: [8.0, -6.0], drift_m_per_s: [0.2, 0.1], jump_m: 15.0, jump_period_s: 20.0}

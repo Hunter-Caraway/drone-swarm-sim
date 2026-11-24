@@ -17,6 +17,8 @@ THERMAL = [
     ("th_poi_02", 30.0, 18.0, 0.8, "warm_poi", 308.0, 0.7),
     ("th_poi_03", 50.0, -20.0, 0.8, "warm_poi", 312.0, 0.7),
     ("th_poi_04", -20.0, -55.0, 0.8, "warm_poi", 309.0, 0.7),
+    ("th_poi_05", -8.0, 45.0, 0.8, "warm_poi", 297.0, 0.7),   # low contrast (4 K over ambient ref)
+    ("th_poi_06", -25.0, -15.0, 0.8, "warm_poi", 310.0, 0.7),  # under ovh_collapsed_canopy (occluded)
     ("th_hazard_01", -35.0, 48.0, 1.2, "hot_hazard", 520.0, 1.2),
     ("th_hazard_02", 58.0, 45.0, 1.2, "hot_hazard", 480.0, 1.2),
     ("th_hazard_03", 20.0, -60.0, 1.0, "hot_hazard", 450.0, 1.0),
@@ -119,12 +121,31 @@ def build():
     w("    </light>")
 
     # ground
-    model("ground", "", [part("ground", "box", (400, 400, 0.2), pose(0, 0, -0.1), (0.40, 0.42, 0.36))])
+    # REQ-W-8: flat ground plane at z = 0 (no heightmap); everything else is an obstacle model.
+    w("    <model name='ground'>")
+    w("      <static>true</static>")
+    w("      <link name='link'>")
+    w("        <collision name='ground_col'><geometry><plane><normal>0 0 1</normal><size>400 400</size></plane></geometry></collision>")
+    w("        <visual name='ground_vis'><geometry><plane><normal>0 0 1</normal><size>400 400</size></plane></geometry>"
+      "<material><ambient>0.4 0.42 0.36 1</ambient><diffuse>0.4 0.42 0.36 1</diffuse></material></visual>")
+    w("      </link>")
+    w("    </model>")
 
     # --- buildings (max heights 22 / 24 / 14) ---
     building("bld_north_block", -42, 32, 30, 20, 22, (22, 9, 14, 22))
     building("bld_east_hall", 36, 42, 24, 24, 24, (24, 6, 24, 12), yaw=0.0)
     building("bld_south_depot", 46, -34, 20, 16, 14, (14, 14, 6, 9))
+
+    # --- overhang (REQ-W-3): partially collapsed canopy, soffit 8.5 m / top 9.0 m. A scout at
+    # 10 m AGL clears the top by only 1 m (< 5 m) and nothing fits beneath with 5 m margins.
+    # Open on S and E; walls on W and N occlude the warm POI th_poi_06 sheltered underneath.
+    model("ovh_collapsed_canopy", pose(-24, -14), [
+        part("canopy", "box", (12, 10, 0.5), pose(0, 0, 8.75), DARK),
+        part("canopy_drop", "box", (4, 4, 0.5), pose(4, 3, 6.25), DARK),
+        part("col_se", "box", (1, 1, 8.5), pose(5.5, -4.5, 4.25), CONCRETE),
+        part("col_ne", "box", (1, 1, 8.5), pose(5.5, 4.5, 4.25), CONCRETE),
+        part("wall_w", "box", (0.5, 10, 8.5), pose(-5.75, 0, 4.25), BRICK),
+        part("wall_n", "box", (12, 0.5, 8.5), pose(0, 4.75, 4.25), BRICK)])
 
     # --- landmarks (generic, fictional) ---
     model("lm_water_tower_stub", pose(-46, -42), [
@@ -153,7 +174,7 @@ def build():
     # --- rubble (deterministic) ---
     rng = random.Random(3)
     fields = [(-42, 32, 24, 18), (36, 42, 20, 20), (46, -34, 18, 14),  # around buildings
-              (-20, 10, 8, 6), (22, 5, 8, 6), (-10, -45, 8, 6), (60, 5, 6, 6)]
+              (-20, 14, 8, 4), (22, 5, 8, 6), (-10, -45, 8, 6), (60, 5, 6, 6)]
     n = 0
     for (fx, fy, rx, ry), count in zip(fields, (9, 9, 7, 3, 3, 3, 3)):
         for _ in range(count):
@@ -162,8 +183,8 @@ def build():
                 ang = rng.uniform(0, 2 * math.pi)
                 rad = rng.uniform(0.8, 1.0)
                 x, y = fx + math.cos(ang) * rx * rad, fy + math.sin(ang) * ry * rad
-                # keep launch pad and plaza clear
-                if math.hypot(x - 14, y + 22) > 10 and math.hypot(x + 4, y - 4) > 10:
+                # keep launch pad (initial safe volume + 5 m clearance) and plaza clear
+                if math.hypot(x - 14, y + 22) > 18 and math.hypot(x + 4, y - 4) > 10:
                     break
             kind = rng.choice(["box", "cylinder", "sphere"])
             sz = rng.uniform(1.0, 3.2)

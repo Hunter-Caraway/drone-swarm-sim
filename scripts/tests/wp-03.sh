@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# WP-03 test: static checks + headless Gazebo load. Run from repo root inside an image with gz Harmonic.
+# WP-03 (r1) test: static checks + headless Gazebo load. Run from repo root inside an image with gz Harmonic.
 set -uo pipefail
 PKG=src/swarm_world
 WORLD=$PKG/worlds/rubble_district.sdf
@@ -7,9 +7,23 @@ LOGDIR=${LOG_DIR:-/tmp/wp-03}
 mkdir -p "$LOGDIR"
 rc=0
 
-echo "== AC2/AC3: static checks"
+echo "== AC2/AC3/AC4: static checks (check_world.py)"
 python3 -I -c "import yaml" 2>/dev/null || { echo "pyyaml missing"; exit 2; }
 python3 $PKG/tools/check_world.py $PKG | tee "$LOGDIR/check_world.log" || rc=1
+
+# Explicit per-AC evidence required in the checker output (guards against a silently skipped check).
+need() { grep -q -- "$2" "$LOGDIR/check_world.log" && echo "ok: [$1] $2" || { echo "FAIL: [$1] missing evidence: $2"; rc=1; }; }
+need AC2 "ground is a flat plane at z = 0"
+need AC2 "max structure height .* <= 25.0 m"
+need AC3 "initial_safe_volume.yaml validates against"
+need AC3 "gps_zones have all kinds weak, denied, inconsistent"
+need AC3 "gps_zones.yaml carries the SIMULATION TRUTH header"
+need AC3 "thermal_sources.yaml carries the SIMULATION TRUTH header"
+need AC3 "landmarks.yaml carries the SIMULATION TRUTH header"
+need AC4 "overhang .* forces 5 m clearance"
+need AC4 "low-contrast warm POI present"
+need AC4 "POI occluded from some approach directions"
+need AC4 "initial safe volume .* obstacle-free"
 
 echo "== generator reproducibility"
 python3 $PKG/tools/gen_world.py | diff -q - $WORLD >/dev/null && echo "ok: SDF matches generator" || { echo "FAIL: SDF stale vs generator"; rc=1; }

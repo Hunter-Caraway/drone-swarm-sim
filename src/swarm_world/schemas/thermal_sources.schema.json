@@ -2,22 +2,76 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "swarm_world thermal sources",
   "type": "object",
-  "required": ["thermal_sources"],
+  "required": [
+    "ambient_reference_k",
+    "thermal_sources"
+  ],
   "additionalProperties": false,
   "properties": {
     "thermal_sources": {
-      "type": "array", "minItems": 2,
+      "type": "array",
+      "minItems": 2,
       "items": {
         "type": "object",
-        "required": ["id", "kind", "position", "temperature_k"],
+        "required": [
+          "id",
+          "kind",
+          "position",
+          "temperature_k",
+          "contrast",
+          "visibility"
+        ],
         "additionalProperties": false,
         "properties": {
-          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
-          "kind": {"type": "string", "enum": ["warm_poi", "hot_hazard"]},
-          "position": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
-          "temperature_k": {"type": "number", "minimum": 250, "maximum": 1500}
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "warm_poi",
+              "hot_hazard"
+            ]
+          },
+          "position": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "temperature_k": {
+            "type": "number",
+            "minimum": 250,
+            "maximum": 1500
+          },
+          "contrast": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "low"
+            ]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "partially_occluded"
+            ]
+          },
+          "occluder": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
         }
       }
+    },
+    "ambient_reference_k": {
+      "type": "number",
+      "minimum": 200,
+      "maximum": 400
     }
   }
 }
