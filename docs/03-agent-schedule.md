@@ -8,15 +8,15 @@ How work packages from [`02-execution-plan.md`](02-execution-plan.md) flow throu
 |---|---|---|---|---|
 | S0 Orchestrate | Orchestrator | **Claude Opus** (this thread's parent) | Writes task briefs, sequences batches, merges, decides on review packets, updates docs 01/02 | Implement large WPs itself |
 | S1 Implement | Implementer | **Claude Sonnet 5.5**, effort **medium** | Implements one WP on its own branch/worktree, adds tests, writes impl report + exact test commands | Touch packages outside the brief's file scope; change `swarm_interfaces` without brief permission; add excluded functionality |
-| S2 Test | Test runner | **Ollama `gpt-oss:20b`** (local) | Runs the brief's test script verbatim in the container, captures exit codes + logs, fills test report | Edit code, "fix" failures, rerun selectively to get green, interpret beyond pass/fail per AC |
-| S3 Review | Reviewer | **Codex Luna**, effort **medium** | Independent review of diff + raw test logs; re-derives AC verdicts; writes feedback packet to Opus | Edit code; accept the tester's summary without checking logs |
+| S2 Test | Test runner | **Claude Sonnet 5.5** (was Ollama gpt-oss:20b; owner decision 2026-11-24, local model looped on simple steps) | Runs the brief's test script verbatim in the container, captures exit codes + logs, fills test report | Edit code, "fix" failures, rerun selectively to get green, interpret beyond pass/fail per AC |
+| S3 Review | Reviewer | **Claude Opus 5.5**, effort **high** (was Codex Luna medium; owner decision 2026-11-24, Codex usage exhausted) | Independent review of diff + raw test logs; re-derives AC verdicts; writes feedback packet to Opus | Edit code; accept the tester's summary without checking logs |
 | S4 Decide | Orchestrator | Claude Opus | ACCEPT → merge; REVISE → revision brief to S1; BLOCKED → escalate to user | — |
 
 Dispatch notes:
 - Sonnet 5.5 runs via native subagent (same provider) or `delegate_task` when worktree isolation is needed (it is, for parallel WPs). Ollama and Codex run via `delegate_task` with `target.options` for model/effort. Call `orchestrator_capabilities` once before the first dispatch and confirm `gpt-oss:20b` and Codex Luna are available; if not, **stop and tell the user** — do not substitute models.
 - `gpt-oss:20b` has a small context: give it only the brief's §Test Commands, the script path, and the report template. Never the whole doc set.
-- Perplexity is **not available** in this workspace. External research is a user-supplied input, not an agent stage. First input received: [`research/R1-perplexity-reference.md`](research/R1-perplexity-reference.md).
-- Reviewer (Codex Luna) also checks basis tags: a new default must be tagged `[ENG]`/`[OPEN]`, never presented as research-established.
+- Perplexity is **not available** in this workspace. Local Vane (`scripts/research/vane_query.py`, AGENTS.md rule 7) is the fact-check aid; owner-supplied research remains an input. First input received: [`research/R1-perplexity-reference.md`](research/R1-perplexity-reference.md).
+- Reviewer (Opus 5.5 high; Codex Luna originally) also checks basis tags: a new default must be tagged `[ENG]`/`[OPEN]`, never presented as research-established.
 
 ## 2. Per-WP pipeline and handoff artifacts
 
@@ -24,7 +24,7 @@ All artifacts live in `handoffs/<WP-ID>/` on the WP branch and are merged with t
 
 ```
 Opus ──01-brief.md──► Sonnet 5.5 ──02-impl-report.md + code + scripts/test_wp.sh──►
-gpt-oss:20b ──03-test-report.md + logs/──► Codex Luna ──04-review-packet.md──► Opus ──05-decision.md
+gpt-oss:20b ──03-test-report.md + logs/──► Opus reviewer ──04-review-packet.md──► Opus ──05-decision.md
                                                                                   │ REVISE (≤2 loops)
                                                                                   └──► 01-brief.rN.md ─► Sonnet …
 ```
@@ -70,10 +70,11 @@ Testing queue per batch: tester runs WPs in brief-id order; each test run starts
 - [ ] Name the interfaces (from `swarm_interfaces`) the WP consumes/produces.
 - [ ] Include the exclusions block (EXC-1..4, REQ-TERM-1).
 - [ ] Include the test command skeleton the implementer must make real.
-- [ ] State model + effort for each stage (Sonnet 5.5 medium → gpt-oss:20b → Codex Luna medium).
+- [ ] State model + effort for each stage (Sonnet 5.5 medium → gpt-oss:20b → Opus 5.5 high reviewer).
 
-## 5. Reviewer checklist (Codex Luna)
+## 5. Reviewer checklist (Opus 5.5 high)
 - [ ] Re-derive each AC verdict from raw logs, not from the tester's summary.
+- [ ] Spot-check every `[OPEN]` fact the implementer could not verify via Vane against primary docs; list confirmed/refuted in the packet.
 - [ ] Diff stays inside the brief's file scope.
 - [ ] Safety: no motion path bypasses `swarm_safety`; no direct PX4 access outside the adapter.
 - [ ] Exclusions EXC-1..4 respected; vocabulary grep clean.

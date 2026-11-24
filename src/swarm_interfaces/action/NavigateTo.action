@@ -1,0 +1,14 @@
+# Owned by swarm_planner (NOT the adapter). Setpoints still flow arbiter -> safety_gate -> adapter.
+geometry_msgs/Point goal               # map frame (ENU)
+float32 max_speed_mps
+float32 tolerance_m
+---
+uint8 RESULT_SUCCEEDED=0
+uint8 RESULT_INFEASIBLE=1              # no clearance-respecting path (REQ-SAF-13); never approximated
+uint8 RESULT_ABORTED=2
+uint8 RESULT_CANCELED=3
+uint8 result
+string reason
+---
+float32 distance_remaining_m
+geometry_msgs/Point current_position
