@@ -16,15 +16,11 @@ Gazebo Harmonic + PX4 SITL + ROS 2 Jazzy drone-swarm **simulation** (Ubuntu 24.0
 6. **Handoffs:** produce the artifact your stage owns (docs/templates/) in `handoffs/<WP-ID>/`. Testers don't edit code; reviewers don't edit code.
 
 ## Research & verification (anti-hallucination)
-7. **Check facts against Vane before relying on them.** Before you state or build on an external fact (PX4/Gazebo/ROS 2 params, defaults, APIs, topic/message names, version behaviour, papers), check it with the local Vane engine: `python3 scripts/research/vane_query.py "<question>"` (Vane at http://127.0.0.1:3001, backed by Ollama).
-   - Open at least one cited URL and confirm it backs the claim. Vane's answer alone is a lead, not proof.
-   - If Vane returns no sources or contradicts you, say the fact is unverified and tag it `[OPEN]`. Don't guess.
-   - In handoffs, cite the source URL for each verified fact. Use `--save docs/research/<id>.md` for research notes you want to keep.
-   - If Vane is down, say so and mark the facts unverified. Don't skip the check silently.
-8. **Planner (Opus) sources its planning with Vane.** Before an ADR, a work-package brief, a requirement change, or any architecture/design recommendation, the coordinator queries Vane for supporting sources (`python3 scripts/research/vane_query.py "<question>"`, default model `gemma4:12b`) rather than guiding from memory.
-   - Save substantive planning research with `--save docs/research/<id>.md` and cite those source URLs in the ADR/brief that uses them.
-   - Every recommendation, default, and threshold in a planning artifact is either backed by a cited source or tagged `[ENG]`/`[OPEN]`; never present an unsourced claim as research-established (ties to rule 3b).
-   - Vane is a lead, not proof: open the cited URLs and confirm they support the point. If Vane returns nothing usable, say the guidance is unsourced and tag it `[OPEN]`; do not invent citations.
+7. **Verify external facts against primary sources before relying on them.** Before you state or build on an external fact (PX4/Gazebo/ROS 2 params, defaults, APIs, topic/message names, version behaviour, package availability), confirm it against a primary source: official docs (docs.ros.org, PX4, Gazebo), the pinned repo's actual refs (`git ls-remote` for branches/tags), or by running it in the container.
+   - Prefer evidence you can reproduce (a doc URL, a ref that exists, a command that succeeds) over memory.
+   - If you cannot verify it, say so and tag it `[OPEN]`. Don't guess, and don't invent citations.
+   - In handoffs/ADRs, cite the source (URL or ref) for each verified fact; new defaults/thresholds are tagged `[ENG]`/`[OPEN]` and never presented as research-established (ties to rule 3b).
+   - (Vane was retired as a research aid — its search was unreliable. The `scripts/research/vane_query.py` helper may linger but is not required.)
 
 ## Layout (planned)
 - `src/<package>` — colcon workspace packages (see doc 01 §4.1)
