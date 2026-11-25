@@ -61,10 +61,14 @@ RUN mkdir -p /opt/worlds && sed 's/<world name="default">/<world name="empty">/'
 
 COPY docker/scripts/ /opt/swarm_scripts/
 COPY docker/hud/ /opt/hud/
+# WP-23: single source lives in swarm_bringup; copied here for the single-vehicle path (sim_up.sh), which does not mount the repo.
+COPY src/swarm_bringup/swarm_bringup/battery_stall_detector.py /opt/swarm_scripts/
 RUN chmod +x /opt/swarm_scripts/*
 
 ENV PX4_DIR=/opt/PX4-Autopilot \
     GZ_SIM_RESOURCE_PATH=/opt/PX4-Autopilot/Tools/simulation/gz/models:/opt/PX4-Autopilot/Tools/simulation/gz/worlds:/opt/worlds \
-    RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+    RMW_IMPLEMENTATION=rmw_fastrtps_cpp \
+    FASTDDS_BUILTIN_TRANSPORTS=UDPv4
+# ^ WP-23: Fast DDS without the shared-memory transport (no /dev/shm/fastrtps_* to go stale after a node kill) [ENG].
 WORKDIR /work
 CMD ["bash"]

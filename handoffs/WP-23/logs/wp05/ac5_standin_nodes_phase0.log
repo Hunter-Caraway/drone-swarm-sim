@@ -1,0 +1,76 @@
+[INFO] [launch]: All log files can be found below /tmp/.ros/log/2026-11-25-16-46-13-291781-3f42110c1cd6-2790
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [command_arbiter-1]: process started with pid [2820]
+[INFO] [safety_gate-2]: process started with pid [2821]
+[safety_gate-2] [WARN] [1795625173.590701095] [uav_1.safety_gate]: SafetyEvent REQ-SAF-12 action=3: arbiter heartbeat timeout; no valid pose: HOLD unsupported
+[safety_gate-2] [WARN] [1795625174.084320670] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625175.084267155] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625176.134279032] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625177.184213099] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625178.184247472] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625179.234225209] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625180.284213025] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625181.284231727] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625182.334187033] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625183.334203265] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625184.384165591] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625185.434077187] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625186.434210157] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625187.484169372] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625188.484219833] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625189.534190158] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625190.584149832] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625191.634119226] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625192.634189875] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625193.634187706] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625194.684159620] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625195.684182500] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625196.734183503] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625197.784170785] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625198.834202978] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625199.884191709] [uav_1.safety_gate]: SafetyEvent REQ-SAF-3 action=1: z 60.00 m clamped to ceiling 50.0 m AGL
+[safety_gate-2] [WARN] [1795625200.484169219] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795625201.534174531] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795625202.034169495] [uav_1.safety_gate]: SafetyEvent REQ-SAF-12 action=3: HOLD requested (supervisor or no fresh source); localization UNRELIABLE: HOLD unsupported; fallback requested
+[safety_gate-2] [WARN] [1795625203.084062888] [uav_1.safety_gate]: SafetyEvent REQ-SAF-12 action=3: HOLD requested (supervisor or no fresh source); localization UNRELIABLE: HOLD unsupported; fallback requested
+[safety_gate-2] [WARN] [1795625204.084175245] [uav_1.safety_gate]: SafetyEvent REQ-SAF-12 action=3: HOLD requested (supervisor or no fresh source); localization UNRELIABLE: HOLD unsupported; fallback requested
+[safety_gate-2] Traceback (most recent call last):
+[safety_gate-2]   File "/tmp/wp05_ws/install/swarm_safety/lib/swarm_safety/safety_gate", line 33, in <module>
+[command_arbiter-1] Traceback (most recent call last):
+[command_arbiter-1]   File "/tmp/wp05_ws/install/swarm_safety/lib/swarm_safety/command_arbiter", line 33, in <module>
+[safety_gate-2]     sys.exit(load_entry_point('swarm-safety==0.1.0', 'console_scripts', 'safety_gate')())
+[safety_gate-2]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[safety_gate-2]   File "/tmp/wp05_ws/install/swarm_safety/lib/python3.12/site-packages/swarm_safety/gate_node.py", line 204, in main
+[safety_gate-2]     rclpy.spin(n)
+[safety_gate-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[safety_gate-2]     executor.spin_once()
+[safety_gate-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+[safety_gate-2]     self._spin_once_impl(timeout_sec)
+[safety_gate-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+[command_arbiter-1]     sys.exit(load_entry_point('swarm-safety==0.1.0', 'console_scripts', 'command_arbiter')())
+[command_arbiter-1]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[command_arbiter-1]   File "/tmp/wp05_ws/install/swarm_safety/lib/python3.12/site-packages/swarm_safety/arbiter_node.py", line 72, in main
+[command_arbiter-1]     rclpy.spin(n)
+[command_arbiter-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[command_arbiter-1]     executor.spin_once()
+[command_arbiter-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+[command_arbiter-1]     self._spin_once_impl(timeout_sec)
+[command_arbiter-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+[safety_gate-2]     handler, entity, node = self.wait_for_ready_callbacks(
+[safety_gate-2]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[safety_gate-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+[safety_gate-2]     return next(self._cb_iter)
+[safety_gate-2]            ^^^^^^^^^^^^^^^^^^^
+[safety_gate-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 793, in _wait_for_ready_callbacks
+[safety_gate-2]     raise ExternalShutdownException()
+[command_arbiter-1]     handler, entity, node = self.wait_for_ready_callbacks(
+[command_arbiter-1]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[command_arbiter-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+[safety_gate-2] rclpy.executors.ExternalShutdownException
+[command_arbiter-1]     return next(self._cb_iter)
+[command_arbiter-1]            ^^^^^^^^^^^^^^^^^^^
+[command_arbiter-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 793, in _wait_for_ready_callbacks
+[command_arbiter-1]     raise ExternalShutdownException()
+[command_arbiter-1] rclpy.executors.ExternalShutdownException
+[ERROR] [command_arbiter-1]: process has died [pid 2820, exit code 1, cmd '/tmp/wp05_ws/install/swarm_safety/lib/swarm_safety/command_arbiter --ros-args -r __ns:=/uav_1 --params-file /tmp/launch_params_7le2aum_'].
+[ERROR] [safety_gate-2]: process has died [pid 2821, exit code 1, cmd '/tmp/wp05_ws/install/swarm_safety/lib/swarm_safety/safety_gate --ros-args -r __ns:=/uav_1 --params-file /tmp/launch_params__9f36225'].

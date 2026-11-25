@@ -1,0 +1,3 @@
+swarm A up: fastdds shm files: none | /dev/shm: lttng-ust-wait-8 lttng-ust-wait-8-0 
+after adapter kill: fastdds shm files: none | /dev/shm: lttng-ust-wait-8 lttng-ust-wait-8-0 
+fresh swarm B up: fastdds shm files: none | /dev/shm: lttng-ust-wait-8 lttng-ust-wait-8-0 

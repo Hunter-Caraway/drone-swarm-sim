@@ -4,6 +4,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 set -a; source "$ROOT/docker/versions.env"; set +a
 IMG="${IMAGE_NAME}:${IMAGE_TAG}"; CNAME="${SIM_CONTAINER:-drone-swarm-sim}"
+# WP-23: Fast DDS transport for every process in the sim container (PX4 side's XRCE agent, bridges, ROS nodes, `exec` shells).
+# UDPv4 = no shared-memory transport, so a killed node cannot leave /dev/shm/fastrtps_* behind [ENG]. SIM_DDS_TRANSPORTS=DEFAULT restores
+# the Fast DDS default (UDPv4+SHM), e.g. to reproduce the old behaviour.
+DDSARGS=(-e FASTDDS_BUILTIN_TRANSPORTS="${SIM_DDS_TRANSPORTS:-UDPv4}")
 usage() { cat <<U
 scripts/sim build [--no-cache]
 scripts/sim up [--drones N] [--world NAME] [--hud-bridge rosbridge|foxglove] [--gpu dri|nvidia|none] [--input] [--detach]
@@ -41,17 +45,17 @@ case "$cmd" in
     if [ "$SWARM" = 1 ]; then
       # WP-04 multi-vehicle path: repo mounted read-only; manifest path is repo-relative (or absolute under the repo).
       MREL="${MANIFEST_REL#$ROOT/}"; [ -f "$ROOT/$MREL" ] || { echo "manifest $MREL not found" >&2; exit 2; }
-      docker run -d --name "$CNAME" --init -p "$HTTP_P:8080" -p "$WS_P:9090" "${gpuargs[@]}" "${inputargs[@]}" \
+      docker run -d --name "$CNAME" --init -p "$HTTP_P:8080" -p "$WS_P:9090" "${gpuargs[@]}" "${inputargs[@]}" "${DDSARGS[@]}" \
         -v "$WORK:/work" -v "$ROOT:/opt/swarm_repo:ro" -e MANIFEST="/opt/swarm_repo/$MREL" \
         "$IMG" /opt/swarm_repo/src/swarm_bringup/scripts/swarm_up.sh >/dev/null
       echo "started $CNAME (swarm manifest=$MREL gpu=$GPU) http=$HTTP_P ws=$WS_P"
     else
-    docker run -d --name "$CNAME" --init -p "$HTTP_P:8080" -p "$WS_P:9090" "${gpuargs[@]}" "${inputargs[@]}" \
+    docker run -d --name "$CNAME" --init -p "$HTTP_P:8080" -p "$WS_P:9090" "${gpuargs[@]}" "${inputargs[@]}" "${DDSARGS[@]}" \
       -v "$WORK:/work" -e DRONES="$DRONES" -e WORLD="$WORLD" -e HUD_BRIDGE="$HUD" \
       "$IMG" /opt/swarm_scripts/sim_up.sh >/dev/null
     echo "started $CNAME (drones=$DRONES world=$WORLD hud=$HUD gpu=$GPU) http=$HTTP_P ws=$WS_P"
     fi
-    [ "$DETACH" = 0 ] && docker logs -f "$CNAME" ;;
+    if [ "$DETACH" = 0 ]; then docker logs -f "$CNAME"; fi ;;
   down) docker rm -f "$CNAME" >/dev/null 2>&1 && echo stopped || echo "not running" ;;
   status) docker ps --filter "name=$CNAME" --format '{{.Names}} {{.Status}}' ;;
   logs) docker logs "$CNAME" "$@" ;;

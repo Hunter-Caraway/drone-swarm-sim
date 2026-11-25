@@ -1,0 +1,4 @@
+BATTERY_REPORT stalls=1 recovered=1 vehicle_restarts=0 recovery_failed=0 events=3
+BATTERY_EVENT {"event": "stall_detected", "instance": 1, "wall_time": 1795624988.225, "age_s": 3.884, "stale_threshold_s": 2.0, "module_status": "running", "armed": false}
+BATTERY_EVENT {"event": "module_restart", "instance": 1, "wall_time": 1795624994.248, "attempt": 1, "stop_rc": 255, "start_rc": 0, "output": "ERROR [battery_simulator] timeout, forcing stop"}
+BATTERY_EVENT {"event": "recovered", "instance": 1, "wall_time": 1795624994.759, "method": "module_restart", "after_s": 6.5}

@@ -1,0 +1,15 @@
+RESULT BUILD PASS handoffs/WP-23/logs/wp05/00_build.log
+RESULT AC1 PASS handoffs/WP-23/logs/wp05/ac1_rules.log 79 passed in 0.08s
+RESULT AC2 PASS handoffs/WP-23/logs/wp05/ac2_property.log 2 passed in 2.90s
+RESULT AC3-AC4 PASS handoffs/WP-23/logs/wp05/ac3_ac4_arbiter_gate.log 16 passed in 0.02s
+RESULT TYPED-CHAIN PASS handoffs/WP-23/logs/wp05/typed_chain.log 20 passed in 0.68s
+RESULT LINT PASS handoffs/WP-23/logs/wp05/lint.log
+RESULT AC5-STANDIN PASS handoffs/WP-23/logs/wp05/ac5_standin_check_phase3.log ROS graph with kinematic stand-in vehicle, not SITL
+RESULT DDS-SHM PASS handoffs/WP-23/logs/wp05/dds_shm.log no Fast DDS shared-memory files (UDPv4-only)
+RESULT BATTERY INFO handoffs/WP-23/logs/wp05/battery_report.log BATTERY_REPORT stalls=0 recovered=0 vehicle_restarts=0 recovery_failed=0 events=0
+RESULT AC5 PASS handoffs/WP-23/logs/wp05/ac5_sitl_check.log PX4 SITL: commanded 60 m clamped to 50 m through arbiter->gate->adapter; REQ-SAF-3 CLAMP event
+RESULT AC5-SITL-HOLD PASS handoffs/WP-23/logs/wp05/ac5_sitl_check.log PX4 SITL: input timeout -> latched HOLD (REQ-SAF-10)
+RESULT AC5-SITL-HOLDFAILED PASS handoffs/WP-23/logs/wp05/ac5_sitl_check.log PX4 SITL, localization UNRELIABLE injected: HOLD_FAILED, no gated output (gate side only; see FALLBACK-GAP)
+RESULT AC5-SITL-LAND PASS handoffs/WP-23/logs/wp05/ac5_sitl_check.log PX4 SITL: recovery + directed land; ceiling held for the whole flight
+RESULT FALLBACK-GAP INFO handoffs/WP-23/logs/wp05/ac5_sitl_result.json after HOLD_FAILED the adapter keeps streaming its last goal; no fallback consumer (ADR-7 [OPEN])
+wp05 exit=0

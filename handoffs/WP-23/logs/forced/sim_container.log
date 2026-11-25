@@ -1,0 +1,50 @@
+manifest OK: 3 vehicles uav_1(inst0,sys1,leader),uav_2(inst1,sys2,scout),uav_3(inst2,sys3,scout)
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-25-16-40-12-470857-21fd9365887e-7
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gz-1]: process started with pid [266]
+[INFO] [clock_bridge-2]: process started with pid [280]
+[INFO] [xrce_agent-3]: process started with pid [281]
+[INFO] [px4_0-4]: process started with pid [308]
+[INFO] [px4_1-5]: process started with pid [697]
+[INFO] [px4_2-6]: process started with pid [1114]
+[INFO] [gcs_heartbeat-7]: process started with pid [1531]
+[INFO] [battery_detector-8]: process started with pid [1532]
+[INFO] [adapter_node-9]: process started with pid [1533]
+[INFO] [adapter_node-10]: process started with pid [1534]
+[INFO] [adapter_node-11]: process started with pid [1535]
+[INFO] [bash-12]: process started with pid [1536]
+[bash-12] READY swarm vehicles=3
+[INFO] [bash-12]: process has finished cleanly [pid 1536]
+[battery_detector-8] [battery_detector 16:40:42] started: instances=[0, 1, 2] stale>2.0s x2 polls [ENG]; events -> /work/logs/battery_stall_events.jsonl
+[battery_detector-8] [battery_detector 16:40:42] instance 0: battery_status fresh; monitoring
+[battery_detector-8] [battery_detector 16:40:42] instance 1: battery_status fresh; monitoring
+[battery_detector-8] [battery_detector 16:40:42] instance 2: battery_status fresh; monitoring
+[adapter_node-10] [INFO] [1795624842.753041986] [uav_2.px4_adapter]: adapter up vehicle=uav_2 sysid=2 origin_enu=(17.0, -22.0, 0.3)
+[adapter_node-9] [INFO] [1795624842.753125865] [uav_1.px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(14.0, -22.0, 0.3)
+[adapter_node-11] [INFO] [1795624842.753268442] [uav_3.px4_adapter]: adapter up vehicle=uav_3 sysid=3 origin_enu=(11.0, -22.0, 0.3)
+[battery_detector-8] [battery_detector 16:40:49] !!! BATTERY SIMULATOR STALL on PX4 instance 1 !!!
+[battery_detector-8] [battery_detector 16:40:49] BATTERY_STALL_EVENT stall_detected instance=1 age_s=None stale_threshold_s=2.0 module_status='not_running' armed=False
+[battery_detector-8] [battery_detector 16:40:49] BATTERY_STALL_EVENT module_restart instance=1 attempt=1 stop_rc=0 start_rc=0 output=''
+[battery_detector-8] [battery_detector 16:40:49] BATTERY_STALL_EVENT recovered instance=1 method='module_restart' after_s=0.0
+[adapter_node-10] [INFO] [1795624852.431021526] [uav_2.px4_adapter]: ack cmd=arm id=smoke-arm-uav_2-1795624850644 stage=received detail=
+[adapter_node-10] [INFO] [1795624852.444815734] [uav_2.px4_adapter]: ack cmd=arm id=smoke-arm-uav_2-1795624850644 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-10] [INFO] [1795624852.492611558] [uav_2.px4_adapter]: ack cmd=arm id=smoke-arm-uav_2-1795624850644 stage=completed detail=armed_on_ground
+[adapter_node-10] [INFO] [1795624852.492946842] [uav_2.px4_adapter]: ack cmd=takeoff id=smoke-takeoff-uav_2-1795624850644 stage=received detail=
+[adapter_node-10] [INFO] [1795624852.996830516] [uav_2.px4_adapter]: ack cmd=takeoff id=smoke-takeoff-uav_2-1795624850644 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-10] [INFO] [1795624859.092932322] [uav_2.px4_adapter]: ack cmd=takeoff id=smoke-takeoff-uav_2-1795624850644 stage=completed detail=alt=7.05
+[adapter_node-10] [INFO] [1795624862.096692292] [uav_2.px4_adapter]: ack cmd=land id=smoke-land-uav_2-1795624850644 stage=received detail=
+[adapter_node-10] [INFO] [1795624862.116769223] [uav_2.px4_adapter]: ack cmd=land id=smoke-land-uav_2-1795624850644 stage=px4_ack detail=px4_command=21 result=0
+[adapter_node-10] [INFO] [1795624876.192756445] [uav_2.px4_adapter]: ack cmd=land id=smoke-land-uav_2-1795624850644 stage=completed detail=disarmed_after_land
+[ERROR] [px4_2-6]: process has died [pid 1114, exit code -9, cmd 'bash -c exec /opt/PX4-Autopilot/build/px4_sitl_default/bin/px4 -i 2 -d /opt/PX4-Autopilot/build/px4_sitl_default/etc > /work/logs/px4_2.log 2>&1'].
+[battery_detector-8] [battery_detector 16:41:17] BATTERY_STALL_EVENT instance_restarted instance=2 old_pid=1114 new_pid=2040
+[battery_detector-8] [battery_detector 16:41:22] instance 2: battery_status fresh; monitoring
+[adapter_node-11] [INFO] [1795624891.937162245] [uav_3.px4_adapter]: ack cmd=arm id=smoke-arm-uav_3-1795624890792 stage=received detail=
+[adapter_node-11] [INFO] [1795624891.952856780] [uav_3.px4_adapter]: ack cmd=arm id=smoke-arm-uav_3-1795624890792 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-11] [INFO] [1795624891.992779557] [uav_3.px4_adapter]: ack cmd=arm id=smoke-arm-uav_3-1795624890792 stage=completed detail=armed_on_ground
+[adapter_node-11] [INFO] [1795624891.993607543] [uav_3.px4_adapter]: ack cmd=takeoff id=smoke-takeoff-uav_3-1795624890792 stage=received detail=
+[adapter_node-11] [INFO] [1795624892.504785126] [uav_3.px4_adapter]: ack cmd=takeoff id=smoke-takeoff-uav_3-1795624890792 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-11] [INFO] [1795624898.592928526] [uav_3.px4_adapter]: ack cmd=takeoff id=smoke-takeoff-uav_3-1795624890792 stage=completed detail=alt=7.01
+[adapter_node-11] [INFO] [1795624901.596705477] [uav_3.px4_adapter]: ack cmd=land id=smoke-land-uav_3-1795624890792 stage=received detail=
+[adapter_node-11] [INFO] [1795624901.612599658] [uav_3.px4_adapter]: ack cmd=land id=smoke-land-uav_3-1795624890792 stage=px4_ack detail=px4_command=21 result=0
+[battery_detector-8] [battery_detector 16:41:42] alive: monitoring=[0, 1, 2] stalls=1 recovered=1 failed=0
+[adapter_node-11] [INFO] [1795624915.593005713] [uav_3.px4_adapter]: ack cmd=land id=smoke-land-uav_3-1795624890792 stage=completed detail=disarmed_after_land

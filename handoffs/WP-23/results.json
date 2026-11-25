@@ -1,0 +1,58 @@
+{
+  "ac": [
+    {
+      "id": "UNIT",
+      "result": "PASS",
+      "log": "handoffs/WP-23/logs/unit.log",
+      "note": "manifest + battery detector logic"
+    },
+    {
+      "id": "RUN1",
+      "result": "PASS",
+      "log": "handoffs/WP-23/logs/run1/steps.log",
+      "note": "168s, battery recoveries=0"
+    },
+    {
+      "id": "RUN2",
+      "result": "PASS",
+      "log": "handoffs/WP-23/logs/run2/steps.log",
+      "note": "163s, battery recoveries=0"
+    },
+    {
+      "id": "RUN3",
+      "result": "PASS",
+      "log": "handoffs/WP-23/logs/run3/steps.log",
+      "note": "159s, battery recoveries=0"
+    },
+    {
+      "id": "RUN4",
+      "result": "PASS",
+      "log": "handoffs/WP-23/logs/run4/steps.log",
+      "note": "162s, battery recoveries=0"
+    },
+    {
+      "id": "RUN5",
+      "result": "PASS",
+      "log": "handoffs/WP-23/logs/run5/steps.log",
+      "note": "161s, battery recoveries=0"
+    },
+    {
+      "id": "AC1",
+      "result": "PASS",
+      "log": "handoffs/WP-23/logs",
+      "note": "5/5 consecutive green; battery stalls detected=0"
+    },
+    {
+      "id": "AC2",
+      "result": "PASS",
+      "log": "handoffs/WP-23/logs/run1/shm.log",
+      "note": "UDPv4-only; 15 shm checks, 0 with Fast DDS files"
+    },
+    {
+      "id": "AC3",
+      "result": "PASS",
+      "log": "handoffs/WP-23/logs/forced/steps.log",
+      "note": "forced stall: detected, logged, recovered by module restart; vehicle-restart fallback invoked directly"
+    }
+  ]
+}

@@ -11,6 +11,9 @@ LOGDIR="${WP_LOGDIR:-$ROOT/handoffs/WP-05/logs}"; mkdir -p "$LOGDIR"
 rel() { echo "${1#$ROOT/}"; }
 FAILED=0
 emit() { echo "$@"; [ "$3" != FAIL ] || FAILED=1; }
+export SIM_CONTAINER="${SIM_CONTAINER:-drone-swarm-sim-wp05}"
+. "$ROOT/scripts/tests/lib_wait.sh"     # WP-23 shared waits + DDS transport args
+group_gone() { ! kill -0 -- "-$1" 2>/dev/null; }
 
 unit() {
   cd "$ROOT"
@@ -52,9 +55,13 @@ unit() {
   for ph in 3 0; do
     L="$LOGDIR/ac5_standin_nodes_phase$ph.log"; R="$LOGDIR/ac5_standin_result_phase$ph.json"; rm -f "$R"
     setsid ros2 launch swarm_safety safety_chain.launch.py vehicle_ns:=uav_1 role:=scout require_map:=false >"$L" 2>&1 &
-    LP=$!; sleep 3
-    python3 $T/inros_climb_check.py "$R" $ph >"$LOGDIR/ac5_standin_check_phase$ph.log" 2>&1 || st=FAIL
-    kill -INT -- -$LP 2>/dev/null; sleep 2; kill -9 -- -$LP 2>/dev/null; wait $LP 2>/dev/null
+    LP=$!
+    if python3 scripts/tests/swarm_wait.py --node /uav_1/command_arbiter --node /uav_1/safety_gate --timeout 60 >"$LOGDIR/ac5_standin_wait_phase$ph.log" 2>&1; then
+      python3 $T/inros_climb_check.py "$R" $ph >"$LOGDIR/ac5_standin_check_phase$ph.log" 2>&1 || st=FAIL
+    else st=FAIL; fi
+    # stop the chain and confirm it is gone before the next phase starts a second one on the same names
+    kill -INT -- -$LP 2>/dev/null; wait_until 10 "safety chain process group to exit" group_gone $LP || kill -9 -- -$LP 2>/dev/null; wait $LP 2>/dev/null
+    python3 scripts/tests/swarm_wait.py --no-node /uav_1/command_arbiter --no-node /uav_1/safety_gate --timeout 60 >>"$LOGDIR/ac5_standin_wait_phase$ph.log" 2>&1 || st=FAIL
   done
   emit RESULT AC5-STANDIN $st "$(rel "$LOGDIR/ac5_standin_check_phase3.log")" "ROS graph with kinematic stand-in vehicle, not SITL"
 }
@@ -66,12 +73,11 @@ find "$LOGDIR" -type f ! -name runner.log -delete
 if ! docker image inspect "$IMG" >/dev/null 2>&1; then
   emit RESULT BUILD FAIL none "no image $IMG; run scripts/sim build"; exit 1
 fi
-docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e WP_LOGDIR=/ws/handoffs/WP-05/logs \
+docker run --rm "${DDS_DOCKER_ARGS[@]}" --user "$(id -u):$(id -g)" -e HOME=/tmp -e WP_LOGDIR="/ws/$(rel "$LOGDIR")" \
   -v "$ROOT":/ws -w /ws "$IMG" bash scripts/tests/wp-05.sh --unit || FAILED=1
 
 # ---- AC5 against PX4 SITL ------------------------------------------------------------------------------------------------------
 if [ "${WP05_SKIP_SITL:-0}" = 1 ]; then emit RESULT AC5 SKIPPED none "WP05_SKIP_SITL=1"; exit $FAILED; fi
-export SIM_CONTAINER="${SIM_CONTAINER:-drone-swarm-sim-wp05}"
 export SIM_WORK="$(mktemp -d "${TMPDIR:-/tmp}/wp05-sim.XXXXXX")"
 SIM="$ROOT/scripts/sim"
 cleanup() {
@@ -86,25 +92,23 @@ sitl_logs() {
 }
 sitl_fail() { sitl_logs; emit RESULT AC5 FAIL "$(rel "$LOGDIR/$1")" "$2"; exit 1; }
 
-# `sim up` exits 1 even on success when detached (its last statement is a false test), so readiness is judged from the container.
 "$SIM" up --swarm >"$LOGDIR/sitl_up.log" 2>&1
-ok=0
-for _ in $(seq 1 100); do
-  docker logs "$SIM_CONTAINER" 2>&1 | grep -q 'READY swarm vehicles=3' && { ok=1; break; }
-  docker ps -q --filter "name=$SIM_CONTAINER" | grep -q . || break
-  sleep 3
-done
-[ $ok = 1 ] || sitl_fail sitl_container.log "swarm did not reach READY"
+sim_wait_swarm 300 >"$LOGDIR/sitl_wait_swarm.log" 2>&1 || sitl_fail sitl_wait_swarm.log "swarm did not become usable"
 "$SIM" exec "cd /work/ws && colcon build --packages-select swarm_safety" >"$LOGDIR/sitl_build.log" 2>&1 \
   || sitl_fail sitl_build.log "swarm_safety build in sim container failed"
 # Map requirement OFF: only map-independent rules (ceiling, geofence, timeout/HOLD) are exercised; clearance vs a real map is WP-11.
 docker exec -d "$SIM_CONTAINER" bash -c "source /opt/ros/jazzy/setup.bash; source /opt/px4_msgs_ws/install/setup.bash; source /work/ws/install/setup.bash; \
   exec ros2 launch swarm_safety safety_chain.launch.py vehicle_ns:=uav_2 role:=scout use_sim_time:=true require_map:=false \
   boundary_yaml:=/opt/swarm_repo/src/swarm_world/config/boundary.yaml >/work/logs/safety_chain.log 2>&1"
+sim_wait_graph "--node /uav_2/command_arbiter --node /uav_2/safety_gate --publishers /uav_2/cmd/setpoint_gated:1 --subscribers /uav_2/cmd/autonomy:1 --timeout 60" \
+  >"$LOGDIR/sitl_wait_chain.log" 2>&1 || sitl_fail sitl_wait_chain.log "safety chain nodes did not appear"
 L="$LOGDIR/ac5_sitl_check.log"
 timeout 480 "$SIM" exec "PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 python3 /work/ws/src/swarm_safety/test/sitl_ac5_check.py /work/logs/ac5_sitl_result.json" >"$L" 2>&1
 rc=$?
 sitl_logs
+shm="$(sim_shm_leftovers)"; echo "fastdds shm files after SITL AC5: ${shm:-none}" >"$LOGDIR/dds_shm.log"
+[ -z "$shm" ] && emit RESULT DDS-SHM PASS "$(rel "$LOGDIR/dds_shm.log")" "no Fast DDS shared-memory files (UDPv4-only)" || emit RESULT DDS-SHM FAIL "$(rel "$LOGDIR/dds_shm.log")"
+sim_battery_report "$LOGDIR" >"$LOGDIR/battery_report.log"; emit RESULT BATTERY INFO "$(rel "$LOGDIR/battery_report.log")" "$(head -1 "$LOGDIR/battery_report.log")"
 res() { # id check note
   if grep -q "^CHECK $2 OK" "$L"; then emit RESULT "$1" PASS "$(rel "$L")" "$3"; else emit RESULT "$1" FAIL "$(rel "$L")" "$3"; fi
 }

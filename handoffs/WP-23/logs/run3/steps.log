@@ -1,0 +1,7 @@
+STEP A up ok: WAIT_OK after 2.3s
+STEP B arm/takeoff/land x3 ok
+STEP C kill uav_3 adapter -> rediscovery (WAIT_OK after 2.0s) + flight uav_1,uav_2 ok
+STEP D no Fast DDS shm files (up, after kill)
+BATTERY_REPORT stalls=0 recovered=0 vehicle_restarts=0 recovery_failed=0 events=0
+STEP E fresh swarm: WAIT_OK after 2.3s, arm/takeoff/land x3 ok
+BATTERY_REPORT stalls=0 recovered=0 vehicle_restarts=0 recovery_failed=0 events=0

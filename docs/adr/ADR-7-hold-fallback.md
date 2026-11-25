@@ -26,6 +26,13 @@ WP-04b (SITL) showed that with `COM_OBL_RC_ACT=0` (Position mode, the WP-01 defa
 - `COM_OF_LOSS_T` stays at 1.0 s; the adapter watchdog timeout (0.5 s `[ENG]`) is shorter so the adapter goes silent before PX4's Offboard-loss timer. Both thresholds are recorded in doc 01 §6 basis tags.
 - This is a deliberate, documented change from the WP-01-recorded default (0→5); it is a *configuration* of an active failsafe, not a disabling of one. The WP-04 AC that asserted "params == WP-01 defaults" is updated to assert the configured value.
 
+## Open corrections / limits (2026-11-25) `[OPEN]`
+WP-04b SITL verification revealed limits in the "lean on PX4 native failsafes" claim; these are tracked, not yet closed, and gate integrated autonomous flight:
+1. **Stopping distance ~45 m.** On gate loss at ~11 m/s the vehicle Holds, but coasts/brakes ~45 m before settling, with NO speed limit or obstacle/geofence check during braking — unsafe near structures (5 m clearance rule). Needs a speed cap in the gated chain (planner/mission WP) and/or a tighter brake. The hold-radius bound in the test is 50 m `[ENG]`, far above the 5 m clearance rule — a placeholder, not an accepted safety value.
+2. **Degraded-localization fallback UNVERIFIED and possibly mis-stated.** PX4 v1.16.2 source indicates Hold (loiter) requires a valid global position estimate; without one it falls back Return→Land→Descend, and `COM_POSCTL_NAVL` applies to *manual* Position mode, not this Offboard-loss path. The earlier claim that the position-loss failsafe cleanly covers REQ-SAF-12's UNRELIABLE case is NOT confirmed. The fallback test injects app-level UNRELIABLE while PX4's own estimate stays healthy, so the truly-degraded path was never exercised. REQ-SAF-12 is therefore only partially met and ADR-7 must be revisited (possibly a hybrid: adapter commands Hold before going silent, + an explicit degraded-estimate behaviour) before relying on it.
+
+These do not block banking the make-safe FLOOR (vehicle stops instead of flying on, REQ-SAF-10), per owner decision 2026-11-25.
+
 ## Consequences
 - The swarm_px4_adapter gains a gated-input watchdog + fallback-request handling (a WP-04 amendment / dedicated safety-closure WP). REQ-SAF-10/12 then hold end-to-end; an integration test asserts: gate stops → within the timeout PX4 leaves Offboard and holds/descends, and the vehicle does NOT continue to the old goal.
 - The exact PX4 reaction (position-hold vs land) depends on the native failsafe params (WP-01 defaults), which stay untouched (REQ-SAF-11).

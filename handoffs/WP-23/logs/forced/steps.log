@@ -1,0 +1,4 @@
+forcing: battery_simulator stop on PX4 instance 1
+module-restart recovery ok; uav_2 flew afterwards
+forcing: vehicle restart (fallback step) on PX4 instance 2, grounded
+vehicle restart ok; uav_3 flew afterwards
