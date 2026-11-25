@@ -156,6 +156,7 @@ global (sim):  comms_emulator ; gps_injector ; operator gateway ; HUD bridge ; s
 
 **Phases and bands** `[ENG; confirm]`: bands are enforced in `MISSION` phase. `TAKEOFF`, `LANDING`, `ROLE_TRANSITION` (scout↔leader altitude), and `RECOVERY` allow vertical transit outside the band **only inside a fresh leader-admissible or declared-safe column**; ceiling, clearance, geofence apply in every phase.
 **AGL** `[ENG; confirm]`: height above the terrain ground plane (REQ-W-8). Roofs, rubble and overhangs are obstacles handled by REQ-SAF-4, not by AGL.
+**Fallback config (ADR-7)** `[ENG]`: on gate loss / input timeout the adapter stops streaming (watchdog **0.5 s**, < `COM_OF_LOSS_T`=1.0 s); PX4 Offboard-loss reaction configured to **`COM_OBL_RC_ACT=5` (Hold/loiter)**, with the position-loss failsafe handling the UNRELIABLE-localization case. Satisfies REQ-SAF-10/12 end-to-end.
 
 ---
 
