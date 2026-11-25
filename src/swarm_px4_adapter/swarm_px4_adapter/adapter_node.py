@@ -13,6 +13,11 @@ command that enters Offboard; `disarm` is accepted only while PX4 reports landed
 Directed addressing: a command whose vehicle_id differs from this node's vehicle_id is rejected (stage=rejected, detail=wrong_vehicle).
 Telemetry: `status` (swarm_interfaces/DroneStatus) at 5 Hz.
 
+Safety closure (REQ-SAF-10/12, ADR-7 Option A; state machine in `flight_logic.py`): while following the gated input, setpoint data older
+than GATED_TIMEOUT_S [ENG] on the node (sim) clock (Meta.measurement_time / valid_until) stops the PX4 stream; so does
+`safety/fallback_request` (std_msgs/Bool) true. PX4's native failsafe then acts. The latched state shows in `status` (health CRITICAL,
+flags `fallback_active`, `fallback_reason=...`) and as one `adapter/ack` with command CMD_HOLD, stage FAILED (a failed hold).
+
 Timestamps: messages TO PX4 carry wall-clock microseconds (container system clock, which the XRCE agent also uses for UXRCE_DDS_SYNCT time
 sync); messages TO ROS use the node clock (sim time when use_sim_time:=true). [OPEN: behaviour under non-1.0 real-time factor not measured]
 PX4 native failsafes are NOT touched: no param writes, Offboard-loss is left to PX4 (COM_OF_LOSS_T / COM_OBL_RC_ACT at WP-01 defaults).
@@ -23,6 +28,7 @@ import time
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
+from std_msgs.msg import Bool
 
 from px4_msgs.msg import (FailsafeFlags, OffboardControlMode, TrajectorySetpoint, VehicleAttitude, VehicleCommand,
                           VehicleCommandAck, VehicleLandDetected, VehicleLocalPosition, VehicleStatus)
@@ -67,10 +73,12 @@ class Px4Adapter(Node):
         self.create_subscription(VehicleLandDetected, "fmu/out/vehicle_land_detected", self._on_land, q)
         self.create_subscription(SwarmCommand, "adapter/command", self._on_command, 10)
         self.create_subscription(Setpoint, "cmd/setpoint_gated", self._on_setpoint, 10)
+        self.create_subscription(Bool, "safety/fallback_request", self._on_fallback_request, 10)
         self.lpos = self.att = self.vstatus = self.fsf = None
-        self.logic = FlightLogic(self, time.monotonic)
+        self.logic = FlightLogic(self, time.monotonic, self._ros_now_s)
         self.seq = 0
         self.ack_seq = 0
+        self.fallback_count = 0
         self.create_timer(1.0 / STREAM_HZ, self._stream)
         self.create_timer(0.2, self._publish_status)
         self.create_timer(0.1, self.logic.tick)
@@ -98,6 +106,9 @@ class Px4Adapter(Node):
     # ---- helpers ------------------------------------------------------------------------------------------------------------
     def _now_us(self):
         return int(time.time() * 1e6)
+
+    def _ros_now_s(self):
+        return self.get_clock().now().nanoseconds * 1e-9
 
     def pose_enu(self):
         if self.lpos is None or not (self.lpos.xy_valid and self.lpos.z_valid):
@@ -148,6 +159,13 @@ class Px4Adapter(Node):
     def nav_land(self):
         self._vcmd(VehicleCommand.VEHICLE_CMD_NAV_LAND)
 
+    def fallback_latched(self, reason):
+        self.fallback_count += 1
+        self.get_logger().error(f"fallback active ({reason}): PX4 stream stopped, native failsafe takes over (REQ-SAF-10/12)")
+        self.ack({"command": SwarmCommand.CMD_HOLD, "cmd": "hold", "id": f"fallback-{self.vid}-{self.fallback_count}"},
+                 "failed", f"fallback_active reason={reason}")
+        self._publish_status()
+
     # ---- directed commands --------------------------------------------------------------------------------------------------
     def _on_command(self, msg):
         c = {"vehicle_id": msg.vehicle_id, "command": int(msg.command), "cmd": CMD_NAMES.get(int(msg.command)),
@@ -157,20 +175,32 @@ class Px4Adapter(Node):
         self.logic.command(c)
 
     # ---- gated setpoint input -----------------------------------------------------------------------------------------------
+    def _ignore(self, why):
+        self.get_logger().warn(f"setpoint ignored: {why}", throttle_duration_sec=2.0)
+
     def _on_setpoint(self, m):
-        if not self.logic.accepts_setpoint():
-            return self.get_logger().warn("setpoint ignored: not armed in Offboard (or landing/disarming)")
         if m.meta.frame_id not in ("map", ""):
-            return self.get_logger().warn(f"setpoint ignored: frame {m.meta.frame_id}")
+            return self._ignore(f"frame {m.meta.frame_id}")
         if m.type != Setpoint.TYPE_POSITION:
-            return self.get_logger().warn(f"setpoint ignored: unsupported type {m.type}")
+            return self._ignore(f"unsupported type {m.type}")
         x, y, z = m.position.x, m.position.y, m.position.z
         if not (0.0 <= z <= HARD_CEILING_M) or not (math.isfinite(x) and math.isfinite(y)):
-            return self.get_logger().warn(f"setpoint ignored: position ({x},{y},{z}) invalid / z outside [0,{HARD_CEILING_M}]")
+            return self._ignore(f"position ({x},{y},{z}) invalid / z outside [0,{HARD_CEILING_M}]")
+        measured = m.meta.measurement_time.sec + m.meta.measurement_time.nanosec * 1e-9
+        if measured <= 0.0:
+            return self._ignore("unstamped (meta.measurement_time is zero)")
+        until = m.meta.valid_until.sec + m.meta.valid_until.nanosec * 1e-9
+        now = self.logic.data_clock()
         yaw = float(m.yaw)
-        if not math.isfinite(yaw):
-            yaw = self.logic.goal[3] if self.logic.goal is not None else 0.0      # NaN = unset: keep current yaw
-        self.logic.goal = (x, y, z, yaw)
+        if not math.isfinite(yaw):                                    # NaN = unset: keep current yaw
+            held = self.logic.goal or self.logic.pose
+            yaw = held[3] if held is not None else 0.0
+        why = self.logic.on_gated_setpoint((x, y, z, yaw), now - measured, until - now if until > 0.0 else math.inf)
+        if why:
+            self._ignore(why)
+
+    def _on_fallback_request(self, m):
+        self.logic.on_fallback_request(bool(m.data))
 
     # ---- Offboard proof-of-life ---------------------------------------------------------------------------------------------
     def _stream(self):
@@ -222,9 +252,17 @@ class Px4Adapter(Node):
             flags.append("px4_offboard_signal_lost")
         if self.logic.streaming:
             flags.append("offboard_stream_on")
+        if self.logic.following:
+            flags.append("gated_follow")
+            if self.logic.goal is None:
+                flags.append("gated_setpoint_stale")
+        if self.logic.fault:
+            flags += ["fallback_active", f"fallback_reason={self.logic.fault}"]
         m.health_flags = flags
         m.health = DroneStatus.HEALTH_OK if p and not any(f.startswith("px4_failsafe") or f == "px4_offboard_signal_lost" for f in flags) \
             else DroneStatus.HEALTH_DEGRADED
+        if self.logic.fault:
+            m.health = DroneStatus.HEALTH_CRITICAL
         m.phase = DroneStatus.PHASE_TAKEOFF
         self.pub_status.publish(m)
 

@@ -16,6 +16,7 @@ class FakeIo:
     def disarm(self): self.sent.append("disarm")
     def nav_land(self): self.sent.append("land")
     def ack(self, c, stage, detail=""): self.acks.append((c["id"], stage, detail))
+    def fallback_latched(self, reason): self.sent.append(f"fallback:{reason}")
 
 
 class Base(unittest.TestCase):

@@ -1,0 +1,16 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-25-03-27-08-887592-7ddce2333ad8-1859
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [command_arbiter-1]: process started with pid [1938]
+[INFO] [safety_gate-2]: process started with pid [1939]
+[safety_gate-2] [WARN] [1795577230.500689091] [uav_3.safety_gate]: SafetyEvent REQ-SAF-12 action=3: arbiter heartbeat timeout; no valid pose: HOLD unsupported
+[safety_gate-2] [WARN] [1795577231.493013727] [uav_3.safety_gate]: SafetyEvent REQ-SAF-12 action=3: own pose/localization timeout; no valid pose: HOLD unsupported
+[safety_gate-2] [WARN] [1795577231.745205776] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795577232.745576573] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795577233.744755447] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795577234.744955824] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795577250.544843804] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795577251.545165616] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795577252.546122357] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795577253.545375663] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795577254.544984362] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[ERROR] [safety_gate-2]: process has died [pid 1939, exit code -9, cmd '/work/ws/install/swarm_safety/lib/swarm_safety/safety_gate --ros-args -r __ns:=/uav_3 --params-file /tmp/launch_params_tg06pkhl'].

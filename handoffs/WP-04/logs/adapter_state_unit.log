@@ -20,6 +20,6 @@ test_takeoff_after_bare_arm (test_state_machine.TestTakeoff.test_takeoff_after_b
 test_takeoff_from_disarmed (test_state_machine.TestTakeoff.test_takeoff_from_disarmed) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 0.001s
+Ran 20 tests in 0.002s
 
 OK

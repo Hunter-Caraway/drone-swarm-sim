@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# WP-04 tests. Non-interactive. Run via `scripts/test_wp.sh WP-04` (needs docker image drone-swarm-sim:dev: `scripts/sim build`).
+# WP-04 tests (incl. the WP-04b safety closure, AC_W1..AC_W4). Non-interactive. Run via `scripts/test_wp.sh WP-04` (needs docker image drone-swarm-sim:dev: `scripts/sim build`).
 # Prints RESULT lines for scripts/test_wp.sh; exits 0 always (the dispatcher turns any FAIL into a non-zero exit).
 set -uo pipefail
 ROOT="${WP_ROOT:?}"; L="${WP_LOGDIR:?}"; REL="handoffs/WP-04/logs"
 SIM="$ROOT/scripts/sim"; IMG="drone-swarm-sim:dev"
 r() { echo "RESULT $1 $2 $REL/$3 ${4:-}"; }
 cleanup() { "$SIM" down >/dev/null 2>&1; }
+ALL="AC1 AC2 AC3 AC4 AC5 AC_W1 AC_W2 AC_W3 AC_W4"
+T=/opt/swarm_repo/src/swarm_px4_adapter/test
 trap cleanup EXIT
-find "$L" -type f ! -name runner.log -delete 2>/dev/null; true
-docker image inspect "$IMG" >/dev/null 2>&1 || { for a in AC1 AC2 AC3 AC4 AC5; do r $a FAIL none "no image $IMG; run scripts/sim build"; done; exit 0; }
+find "$L" -maxdepth 1 -type f ! -name runner.log ! -name 'h3_*' -delete 2>/dev/null; true   # keep earlier stages' evidence
+docker image inspect "$IMG" >/dev/null 2>&1 || { for a in $ALL; do r $a FAIL none "no image $IMG; run scripts/sim build"; done; exit 0; }
 "$SIM" down >/dev/null 2>&1
 
 # --- static / unit (no simulator): AC5 frames round-trip, AC1 manifest rules (REQ-ID-1..3) ---------------------------------------
@@ -23,23 +25,76 @@ docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v "$ROOT:/repo:ro" "$IMG" bash -lc
   'cd /repo/src/swarm_px4_adapter && PYTHONPATH=. python3 -m unittest discover -s test -p test_state_machine.py -v' >"$L/adapter_state_unit.log" 2>&1
 grep -q '^OK' "$L/adapter_state_unit.log" && ! grep -q 'FAILED' "$L/adapter_state_unit.log" && r STATE_UNIT PASS adapter_state_unit.log || r STATE_UNIT FAIL adapter_state_unit.log
 
+# WP-04b AC_W1 / AC_W2 off-SITL: state machine (fake clock) and the ROS node's real publications.
+docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v "$ROOT:/repo:ro" "$IMG" bash -lc \
+  'cd /repo/src/swarm_px4_adapter && PYTHONPATH=.:test python3 -m unittest -v test_watchdog' >"$L/watchdog_unit.log" 2>&1; WU=$?
+docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v "$ROOT:/repo:ro" "$IMG" bash -lc \
+  'source /opt/ros/jazzy/setup.bash; source /opt/px4_msgs_ws/install/setup.bash
+   colcon --log-base /tmp/l build --base-paths /repo/src/swarm_interfaces --build-base /tmp/b --install-base /tmp/i || exit 1
+   source /tmp/i/setup.bash; cd /repo/src/swarm_px4_adapter && PYTHONPATH=.:$PYTHONPATH python3 -m unittest discover -s test -p test_node_watchdog.py -v' \
+  >"$L/watchdog_node_unit.log" 2>&1; WN=$?
+UNIT=0; [ $WU = 0 ] && [ $WN = 0 ] && ! grep -q 'skipped' "$L/watchdog_unit.log" "$L/watchdog_node_unit.log" && UNIT=1
+[ $UNIT = 1 ] && r WATCHDOG_UNIT PASS watchdog_unit.log "state machine + node tests (watchdog_node_unit.log)" || r WATCHDOG_UNIT FAIL watchdog_unit.log "state_rc=$WU node_rc=$WN"
+
+# REQ-TERM-1 vocabulary and rule 3a (no simulator truth in the adapter). Gates on this WP's code; the repo-wide check is reported
+# separately because docs/ is outside this WP's file scope.
+# (This script is not scanned: it has to spell the pattern out.)
+{ if grep -rniE "target|engag|eliminat|neutraliz" "$ROOT/src/swarm_px4_adapter" -I --exclude-dir=__pycache__ | grep -vE 'm\.target_(system|component) = '; then echo "vocab(adapter): HITS"; else echo "vocab(adapter): clean"; fi
+  if grep -rnE "/sim/|/eval/|gazebo_msgs|ground_truth|gz\.msgs" "$ROOT/src/swarm_px4_adapter" --include=*.py; then echo "truth-lint: HITS"; else echo "truth-lint: clean"; fi
+} >"$L/lint.log" 2>&1
+grep -qx 'vocab(adapter): clean' "$L/lint.log" && grep -qx 'truth-lint: clean' "$L/lint.log" && r LINT PASS lint.log "src/swarm_px4_adapter" || r LINT FAIL lint.log
+bash "$ROOT/scripts/check_vocabulary.sh" >"$L/lint_repo_vocab.log" 2>&1 && r REPO_VOCAB INFO lint_repo_vocab.log "clean" || r REPO_VOCAB INFO lint_repo_vocab.log "hit(s) outside this WP's file scope; see log"
+
 # --- simulator: 3 vehicles from config/vehicles.yaml -------------------------------------------------------------------------------
-"$SIM" up --swarm >"$L/up.log" 2>&1
-ok=0; for t in $(seq 1 100); do docker logs drone-swarm-sim 2>&1 | grep -q 'READY swarm vehicles=3' && { ok=1; break; }; docker ps -q --filter name=drone-swarm-sim | grep -q . || break; sleep 3; done
+swarm_up() { # swarm_up <logname>; sets ok=1 once READY
+  "$SIM" up --swarm >"$L/$1" 2>&1
+  ok=0; for t in $(seq 1 100); do docker logs drone-swarm-sim 2>&1 | grep -q 'READY swarm vehicles=3' && { ok=1; break; }; docker ps -q --filter name=drone-swarm-sim | grep -q . || break; sleep 3; done
+}
+swarm_up up.log
 if [ $ok = 0 ]; then docker logs drone-swarm-sim >"$L/sim_container.log" 2>&1
-  for a in AC1 AC2 AC3 AC4; do r $a FAIL sim_container.log "swarm did not reach READY"; done; exit 0; fi
+  for a in AC1 AC2 AC3 AC4 AC_W1 AC_W2 AC_W3 AC_W4; do r $a FAIL sim_container.log "swarm did not reach READY"; done; exit 0; fi
 step() { # step <ac> <logname>
   timeout 420 "$SIM" exec "python3 -m swarm_bringup.wp04_acceptance $1" >"$L/$2" 2>&1
 }
 step ac1 ac1_directed_addressing.log
 # F1: snapshot each PX4 log now, so it covers exactly the bare arm -> disarm cycles of AC1.
 sleep 3; for i in 0 1 2; do docker cp drone-swarm-sim:/work/logs/px4_$i.log "$L/px4_${i}_ac1.log" 2>/dev/null; done
-step ac2 ac2_takeoff_bands.log; step airdisarm airborne_disarm.log; step ac3 ac3_setpoint_reached.log; step ac4 ac4_offboard_loss.log
+step ac2 ac2_takeoff_bands.log; step airdisarm airborne_disarm.log
+# From here the adapters need a live gated stream (a single setpoint is no longer followed for ever): a stand-in gate supplies it.
+docker exec -d drone-swarm-sim bash -c "source /opt/ros/jazzy/setup.bash; source /opt/px4_msgs_ws/install/setup.bash; source /work/ws/install/setup.bash; \
+  exec python3 -B $T/sitl_wp04b.py standin >/work/logs/standin_gate.log 2>&1"
+timeout 420 "$SIM" exec "python3 -B $T/sitl_wp04b.py ac3" >"$L/ac3_setpoint_reached.log" 2>&1; AC3RC=$?
+step ac4 ac4_offboard_loss.log
+# AC4 kill -9s a node, which leaves a zombie Fast DDS shared-memory port; the next processes to start can reuse it and then fail to
+# discover the running adapters ("not ready"). Clean it before starting more drivers (test-harness hygiene, no effect on PX4).
+"$SIM" exec "fastdds shm clean" >"$L/fastdds_shm_clean.log" 2>&1
 step land land_after_ac4.log
+docker exec drone-swarm-sim pkill -f 'sitl_wp04b.py standin' >/dev/null 2>&1
+docker cp drone-swarm-sim:/work/logs/standin_gate.log "$L/standin_gate.log" 2>/dev/null
+
 "$SIM" exec "python3 -m swarm_bringup.wp04_acceptance params" >"$L/px4_failsafe_params.log" 2>&1
 docker logs drone-swarm-sim >"$L/sim_container.log" 2>&1
 for i in 0 1 2; do docker cp drone-swarm-sim:/work/logs/px4_$i.log "$L/px4_$i.log" 2>/dev/null; done
 docker cp drone-swarm-sim:/work/logs/colcon_build.log "$L/colcon_build.log" 2>/dev/null
+
+# --- WP-04b AC_W2 / AC_W3: real arbiter + gate, w2 on uav_2 and w3 on uav_3 (map requirement off: clearance vs a real map is WP-11)
+# Fresh swarm: independent of the kills above, and every vehicle starts on its pad.
+"$SIM" down >/dev/null 2>&1
+swarm_up up_wp04b.log
+SRC="source /opt/ros/jazzy/setup.bash; source /opt/px4_msgs_ws/install/setup.bash; source /work/ws/install/setup.bash"
+W="$L/w_safety_check.log"; : >"$W"
+if [ $ok = 1 ] && "$SIM" exec "cd /work/ws && rm -f /work/logs/safety_chain_*.log /work/logs/w?_result.json && colcon build --packages-select swarm_safety" >"$L/safety_build.log" 2>&1; then
+  for run in "w2 uav_2 1" "w3 uav_3 2"; do read -r w v i <<<"$run"
+    docker exec -d drone-swarm-sim bash -c "$SRC; exec ros2 launch swarm_safety safety_chain.launch.py vehicle_ns:=$v role:=scout \
+      use_sim_time:=true require_map:=false boundary_yaml:=/opt/swarm_repo/src/swarm_world/config/boundary.yaml >/work/logs/safety_chain_$v.log 2>&1"
+    timeout 420 "$SIM" exec "PYTHONUNBUFFERED=1 python3 -B $T/sitl_wp04b.py safety $w $v /work/logs/${w}_result.json" >>"$W" 2>&1
+    docker cp drone-swarm-sim:/work/logs/safety_chain_$v.log "$L/safety_chain_$v.log" 2>/dev/null
+    docker cp drone-swarm-sim:/work/logs/${w}_result.json "$L/${w}_result.json" 2>/dev/null
+    docker cp drone-swarm-sim:/work/logs/px4_$i.log "$L/px4_${v}_wp04b.log" 2>/dev/null
+  done
+  docker exec drone-swarm-sim bash -c 'grep -rhE "fallback active" /root/.ros/log "$HOME/.ros/log" 2>/dev/null | sort -u' >"$L/adapter_fallback_lines.log" 2>&1
+  "$SIM" exec "python3 -m swarm_bringup.wp04_acceptance params" >"$L/px4_failsafe_params_wp04b.log" 2>&1   # after the fault flights
+else echo "second swarm bring-up or swarm_safety build failed (ready=$ok)" >"$W"; fi
 
 # AC1 also requires a clean commanded arm -> disarm in PX4's own log (positive lines guard against an empty/truncated snapshot).
 cyc=1
@@ -51,10 +106,25 @@ grep -q '^AC1_OK' "$L/ac1_directed_addressing.log" && [ $MAN = 1 ] && [ $cyc = 1
 grep -q '^AIRDISARM_OK' "$L/airborne_disarm.log" && r AIRBORNE_DISARM PASS airborne_disarm.log "rejected airborne_use_land; flight unaffected" || r AIRBORNE_DISARM FAIL airborne_disarm.log
 grep -q '^LAND_OK' "$L/land_after_ac4.log" && r LAND PASS land_after_ac4.log "commanded land without failsafe; arm->takeoff->land" || r LAND FAIL land_after_ac4.log
 grep -q '^AC2_OK' "$L/ac2_takeoff_bands.log" && r AC2 PASS ac2_takeoff_bands.log || r AC2 FAIL ac2_takeoff_bands.log
-grep -q '^AC3_OK' "$L/ac3_setpoint_reached.log" && r AC3 PASS ac3_setpoint_reached.log || r AC3 FAIL ac3_setpoint_reached.log
+grep -q '^AC3_OK' "$L/ac3_setpoint_reached.log" && [ $AC3RC = 0 ] && AC3OK=1 || AC3OK=0
+[ $AC3OK = 1 ] && r AC3 PASS ac3_setpoint_reached.log "gated stream from the stand-in gate" || r AC3 FAIL ac3_setpoint_reached.log
 # AC4 also requires that failsafe params are the unmodified WP-01 values (REQ-SAF-11: configured/left active, not retuned).
 P="$L/px4_failsafe_params.log"; pok=1
 for kv in "COM_OF_LOSS_T:1.0000" "COM_OBL_RC_ACT:0" "NAV_DLL_ACT:2" "COM_DL_LOSS_T:10" "COM_RC_LOSS_T:0.5000"; do
-  k=${kv%%:*}; v=${kv#*:}; [ "$(grep -c "${k} .*: ${v}\$" "$P")" = 3 ] || pok=0; done
+  k=${kv%%:*}; v=${kv#*:}; [ "$(grep -c "${k} .*: ${v}\$" "$P")" = 3 ] || pok=0
+  [ "$(grep -c "${k} .*: ${v}\$" "$L/px4_failsafe_params_wp04b.log" 2>/dev/null)" = 3 ] || pok=0; done
 grep -q '^AC4_OK' "$L/ac4_offboard_loss.log" && [ $pok = 1 ] && r AC4 PASS ac4_offboard_loss.log "PX4 native failsafe observed; params == WP-01 defaults on all 3" || r AC4 FAIL ac4_offboard_loss.log "params_match_wp01=$pok"
+
+[ $UNIT = 1 ] && r AC_W1 PASS watchdog_unit.log "stale/absent gated input: nothing sent to PX4, goal not re-streamed, fresh input resumes (unit + node)" || r AC_W1 FAIL watchdog_unit.log
+W="$L/w_safety_check.log"
+ok() { grep -q "^CHECK $1 OK" "$W" && echo 1 || echo 0; }
+[ $UNIT = 1 ] && [ $(ok w2_adapter) = 1 ] && r AC_W2 PASS w_safety_check.log "unit + node + SITL: gate fallback_request -> stream stopped, latched, failed-hold ack" || r AC_W2 FAIL w_safety_check.log "unit_ok=$UNIT adapter_ok=$(ok w2_adapter)"
+[ $(ok w2_vehicle) = 1 ] && r W2_VEHICLE_HOLD PASS w_safety_check.log "after fallback_request the vehicle holds" || r W2_VEHICLE_HOLD FAIL w_safety_check.log "after fallback_request PX4's native reaction does not hold position"
+[ $(ok w3_adapter) = 1 ] && [ $(ok w3_vehicle) = 1 ] && r AC_W3 PASS w_safety_check.log "SITL: gate killed -> Offboard left, holding, stale goal not reached, latched" || r AC_W3 FAIL w_safety_check.log "adapter_side_ok=$(ok w3_adapter) vehicle_holds=$(ok w3_vehicle)"
+# AC_W4: no regression in WP-04 AC1-AC5 (re-derived from the same logs) and failsafe params unmodified after all flights.
+if grep -q '^AC1_OK' "$L/ac1_directed_addressing.log" && [ $MAN = 1 ] && [ $cyc = 1 ] && grep -q '^AC2_OK' "$L/ac2_takeoff_bands.log" && [ $AC3OK = 1 ] \
+   && grep -q '^AC4_OK' "$L/ac4_offboard_loss.log" && grep -q '^OK' "$L/ac5_frames_unit.log" && grep -q '^OK' "$L/adapter_state_unit.log" \
+   && grep -q '^AIRDISARM_OK' "$L/airborne_disarm.log" && grep -q '^LAND_OK' "$L/land_after_ac4.log" && [ $pok = 1 ]; then
+  r AC_W4 PASS px4_failsafe_params.log "AC1-AC5 + airborne disarm + land pass; params == WP-01 defaults"
+else r AC_W4 FAIL px4_failsafe_params.log "see AC1-AC5; params_match_wp01=$pok"; fi
 exit 0

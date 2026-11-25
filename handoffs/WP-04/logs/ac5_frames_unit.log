@@ -5,6 +5,6 @@ test_quaternion_round_trip (test_frames.TestFrames.test_quaternion_round_trip) .
 test_yaw_round_trip (test_frames.TestFrames.test_yaw_round_trip) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 0.010s
+Ran 5 tests in 0.012s
 
 OK
