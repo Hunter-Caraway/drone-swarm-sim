@@ -7,12 +7,13 @@ Target: autonomous patrol + manual leader takeover + live HUD + recording. Plan:
 
 ## Done
 - B1, B2 merged. ADR-3/6/7/11 decided.
+- WP-P1 prototype autonomy MERGED (a432c34): swarm_agent supervisor + coordinated patrol; 75 s autonomous flight, 1500/1500 gated PASS/vehicle, 0 safety events; manual coexistence; both make-safe layers. Rule 3a PASS.
 - WP-10 Manual Leader takeover MERGED (e7d0cf5): swarm_operator gateway + velocity_shaper + gamepad mapper; manual flies the leader through the gate, cannot bypass; keyboard/OperatorRequest path verified (no controller on host).
 - WP-04b make-safe floor MERGED (3f120c0): adapter watchdog + COM_OBL_RC_ACT=5 Hold; REQ-SAF-10 closed end-to-end (3/3 green). REQ-SAF-12 partial (opens tracked).
 - WP-23 SITL hardening MERGED (aaf1787): FASTDDS UDPv4 (no leftover /dev/shm), wait helpers, PX4 battery-stall detector (recovered a real stall); 5/5 smoke runs green; WP-04/05 scripts pass.
 
 ## In flight
-- WP-P1 prototype autonomy (coordinated patrol) — next (autonomous half).
+- WP-06-live HUD (live rosbridge data; must read /uav_N/agent/status) — next.
 
 ## Decisions taken (owner away)
 - P0 scope D-P0-1..4 (see plan). More as they arise.
