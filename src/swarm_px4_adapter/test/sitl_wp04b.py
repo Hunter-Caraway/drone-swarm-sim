@@ -23,6 +23,7 @@ import math
 import re
 import subprocess
 import sys
+import time
 
 import rclpy
 from rclpy.node import Node
@@ -42,6 +43,7 @@ COM_OF_LOSS_T = 1.0        # WP-01 default (verified by the params step)
 STREAM_STOP_MARGIN = 0.25  # last PX4 setpoint vs last gated setpoint received: timeout + this
 EXIT_MARGIN = 0.5          # Offboard exit vs fault: timeout + COM_OF_LOSS_T + this
 FALLBACK_STOP_S = 0.6      # injection -> last PX4 setpoint (10 Hz injection + 20 Hz gate + transport)
+READY_TIMEOUT_S = 120.0    # wall clock: discovery of the graph and the first sim clock message
 MIN_REMAINING_M = 15.0     # the vehicle must never come closer than this to the stale goal
 # Horizontal distance from the position at the fault. Derived from PX4 1.16.2 limits (source defaults, unchanged here): 12 m/s
 # (MPC_XY_VEL_MAX) for timeout + COM_OF_LOSS_T = 18 m, then braking at MPC_ACC_HOR 3 m/s2 = 24 m, plus the MPC_JERK_AUTO 4 m/s3
@@ -196,7 +198,7 @@ class Safety(Node):
         return (got()[-1].stage == VehicleCommandAck.STAGE_COMPLETED, got()[-1].detail) if got() else (False, "no_final_ack")
 
     def graph(self):
-        return {"status": self.status is not None, "vehicle_status": self.vstat is not None, "local_position": self.lpos is not None,
+        return {"sim_time_s": round(self.now(), 1), "status": self.status is not None, "vehicle_status": self.vstat is not None, "local_position": self.lpos is not None,
                 "flags": self.flags() if self.status else None, "command_subs": self.cmd.get_subscription_count(),
                 "autonomy_subs": self.pa.get_subscription_count(), "localization_subs": self.pl.get_subscription_count(),
                 "gated_publishers": [i.node_name for i in self.get_publishers_info_by_topic(f"/{self.vid}/cmd/setpoint_gated")]}
@@ -217,12 +219,19 @@ class Safety(Node):
         # exactly the real gate (plus this node, used only after a latch) may publish the gated topic: no stand-in left over
         def ok():
             g = self.graph()
-            return (g["status"] and g["vehicle_status"] and g["local_position"] and "no_position_estimate" not in g["flags"]
+            return (self.now() > 0.0 and g["status"] and g["vehicle_status"] and g["local_position"] and "no_position_estimate" not in g["flags"]
                     and g["command_subs"] > 0 and g["autonomy_subs"] > 0 and g["localization_subs"] > 0
                     and sorted(g["gated_publishers"]) == ["safety_gate", "wp04b_safety_check"]
                     # the gate must hear takeoff acks before one is sent, or it may not stand down (see the WP-04b report)
                     and "safety_gate" in [i.node_name for i in self.get_subscriptions_info_by_topic(f"/{self.vid}/adapter/ack")])
-        return self.wait(ok, 120)
+        # Wall-clock budget: this runs before the first /clock message, when sim time still reads 0. A sim-time deadline taken then expires
+        # as soon as the clock arrives (immediately, once the sim is older than the budget).
+        end = time.monotonic() + READY_TIMEOUT_S
+        while time.monotonic() < end:
+            rclpy.spin_once(self, timeout_sec=0.02)
+            if ok():
+                return True
+        return False
 
     def pos(self):
         p = self.status.pose.position
