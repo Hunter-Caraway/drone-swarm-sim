@@ -1,0 +1,8 @@
+ACK seq=1 type=0 accepted=True reason=requested=MANUAL_LEADER forwarded to uav_1 (active_source at request: HOLD)
+CHECK PROBE toggle_to_manual OK {}
+CHECK PROBE gate_rejects_velocity_type OK {"event": [[42.900000000000006, "uav_1", "REQ-SAF-9", 0, "unsupported setpoint type 1: only TYPE_POSITION can be envelope-checked"]]}
+CHECK PROBE default_chain_rejects_leader_horizontal_motion OK {"event": [[46.900000000000006, "uav_1", "REQ-SAF-7", 0, "leader horizontal motion without a fresh leader-admissible volume"]]}
+CHECK PROBE leader_did_not_move OK {"moved_m": 0.052}
+ACK seq=60 type=0 accepted=True reason=requested=AUTONOMY forwarded to uav_1 (active_source at request: HOLD)
+CHECK PROBE toggle_back OK {}
+PROBE_OK

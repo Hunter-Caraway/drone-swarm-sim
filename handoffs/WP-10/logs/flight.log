@@ -1,0 +1,28 @@
+CHECK AC2 takeoff_uav_1 OK {"detail": "alt=34.02"}
+CHECK AC2 takeoff_uav_2 OK {"detail": "alt=14.08"}
+CHECK AC2 velocity_ignored_in_autonomy OK {"accepted": 0, "of": 39, "reasons": ["not in MANUAL_LEADER mode"], "moved_m": 0.018}
+ACK seq=40 type=0 accepted=True reason=requested=MANUAL_LEADER forwarded to uav_1 (active_source at request: HOLD)
+CHECK AC2 toggle_manual_acked_and_no_motion_without_deadman OK {"reason": "requested=MANUAL_LEADER forwarded to uav_1 (active_source at request: HOLD)", "moved_m": 0.006}
+CHECK AC2 manual_forward OK {"from": [14.02, -22.0, 33.93], "to": [25.58, -21.97, 33.92], "heading_deg": -0.0, "commanded_direction_deg": -0.0, "along_m": 11.56, "cross_m": 0.04, "requests_accepted": "154/154", "reject_reasons": [], "active_sources": ["MANUAL_LEADER"], "gated_from_manual": "140/140", "flags": ["armed", "px4_nav_state=14", "offboard_stream_on", "gated_follow"]}
+CHECK AC2 manual_yaw_left OK {"turned_deg": 88.4}
+CHECK AC2 manual_forward_after_turn OK {"from": [26.46, -21.98, 33.91], "to": [26.79, -13.54, 33.91], "heading_deg": 88.4, "commanded_direction_deg": 88.4, "along_m": 8.45, "cross_m": -0.09, "requests_accepted": "116/116", "reject_reasons": [], "active_sources": ["MANUAL_LEADER"], "gated_from_manual": "100/100", "flags": ["armed", "px4_nav_state=14", "offboard_stream_on", "gated_follow"]}
+CHECK AC2 manual_strafe_right OK {"from": [26.84, -12.59, 33.91], "to": [33.75, -12.99, 33.91], "heading_deg": 88.4, "commanded_direction_deg": -1.6, "along_m": 6.92, "cross_m": -0.2, "requests_accepted": "97/97", "reject_reasons": [], "active_sources": ["MANUAL_LEADER"], "gated_from_manual": "80/80", "flags": ["armed", "px4_nav_state=14", "offboard_stream_on", "gated_follow"]}
+CHECK AC3 deadman_release_stops_leader OK {"moved_while_held_m": 8.51, "hold_after_last_request_s": 0.508, "max_travel_after_release_m": 2.15, "final_span_m": 0.05, "sources_after": ["HOLD"], "manual_setpoints_after_release": 0, "gate_events": [["REQ-SAF-10", 2, "setpoint input timeout"]]}
+ACK seq=629 type=2 accepted=True reason=HOLD forwarded to uav_1 (active_source at request: MANUAL_LEADER)
+CHECK AC3 operator_hold_stops_and_refuses_held_stream OK {"accepted_after_hold": 0, "of": 135, "reasons": ["deadman must be released and pressed again after TOGGLE_MODE / HOLD (REQ-PAD-3)"], "final_span_m": 0.041}
+CHECK AC3 fresh_press_after_hold_moves_again OK {"moved_m": 5.15, "reasons": []}
+ACK seq=842 type=1 accepted=False reason=horizontal speed 25.00 m/s exceeds 3.0 m/s
+CHECK AC3 over_limit_velocity_rejected_by_gateway OK {"reason": "horizontal speed 25.00 m/s exceeds 3.0 m/s"}
+CHECK AC3 direct_manual_setpoint_outside_fence_rejected OK {"moved_m": 0.031, "event": [[180.3, "uav_1", "REQ-SAF-5", 0, "(200.0,-12.8) outside geofence (R_bound/district polygon, inset 2.0 m)"]]}
+CHECK AC3 ceiling_clamped_by_gate OK {"start_alt_m": 33.89, "max_alt_m": 50.01, "max_manual_setpoint_z_m": 51.51, "max_gated_setpoint_z_m": 50.0, "clamp_events": 10, "event": [[199.10000000000002, "uav_1", "REQ-SAF-3", 1, "z 50.19 m clamped to ceiling 50.0 m AGL"]], "requests_accepted": "424/424"}
+CHECK AC3 geofence_enforced_by_gate OK {"start_x_m": 22.84, "max_x_m": 76.35, "fence_x_m": 80.0, "gate_limit_x_m": 78.0, "max_manual_setpoint_x_m": 79.5, "max_gated_setpoint_x_m": 77.73, "reject_events": 22, "event": [[242.3, "uav_1", "REQ-SAF-5", 0, "(78.2,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"]], "span_while_still_pushing_m": 0.05}
+CHECK AC3 no_adapter_fallback OK {"flags": ["armed", "px4_nav_state=14", "offboard_stream_on", "gated_follow"]}
+ACK seq=2175 type=0 accepted=True reason=requested=AUTONOMY forwarded to uav_1 (active_source at request: HOLD)
+ACK seq=2176 type=1 accepted=False reason=not in MANUAL_LEADER mode
+CHECK AC2 toggle_back_to_autonomy_acked_and_autonomy_flies OK {"reason": "requested=AUTONOMY forwarded to uav_1 (active_source at request: HOLD)", "velocity_reason": "not in MANUAL_LEADER mode", "autonomy_moved_m": 7.92, "sources": ["AUTONOMY"]}
+CHECK AC2 scout_untouched OK {"start": [16.99, -21.94, 14.08], "end": [17.0, -21.96, 14.08], "max_drift_m": 0.055, "samples": 907, "operator_messages_to_scout": 0, "active_sources": ["HOLD"], "manual_publishers": []}
+CHECK LAND land_uav_1 OK {"detail": "disarmed_after_land"}
+CHECK LAND land_uav_2 OK {"detail": "disarmed_after_land"}
+AC2_OK
+AC3_OK
+LAND_OK

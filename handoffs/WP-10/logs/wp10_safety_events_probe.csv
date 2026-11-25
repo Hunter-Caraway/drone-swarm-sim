@@ -1,0 +1,22 @@
+sim_t,vehicle,rule_id,action,detail
+39.452000000000005,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+40.452000000000005,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+41.452000000000005,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+42.452000000000005,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+42.900000000000006,uav_1,REQ-SAF-9,0,unsupported setpoint type 1: only TYPE_POSITION can be envelope-checked
+42.900000000000006,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+43.900000000000006,uav_1,REQ-SAF-9,0,unsupported setpoint type 1: only TYPE_POSITION can be envelope-checked
+43.900000000000006,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+44.900000000000006,uav_1,REQ-SAF-9,0,unsupported setpoint type 1: only TYPE_POSITION can be envelope-checked
+44.900000000000006,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+45.300000000000004,uav_1,REQ-SAF-10,2,setpoint input timeout
+46.300000000000004,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+46.900000000000006,uav_1,REQ-SAF-7,0,leader horizontal motion without a fresh leader-admissible volume
+46.900000000000006,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+47.900000000000006,uav_1,REQ-SAF-7,0,leader horizontal motion without a fresh leader-admissible volume
+47.900000000000006,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+48.900000000000006,uav_1,REQ-SAF-7,0,leader horizontal motion without a fresh leader-admissible volume
+48.900000000000006,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+49.900000000000006,uav_1,REQ-SAF-7,0,leader horizontal motion without a fresh leader-admissible volume
+49.900000000000006,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+50.300000000000004,uav_1,REQ-SAF-10,2,setpoint input timeout

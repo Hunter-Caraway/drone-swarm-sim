@@ -1,0 +1,58 @@
+Starting >>> swarm_interfaces
+Finished <<< swarm_interfaces [9.13s]
+
+Summary: 1 package finished [9.17s]
+test_defaults (test_core.Deadman.test_defaults) ... ok
+test_hold_latches_until_fresh_press (test_core.Deadman.test_hold_latches_until_fresh_press) ... ok
+test_hold_works_in_autonomy (test_core.Deadman.test_hold_works_in_autonomy) ... ok
+test_one_command_per_request_and_expiry (test_core.Deadman.test_one_command_per_request_and_expiry) ... ok
+test_stream_running_across_toggle_needs_release (test_core.Deadman.test_stream_running_across_toggle_needs_release) ... ok
+test_toggle_lifts_only_own_hold (test_core.Deadman.test_toggle_lifts_only_own_hold) ... ok
+test_mode_strings_match_arbiter (test_core.Toggle.test_mode_strings_match_arbiter) ... ok
+test_toggle_maps_to_mode_strings (test_core.Toggle.test_toggle_maps_to_mode_strings) ... ok
+test_accepted_velocity_maps_payload (test_core.Velocity.test_accepted_velocity_maps_payload) ... ok
+test_bad_payloads_rejected_without_action (test_core.Velocity.test_bad_payloads_rejected_without_action) ... ok
+test_full_deflection_float32_roundoff_accepted (test_core.Velocity.test_full_deflection_float32_roundoff_accepted) ... ok
+test_leader_only (test_core.Velocity.test_leader_only) ... ok
+test_rejected_in_autonomy (test_core.Velocity.test_rejected_in_autonomy) ... ok
+test_unconnected_chain_rejected_and_state_unchanged (test_core.Velocity.test_unconnected_chain_rejected_and_state_unchanged) ... ok
+test_unsupported_types_rejected_with_reason (test_core.Velocity.test_unsupported_types_rejected_with_reason) ... ok
+test_both_must_be_released_before_rearm (test_mapping.Chord.test_both_must_be_released_before_rearm) ... ok
+test_held_at_startup_is_ignored (test_mapping.Chord.test_held_at_startup_is_ignored) ... ok
+test_not_before_three_seconds_and_early_release_cancels (test_mapping.Chord.test_not_before_three_seconds_and_early_release_cancels) ... ok
+test_three_seconds_gives_exactly_one_toggle_and_no_motion (test_mapping.Chord.test_three_seconds_gives_exactly_one_toggle_and_no_motion) ... ok
+test_axes_map_and_scale (test_mapping.Movement.test_axes_map_and_scale) ... ok
+test_diagonal_stays_within_limit_and_is_accepted (test_mapping.Movement.test_diagonal_stays_within_limit_and_is_accepted) ... ok
+test_near_simultaneous_chord_never_moves (test_mapping.Movement.test_near_simultaneous_chord_never_moves) ... ok
+test_no_motion_without_lb (test_mapping.Movement.test_no_motion_without_lb) ... ok
+test_release_in_autonomy_sends_no_hold (test_mapping.Movement.test_release_in_autonomy_sends_no_hold) ... ok
+test_release_sends_hold_and_repress_is_accepted (test_mapping.Movement.test_release_sends_hold_and_repress_is_accepted) ... ok
+test_short_layout_treated_as_released (test_mapping.Movement.test_short_layout_treated_as_released) ... ok
+test_stale_joy_holds_once_and_needs_fresh_press (test_mapping.Movement.test_stale_joy_holds_once_and_needs_fresh_press) ... ok
+test_enum_values_match_interfaces (test_node.Graph.test_enum_values_match_interfaces) ... ok
+test_gateway_topics_meta_shaper_and_deadman (test_node.Graph.test_gateway_topics_meta_shaper_and_deadman) ... [INFO] [1795629870.071880763] [operator_gateway]: request seq=1 type=0 accepted=True: requested=MANUAL_LEADER forwarded to uav_1 (active_source at request: unknown)
+[INFO] [1795629870.851227288] [operator_gateway]: deadman inactive: no further manual commands
+[INFO] [1795629871.494180616] [operator_gateway]: request seq=3 type=2 accepted=True: HOLD forwarded to uav_1 (active_source at request: unknown)
+[INFO] [1795629871.651721199] [operator_gateway]: request seq=4 type=3 accepted=False: unsupported request type RELEASE_DRONE (active_source at request: unknown)
+[INFO] [1795629871.803422861] [operator_gateway]: request seq=5 type=0 accepted=False: manual control applies to the leader (uav_1) only, not uav_2 (REQ-PAD-7) (active_source at request: unknown)
+ok
+test_shaper_drops_without_fresh_status (test_node.Graph.test_shaper_drops_without_fresh_status) ... [INFO] [1795629872.982305224] [operator_gateway]: request seq=1 type=0 accepted=True: requested=MANUAL_LEADER forwarded to uav_1 (active_source at request: unknown)
+[WARN] [1795629873.142860106] [uav_1.velocity_shaper]: manual velocity dropped: no fresh own position estimate
+ok
+test_synthetic_joy_chord_then_lb_velocity (test_node.Graph.test_synthetic_joy_chord_then_lb_velocity) ... [INFO] [1795629877.701788643] [operator_gateway]: request seq=4294967297 type=0 accepted=True: requested=MANUAL_LEADER forwarded to uav_1 (active_source at request: unknown)
+[INFO] [1795629879.561457682] [operator_gateway]: request seq=4294967310 type=2 accepted=True: HOLD forwarded to uav_1 (active_source at request: unknown)
+[INFO] [1795629879.608677704] [operator_gateway]: deadman inactive: no further manual commands
+ok
+test_climb_and_yaw (test_shaping.Shaping.test_climb_and_yaw) ... ok
+test_forward_is_heading_relative (test_shaping.Shaping.test_forward_is_heading_relative) ... ok
+test_gap_forgets_latches (test_shaping.Shaping.test_gap_forgets_latches) ... ok
+test_left_is_positive_y_at_zero_heading (test_shaping.Shaping.test_left_is_positive_y_at_zero_heading) ... ok
+test_no_envelope_clamp_here (test_shaping.Shaping.test_no_envelope_clamp_here) ... ok
+test_straight_line_uses_held_heading (test_shaping.Shaping.test_straight_line_uses_held_heading) ... ok
+test_yaw_from_quat (test_shaping.Shaping.test_yaw_from_quat) ... ok
+test_zero_axes_hold_latched_values_not_drifting_estimate (test_shaping.Shaping.test_zero_axes_hold_latched_values_not_drifting_estimate) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 11.992s
+
+OK

@@ -1,0 +1,531 @@
+sim_t,vehicle,rule_id,action,detail
+58.452000000000005,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+59.452000000000005,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+59.452000000000005,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+60.452000000000005,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+60.452000000000005,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+61.452000000000005,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+61.452000000000005,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+62.452000000000005,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+63.452000000000005,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+64.5,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+65.5,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+66.5,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+67.5,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+68.5,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+69.5,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+70.5,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+71.5,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+72.5,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+73.5,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+74.5,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+75.5,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+76.5,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+77.5,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+77.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+78.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+79.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+80.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+81.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+82.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+83.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+84.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+85.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+86.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+86.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+87.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+87.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+88.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+88.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+89.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+89.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+90.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+90.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+91.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+91.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+92.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+92.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+93.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+93.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+94.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+94.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+95.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+95.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+96.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+96.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+97.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+97.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+98.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+98.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+99.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+99.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+100.75200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+100.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+101.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+102.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+103.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+104.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+105.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+106.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+107.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+108.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+109.30000000000001,uav_1,REQ-SAF-10,2,setpoint input timeout
+109.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+110.30000000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+110.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+111.30000000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+111.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+112.30000000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+112.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+113.30000000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+113.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+114.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+115.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+116.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+117.7,uav_1,REQ-SAF-10,2,setpoint input timeout
+117.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+118.7,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+118.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+119.7,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+119.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+120.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+121.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+122.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+123.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+124.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+125.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+126.7,uav_1,REQ-SAF-10,2,setpoint input timeout
+126.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+127.7,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+127.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+128.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+128.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+129.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+129.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+130.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+130.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+131.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+132.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+133.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+134.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+135.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+136.70000000000002,uav_1,REQ-SAF-10,2,setpoint input timeout
+136.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+137.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+137.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+138.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+138.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+139.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+139.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+140.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+140.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+141.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+142.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+143.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+144.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+145.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+146.70000000000002,uav_1,REQ-SAF-10,2,setpoint input timeout
+146.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+147.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+147.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+148.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+148.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+149.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+149.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+150.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+150.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+151.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+151.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+152.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+152.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+153.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+153.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+154.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+154.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+155.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+155.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+156.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+156.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+157.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+158.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+159.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+160.3,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+160.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+161.3,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+161.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+162.3,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+162.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+163.3,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+163.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+164.3,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+164.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+165.3,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+165.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+166.3,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+166.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+167.3,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+167.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+168.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+169.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+170.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+171.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+172.65200000000002,uav_1,REQ-SAF-10,2,setpoint input timeout
+172.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+173.65200000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+173.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+174.65200000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+174.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+175.65200000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+175.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+176.65200000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+176.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+177.65200000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+177.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+178.65200000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+178.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+179.65200000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+179.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+180.3,uav_1,REQ-SAF-5,0,"(200.0,-12.8) outside geofence (R_bound/district polygon, inset 2.0 m)"
+180.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+180.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+181.3,uav_1,REQ-SAF-5,0,"(200.0,-12.8) outside geofence (R_bound/district polygon, inset 2.0 m)"
+181.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+181.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+182.3,uav_1,REQ-SAF-5,0,"(200.0,-12.8) outside geofence (R_bound/district polygon, inset 2.0 m)"
+182.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+182.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+183.3,uav_1,REQ-SAF-5,0,"(200.0,-12.8) outside geofence (R_bound/district polygon, inset 2.0 m)"
+183.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+183.70000000000002,uav_1,REQ-SAF-10,2,setpoint input timeout
+183.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+184.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+184.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+185.70000000000002,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+185.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+186.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+187.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+188.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+189.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+190.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+191.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+192.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+193.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+194.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+195.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+196.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+197.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+198.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+199.10000000000002,uav_1,REQ-SAF-3,1,z 50.19 m clamped to ceiling 50.0 m AGL
+199.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+200.10000000000002,uav_1,REQ-SAF-3,1,z 51.03 m clamped to ceiling 50.0 m AGL
+200.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+201.10000000000002,uav_1,REQ-SAF-3,1,z 51.31 m clamped to ceiling 50.0 m AGL
+201.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+202.10000000000002,uav_1,REQ-SAF-3,1,z 51.41 m clamped to ceiling 50.0 m AGL
+202.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+203.10000000000002,uav_1,REQ-SAF-3,1,z 51.45 m clamped to ceiling 50.0 m AGL
+203.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+204.10000000000002,uav_1,REQ-SAF-3,1,z 51.49 m clamped to ceiling 50.0 m AGL
+204.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+205.10000000000002,uav_1,REQ-SAF-3,1,z 51.50 m clamped to ceiling 50.0 m AGL
+205.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+206.10000000000002,uav_1,REQ-SAF-3,1,z 51.50 m clamped to ceiling 50.0 m AGL
+206.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+207.10000000000002,uav_1,REQ-SAF-3,1,z 51.51 m clamped to ceiling 50.0 m AGL
+207.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+208.10000000000002,uav_1,REQ-SAF-3,1,z 51.51 m clamped to ceiling 50.0 m AGL
+208.752,uav_1,REQ-SAF-10,2,setpoint input timeout
+208.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+209.752,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+209.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+210.752,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+210.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+211.752,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+211.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+212.752,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+212.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+213.3,uav_1,REQ-SAF-3,1,z 50.01 m clamped to ceiling 50.0 m AGL
+213.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+214.3,uav_1,REQ-SAF-3,1,z 50.01 m clamped to ceiling 50.0 m AGL
+214.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+215.3,uav_1,REQ-SAF-3,1,z 50.01 m clamped to ceiling 50.0 m AGL
+215.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+216.3,uav_1,REQ-SAF-3,1,z 50.01 m clamped to ceiling 50.0 m AGL
+216.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+217.3,uav_1,REQ-SAF-10,2,setpoint input timeout
+217.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+218.3,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+218.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+219.3,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+219.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+219.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+220.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+220.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+221.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+221.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+222.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+222.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+223.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+223.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+224.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+224.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+225.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+225.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+226.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+226.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+227.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+227.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+228.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+228.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+229.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+229.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+230.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+230.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+231.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+231.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+232.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+232.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+233.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+233.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+234.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+234.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+235.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+235.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+236.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+236.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+237.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+237.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+238.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+238.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+239.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+239.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+240.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+240.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+241.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+241.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+242.3,uav_1,REQ-SAF-5,0,"(78.2,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+242.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+242.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+242.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+243.3,uav_1,REQ-SAF-5,0,"(79.5,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+243.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+243.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+243.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+244.3,uav_1,REQ-SAF-5,0,"(78.6,-10.8) outside geofence (R_bound/district polygon, inset 2.0 m)"
+244.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+244.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+244.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+245.3,uav_1,REQ-SAF-5,0,"(78.2,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+245.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+245.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+245.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+246.3,uav_1,REQ-SAF-5,0,"(78.1,-11.0) outside geofence (R_bound/district polygon, inset 2.0 m)"
+246.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+246.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+246.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+247.3,uav_1,REQ-SAF-5,0,"(78.1,-11.0) outside geofence (R_bound/district polygon, inset 2.0 m)"
+247.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+247.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+247.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+248.3,uav_1,REQ-SAF-5,0,"(78.1,-11.0) outside geofence (R_bound/district polygon, inset 2.0 m)"
+248.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+248.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+248.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+249.3,uav_1,REQ-SAF-5,0,"(78.1,-11.0) outside geofence (R_bound/district polygon, inset 2.0 m)"
+249.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+249.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+249.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+250.3,uav_1,REQ-SAF-5,0,"(78.1,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+250.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+250.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+250.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+251.3,uav_1,REQ-SAF-5,0,"(78.2,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+251.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+251.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+251.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+252.3,uav_1,REQ-SAF-5,0,"(78.2,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+252.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+252.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+252.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+253.3,uav_1,REQ-SAF-5,0,"(78.2,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+253.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+253.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+253.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+254.3,uav_1,REQ-SAF-5,0,"(78.2,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+254.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+254.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+254.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+255.3,uav_1,REQ-SAF-5,0,"(78.2,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+255.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+255.852,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+255.9,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+256.3,uav_1,REQ-SAF-5,0,"(78.2,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+256.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+256.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+256.90000000000003,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+257.3,uav_1,REQ-SAF-5,0,"(78.2,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+257.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+257.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+257.90000000000003,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+258.3,uav_1,REQ-SAF-5,0,"(78.2,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+258.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+258.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+258.90000000000003,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+259.3,uav_1,REQ-SAF-5,0,"(78.2,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+259.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+259.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+259.90000000000003,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+260.3,uav_1,REQ-SAF-5,0,"(78.2,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+260.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+260.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+260.90000000000003,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+261.3,uav_1,REQ-SAF-5,0,"(78.2,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+261.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+261.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+261.90000000000003,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+262.3,uav_1,REQ-SAF-5,0,"(78.2,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+262.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+262.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+262.90000000000003,uav_1,REQ-SAF-3,1,z 50.02 m clamped to ceiling 50.0 m AGL
+263.3,uav_1,REQ-SAF-5,0,"(78.2,-10.9) outside geofence (R_bound/district polygon, inset 2.0 m)"
+263.3,uav_1,REQ-SAF-9,2,setpoint rejected; holding
+263.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+263.90000000000003,uav_1,REQ-SAF-10,2,setpoint input timeout
+264.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+264.90000000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+265.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+265.90000000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+266.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+266.90000000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+267.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+267.90000000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+268.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+269.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+270.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+271.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+272.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+273.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+274.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+275.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+276.85200000000003,uav_1,REQ-SAF-10,2,setpoint input timeout
+276.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+277.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+277.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+278.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+278.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+279.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+279.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+280.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+280.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+281.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+281.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+282.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+282.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+283.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+283.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+284.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+284.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+285.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+285.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+286.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+286.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+287.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+287.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+288.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+288.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+289.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+289.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+290.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+290.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+291.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+291.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+292.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+292.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+293.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+293.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+294.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+294.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+295.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+295.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+296.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+296.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+297.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+297.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+298.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+298.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+299.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+299.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+300.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+300.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+301.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+301.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+302.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+302.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+303.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+303.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+304.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+304.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+305.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+305.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+306.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+306.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+307.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+307.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+308.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+308.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+309.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+309.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+310.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+310.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+311.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+311.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+312.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+312.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+313.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+313.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+314.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+314.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+315.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+315.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+316.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+316.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+317.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+317.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+318.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+318.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+319.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+319.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+320.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+320.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+321.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+321.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+322.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+322.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+323.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+323.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+324.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+324.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+325.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+325.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+326.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+326.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+327.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+327.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+328.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+328.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+329.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+329.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+330.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+330.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+331.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+331.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+332.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+332.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+333.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+333.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+334.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+334.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+335.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+335.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+336.85200000000003,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+336.85200000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)

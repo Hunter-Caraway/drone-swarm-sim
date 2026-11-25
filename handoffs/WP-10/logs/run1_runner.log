@@ -1,0 +1,11 @@
+RESULT AC1 PASS handoffs/WP-10/logs/ac1_unit_node.log Ran 39 tests in 12.053s: validation, mapping, Meta, deadman, node topics
+RESULT MAPPER_SYNTHETIC PASS handoffs/WP-10/logs/ac1_unit_node.log synthetic sensor_msgs/Joy -> mapper -> gateway (no controller)
+RESULT LINT PASS handoffs/WP-10/logs/lint.log 
+RESULT REPO_VOCAB INFO handoffs/WP-10/logs/lint_repo_vocab.log clean
+RESULT GATE_PROBE PASS handoffs/WP-10/logs/probe.log default chain: velocity-type rejected (REQ-SAF-9); leader horizontal motion rejected (REQ-SAF-7)
+RESULT AC4 SKIPPED handoffs/WP-10/logs/ac4_gamepad.log no /dev/input/js* on host; launch correctly started no gamepad nodes; mapper covered by unit + synthetic Joy
+RESULT AC2 PASS handoffs/WP-10/logs/flight.log leader flies under manual control via arbiter->gate->adapter; scout untouched; toggle back acked (wp10_trace_flight.csv)
+RESULT AC3 PASS handoffs/WP-10/logs/flight.log ceiling clamp + geofence reject by gate; deadman release / HOLD stop the leader
+RESULT LAND PASS handoffs/WP-10/logs/flight.log 
+RESULT DDS_SHM PASS handoffs/WP-10/logs/dds_shm.log 
+RESULT BATTERY_CLEAN PASS handoffs/WP-10/logs/battery_report.log BATTERY_REPORT stalls=0 recovered=0 vehicle_restarts=0 recovery_failed=0 events=0

@@ -1,0 +1,6 @@
+Starting >>> swarm_safety
+Finished <<< swarm_safety [0.46s]
+Starting >>> swarm_operator
+Finished <<< swarm_operator [0.46s]
+
+Summary: 2 packages finished [0.97s]
