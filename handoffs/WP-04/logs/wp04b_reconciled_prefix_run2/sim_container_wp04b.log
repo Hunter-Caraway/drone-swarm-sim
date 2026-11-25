@@ -1,0 +1,58 @@
+manifest OK: 3 vehicles uav_1(inst0,sys1,leader),uav_2(inst1,sys2,scout),uav_3(inst2,sys3,scout)
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-25-17-04-29-994799-f7b86090dc92-7
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gz-1]: process started with pid [266]
+[INFO] [clock_bridge-2]: process started with pid [280]
+[INFO] [xrce_agent-3]: process started with pid [281]
+[INFO] [px4_0-4]: process started with pid [308]
+[INFO] [px4_1-5]: process started with pid [699]
+[INFO] [px4_2-6]: process started with pid [1118]
+[INFO] [gcs_heartbeat-7]: process started with pid [1537]
+[INFO] [battery_detector-8]: process started with pid [1538]
+[INFO] [adapter_node-9]: process started with pid [1539]
+[INFO] [adapter_node-10]: process started with pid [1540]
+[INFO] [adapter_node-11]: process started with pid [1541]
+[INFO] [bash-12]: process started with pid [1542]
+[bash-12] READY swarm vehicles=3
+[INFO] [bash-12]: process has finished cleanly [pid 1542]
+[battery_detector-8] [battery_detector 17:05:00] started: instances=[0, 1, 2] stale>2.0s x2 polls [ENG]; events -> /work/logs/battery_stall_events.jsonl
+[battery_detector-8] [battery_detector 17:05:00] instance 0: battery_status fresh; monitoring
+[battery_detector-8] [battery_detector 17:05:00] instance 1: battery_status fresh; monitoring
+[battery_detector-8] [battery_detector 17:05:00] instance 2: battery_status fresh; monitoring
+[adapter_node-9] [INFO] [1795626300.305034192] [uav_1.px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(14.0, -22.0, 0.3)
+[adapter_node-10] [INFO] [1795626300.305041832] [uav_2.px4_adapter]: adapter up vehicle=uav_2 sysid=2 origin_enu=(17.0, -22.0, 0.3)
+[adapter_node-11] [INFO] [1795626300.305372096] [uav_3.px4_adapter]: adapter up vehicle=uav_3 sysid=3 origin_enu=(11.0, -22.0, 0.3)
+[adapter_node-10] [WARN] [1795626310.030327285] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [WARN] [1795626312.082012253] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [INFO] [1795626313.773520676] [uav_2.px4_adapter]: ack cmd=arm id=w2-arm-0 stage=received detail=
+[adapter_node-10] [INFO] [1795626313.777601416] [uav_2.px4_adapter]: ack cmd=arm id=w2-arm-0 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-10] [INFO] [1795626313.829643650] [uav_2.px4_adapter]: ack cmd=arm id=w2-arm-0 stage=completed detail=armed_on_ground
+[adapter_node-10] [INFO] [1795626313.830004854] [uav_2.px4_adapter]: ack cmd=takeoff id=w2-takeoff stage=received detail=
+[adapter_node-10] [INFO] [1795626314.341612241] [uav_2.px4_adapter]: ack cmd=takeoff id=w2-takeoff stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-10] [INFO] [1795626329.529789483] [uav_2.px4_adapter]: ack cmd=takeoff id=w2-takeoff stage=completed detail=alt=34.05
+[adapter_node-10] [ERROR] [1795626335.081953443] [uav_2.px4_adapter]: fallback active (fallback_request): PX4 stream stopped, native failsafe takes over (REQ-SAF-10/12)
+[adapter_node-10] [INFO] [1795626335.082162070] [uav_2.px4_adapter]: ack cmd=hold id=fallback-uav_2-1 stage=failed detail=fallback_active reason=fallback_request
+[adapter_node-10] [WARN] [1795626354.935959574] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [WARN] [1795626356.957949856] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [WARN] [1795626358.981726138] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [INFO] [1795626360.049657360] [uav_2.px4_adapter]: ack cmd=land id=w2-land stage=received detail=
+[adapter_node-10] [INFO] [1795626360.061564807] [uav_2.px4_adapter]: ack cmd=land id=w2-land stage=px4_ack detail=px4_command=21 result=0
+[adapter_node-10] [WARN] [1795626361.029833016] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[battery_detector-8] [battery_detector 17:06:01] alive: monitoring=[0, 1, 2] stalls=0 recovered=0 failed=0
+[adapter_node-10] [WARN] [1795626363.029884842] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [WARN] [1795626365.081901323] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [WARN] [1795626367.129810493] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [WARN] [1795626369.129888308] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [WARN] [1795626371.181739972] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [WARN] [1795626373.181831096] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [WARN] [1795626375.181840273] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [WARN] [1795626377.229633705] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [WARN] [1795626379.230005715] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [WARN] [1795626381.281835688] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [WARN] [1795626383.329931775] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [WARN] [1795626385.330073938] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [WARN] [1795626387.330207732] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [WARN] [1795626389.381717510] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [WARN] [1795626391.381785095] [uav_2.px4_adapter]: setpoint ignored: fallback_active
+[adapter_node-10] [INFO] [1795626392.030316409] [uav_2.px4_adapter]: ack cmd=land id=w2-land stage=completed detail=disarmed_after_land
+[adapter_node-10] [WARN] [1795626393.381908518] [uav_2.px4_adapter]: setpoint ignored: fallback_active

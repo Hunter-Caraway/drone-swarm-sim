@@ -1,0 +1,20 @@
+{
+  "error": {
+    "graph_not_ready": {
+      "status": true,
+      "vehicle_status": true,
+      "local_position": true,
+      "flags": [
+        "disarmed",
+        "px4_nav_state=4",
+        "px4_offboard_signal_lost"
+      ],
+      "command_subs": 1,
+      "autonomy_subs": 0,
+      "localization_subs": 0,
+      "gated_publishers": [
+        "wp04b_safety_check"
+      ]
+    }
+  }
+}

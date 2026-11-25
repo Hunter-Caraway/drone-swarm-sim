@@ -1,0 +1,16 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-25-17-39-53-687449-065f2dc15ec6-2491
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [command_arbiter-1]: process started with pid [2578]
+[INFO] [safety_gate-2]: process started with pid [2580]
+[safety_gate-2] [WARN] [1795628395.994994789] [uav_3.safety_gate]: SafetyEvent REQ-SAF-12 action=3: arbiter heartbeat timeout; no valid pose: HOLD unsupported
+[safety_gate-2] [WARN] [1795628396.164387713] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795628397.164356621] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795628398.164210353] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795628399.164351639] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795628400.164360419] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795628416.764201018] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795628417.764420624] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795628418.764406764] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795628419.764253467] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795628420.764840089] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: setpoint input timeout
+[ERROR] [safety_gate-2]: process has died [pid 2580, exit code -9, cmd '/work/ws/install/swarm_safety/lib/swarm_safety/safety_gate --ros-args -r __ns:=/uav_3 --params-file /tmp/launch_params_p_exowai'].

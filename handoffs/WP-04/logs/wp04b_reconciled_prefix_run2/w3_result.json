@@ -1,0 +1,16 @@
+{
+  "error": {
+    "graph_not_ready": {
+      "status": false,
+      "vehicle_status": false,
+      "local_position": false,
+      "flags": null,
+      "command_subs": 0,
+      "autonomy_subs": 0,
+      "localization_subs": 0,
+      "gated_publishers": [
+        "wp04b_safety_check"
+      ]
+    }
+  }
+}

@@ -31,6 +31,18 @@
       "note": "clean"
     },
     {
+      "id": "DDS_SHM",
+      "result": "PASS",
+      "log": "handoffs/WP-04/logs/dds_shm.log",
+      "note": "no Fast DDS shared-memory files in either swarm (UDPv4-only)"
+    },
+    {
+      "id": "BATTERY_CLEAN",
+      "result": "PASS",
+      "log": "handoffs/WP-04/logs/battery_report.log",
+      "note": "first swarm: BATTERY_REPORT stalls=0 recovered=0 vehicle_restarts=0 recovery_failed=0 events=0 | second: BATTERY_REPORT stalls=0 recovered=0 vehicle_restarts=0 recovery_failed=0 events=0"
+    },
+    {
       "id": "AC1",
       "result": "PASS",
       "log": "handoffs/WP-04/logs/ac1_directed_addressing.log",
@@ -44,9 +56,9 @@
     },
     {
       "id": "LAND",
-      "result": "FAIL",
+      "result": "PASS",
       "log": "handoffs/WP-04/logs/land_after_ac4.log",
-      "note": ""
+      "note": "commanded land without failsafe; arm->takeoff->land"
     },
     {
       "id": "AC2",
@@ -86,15 +98,15 @@
     },
     {
       "id": "AC_W3",
-      "result": "FAIL",
+      "result": "PASS",
       "log": "handoffs/WP-04/logs/w_safety_check.log",
-      "note": "adapter_side_ok=0 vehicle_holds=0"
+      "note": "SITL: gate killed -> Offboard left, PX4 Hold, bounded radius, stale goal not reached, latched"
     },
     {
       "id": "AC_W4",
-      "result": "FAIL",
+      "result": "PASS",
       "log": "handoffs/WP-04/logs/px4_failsafe_params.log",
-      "note": "see AC1-AC5; params_match_wp01=1"
+      "note": "AC1-AC5 + airborne disarm + land pass; params == WP-01 except COM_OBL_RC_ACT=5 (px4_failsafe_compare.log)"
     }
   ]
 }

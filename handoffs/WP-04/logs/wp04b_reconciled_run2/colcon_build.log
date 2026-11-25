@@ -1,0 +1,13 @@
+Starting >>> swarm_interfaces
+Finished <<< swarm_interfaces [1.44s]
+Starting >>> swarm_px4_adapter
+Finished <<< swarm_px4_adapter [0.44s]
+Starting >>> swarm_bringup
+--- stderr: swarm_bringup
+/work/ws/install/swarm_bringup/lib/python3.12/site-packages/swarm_bringup/wp04_acceptance.py:318: SyntaxWarning: invalid escape sequence '\['
+  out = subprocess.run(["bash", "-c", f"cd /work/px4_rootfs/instance_{v.px4_instance} && /opt/PX4-Autopilot/build/px4_sitl_default/bin/px4-param --instance {v.px4_instance} show -a 2>&1 | grep -E ' ({keys}) \['"],
+---
+Finished <<< swarm_bringup [0.44s]
+
+Summary: 3 packages finished [2.37s]
+  1 package had stderr output: swarm_bringup

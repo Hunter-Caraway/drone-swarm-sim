@@ -15,45 +15,45 @@
     ],
     "px4_velocity_horizontal_and_down_mps": {
       "t+0s": [
-        9.41,
-        0.2
+        9.33,
+        0.19
       ],
       "t+2s": [
-        10.76,
+        10.8,
         0.18
       ],
       "t+5s": [
-        2.13,
+        2.17,
         -0.01
       ],
       "t+10s": [
-        0.04,
-        -0.01
+        0.03,
+        0.0
       ],
       "t+15s": [
-        0.08,
-        -0.0
+        0.05,
+        0.02
       ],
       "t+19s": [
-        0.02,
-        0.01
+        0.04,
+        0.02
       ]
     },
     "manual_control_signal_lost": true,
     "goal": [
-      16.98,
+      17.0,
       52.99,
-      33.9
+      33.93
     ],
     "pos_at_fault": [
-      17.52,
-      -15.6,
-      34.04
+      17.54,
+      -15.71,
+      34.07
     ],
     "pos_end": [
-      17.29,
-      27.07,
-      33.97
+      17.39,
+      26.97,
+      34.0
     ],
     "t_rel_fault_s": {
       "last_gated_setpoint_rx": 0.1,
@@ -61,26 +61,26 @@
       "last_px4_trajectory_setpoint": 0.152,
       "last_px4_offboard_mode": 0.152,
       "fallback_flag": 0.152,
-      "offboard_left": 1.236,
+      "offboard_left": 1.24,
       "observed_until": 20.0
     },
     "nav_state_before": 14,
     "nav_transitions": [
       [
-        1.236,
+        1.24,
         4,
         true
       ]
     ],
-    "min_remaining_to_goal_m": 25.76,
-    "travel_after_fault_m": 42.84,
-    "max_radius_from_fault_pos_m": 42.84,
+    "min_remaining_to_goal_m": 25.83,
+    "travel_after_fault_m": 42.87,
+    "max_radius_from_fault_pos_m": 42.87,
     "final_radius_from_fault_pos_m": 42.67,
-    "final_window_span_m": 0.105,
-    "alt_at_fault": 34.04,
+    "final_window_span_m": 0.086,
+    "alt_at_fault": 34.07,
     "alt_range_after": [
-      33.78,
-      34.04
+      33.81,
+      34.07
     ],
     "health": 2,
     "flags": [
@@ -105,7 +105,7 @@
     },
     "after_good_input_returns": {
       "px4_stream_msgs": 0,
-      "moved_m": 0.03,
+      "moved_m": 0.036,
       "nav_state": 4,
       "fresh_setpoints_sent": 60
     },

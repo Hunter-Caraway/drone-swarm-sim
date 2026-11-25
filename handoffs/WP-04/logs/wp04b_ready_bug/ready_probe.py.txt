@@ -1,0 +1,7 @@
+# times the driver's ready() exactly as committed (imports it from the mounted repo)
+import json, sys, time
+sys.path.insert(0, "/opt/swarm_repo/src/swarm_px4_adapter/test")
+import rclpy, sitl_wp04b as w
+rclpy.init(args=["--ros-args", "-p", "use_sim_time:=true"])
+d = w.Safety("uav_3"); t = time.monotonic(); ok = d.ready()
+print("READY_PROBE", json.dumps({"ok": ok, "wall_s": round(time.monotonic() - t, 2), "sim_now": round(d.now(), 1), "autonomy_subs": d.graph()["autonomy_subs"]}), flush=True)

@@ -1,0 +1,9 @@
+WAIT_OK after 0.3s
+READY_PROBE {"ok": false, "wall_s": 0.19, "sim_now": 155.1, "autonomy_subs": 0}
+READY_PROBE {"ok": false, "wall_s": 0.18, "sim_now": 155.9, "autonomy_subs": 1}
+READY_PROBE {"ok": true, "wall_s": 2.02, "sim_now": 0.0, "autonomy_subs": 1}
+READY_PROBE {"ok": false, "wall_s": 0.19, "sim_now": 159.3, "autonomy_subs": 1}
+READY_PROBE {"ok": false, "wall_s": 0.19, "sim_now": 160.1, "autonomy_subs": 0}
+READY_PROBE {"ok": false, "wall_s": 1.5, "sim_now": 162.2, "autonomy_subs": 0}
+READY_PROBE {"ok": false, "wall_s": 0.19, "sim_now": 163.0, "autonomy_subs": 0}
+READY_PROBE {"ok": false, "wall_s": 0.08, "sim_now": 163.7, "autonomy_subs": 1}
