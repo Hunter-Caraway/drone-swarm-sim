@@ -1,6 +1,6 @@
 # ADR-7 — Fallback when a HOLD cannot be supported / control input is lost
 
-- **Status:** PROPOSED — _(2026-11-24)_
+- **Status:** ACCEPTED (owner, 2026-11-24) — **Option A: lean on PX4 native failsafes.** Adapter gated-input watchdog stops streaming on timeout → PX4 Offboard-loss (position-hold) / position-loss (descend-land) failsafe; supervisor latches + alerts. Richer RTL deferred to recovery WPs.
 - **Deciders:** Opus (coordinator) + owner.
 - **Context:** WP-05 integration (SITL) showed REQ-SAF-10/12 are not met end-to-end. The safety_gate correctly emits a `HOLD_FAILED` SafetyEvent + `safety/fallback_request` and stops output, but the swarm_px4_adapter re-streams its LAST goal at 20 Hz with no gated-input watchdog, so PX4 Offboard-loss never triggers and the vehicle flies on. Two gaps: (1) adapter continues last command on gate loss (REQ-SAF-10 "never last-command-continues" — a hard-rule violation); (2) nothing consumes the fallback request (REQ-SAF-12).
 
