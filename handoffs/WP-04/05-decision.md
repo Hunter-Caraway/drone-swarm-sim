@@ -10,3 +10,10 @@
   - F4, F5, DroneStatus.phase polish: deferred.
   - world_derived.sdf (adds non-render sensor systems the WP-03 world omits) is a **WP-07 (sensors) carry-forward** — that WP should own folding those systems into the world.
 - **Unblocks:** WP-05 (gate→adapter integration), WP-22 (eval, needs 03+04), and all later flight WPs.
+
+---
+## Amendment WP-04b decision (make-safe floor) — 2026-11-25
+- **Decision:** MERGE (review ACCEPT, packet 3f120c0).
+- **Rationale:** REQ-SAF-10 ("never last-command-continues") closed end-to-end: on gate loss / fallback_request the adapter watchdog stops streaming → PX4 enters Hold (nav_state 4, not Descend) in 1.24–1.46 s, vehicle stops short of the stale goal (min 22.8–27.1 m, ≥15 required); 3/3 deterministic runs on the hardened harness, 45/45 unit + 5/5 node tests. COM_OBL_RC_ACT=5 is a deliberate documented failsafe config (ADR-7); all other WP-01 failsafe params unchanged.
+- **Merge SHA:** 3f120c0.
+- **[OPEN] carry-forwards (tracked; gate PRODUCTION integrated autonomous flight, not the sim prototype):** 45 m stopping distance / no speed cap; PX4-side position-loss path untested so **REQ-SAF-12 only partially met**; possible WP-05 missed-takeoff-ack gate bug; a short soak should precede relying on the chain; re-run WP-05 against the new adapter. See [[safety-closure-followups]] / ADR-7 opens.
