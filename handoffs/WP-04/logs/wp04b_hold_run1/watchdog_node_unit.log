@@ -1,0 +1,26 @@
+Starting >>> swarm_interfaces
+Finished <<< swarm_interfaces [11.1s]
+
+Summary: 1 package finished [11.2s]
+test_expired_valid_until_is_not_followed (test_node_watchdog.NodeWatchdog.test_expired_valid_until_is_not_followed) ... [INFO] [1795581375.513980487] [px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(0.0, 0.0, 0.0)
+[WARN] [1795581375.514272523] [px4_adapter]: setpoint ignored: stale
+ok
+test_fallback_request_latches_and_reports (test_node_watchdog.NodeWatchdog.test_fallback_request_latches_and_reports) ... [INFO] [1795581375.519314225] [px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(0.0, 0.0, 0.0)
+[ERROR] [1795581375.519902456] [px4_adapter]: fallback active (fallback_request): PX4 stream stopped, native failsafe takes over (REQ-SAF-10/12)
+[INFO] [1795581375.520088113] [px4_adapter]: ack cmd=hold id=fallback-uav_1-1 stage=failed detail=fallback_active reason=fallback_request
+[WARN] [1795581375.520317769] [px4_adapter]: setpoint ignored: fallback_active
+ok
+test_fresh_setpoint_resumes_inside_grace (test_node_watchdog.NodeWatchdog.test_fresh_setpoint_resumes_inside_grace) ... [INFO] [1795581375.531620466] [px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(0.0, 0.0, 0.0)
+ok
+test_gate_silence_stops_trajectory_setpoints (test_node_watchdog.NodeWatchdog.test_gate_silence_stops_trajectory_setpoints) ... [INFO] [1795581375.536749207] [px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(0.0, 0.0, 0.0)
+[ERROR] [1795581375.537197530] [px4_adapter]: fallback active (gated_setpoint_stale): PX4 stream stopped, native failsafe takes over (REQ-SAF-10/12)
+[INFO] [1795581375.537349548] [px4_adapter]: ack cmd=hold id=fallback-uav_1-1 stage=failed detail=fallback_active reason=gated_setpoint_stale
+ok
+test_unstamped_and_old_messages_are_not_followed (test_node_watchdog.NodeWatchdog.test_unstamped_and_old_messages_are_not_followed) ... [INFO] [1795581375.542159014] [px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(0.0, 0.0, 0.0)
+[WARN] [1795581375.542321242] [px4_adapter]: setpoint ignored: unstamped (meta.measurement_time is zero)
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.106s
+
+OK

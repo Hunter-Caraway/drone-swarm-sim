@@ -11,11 +11,9 @@ Command semantics (`flight_logic.py`, unit tests `test/test_state_machine.py`):
 | `hold` | Setpoint := current pose. |
 
 ## Safety closure (WP-04b, REQ-SAF-10/12, ADR-7 Option A)
-On a fault the adapter goes silent and leaves the reaction to PX4's native failsafes (params untouched, REQ-SAF-11).
-
-**[OPEN] This does not currently stop the vehicle.** In SITL (PX4 1.16.2, default params, no stick input) PX4 reports Position mode, cannot run it
-and falls back to its Descend task: no horizontal position or velocity control. Measured from about 9 m/s: about 100 m of travel in 20 s while
-descending at 0.7 m/s. See `handoffs/WP-04/02-impl-report.amend-2.md`.
+On a fault the adapter goes silent and leaves the reaction to PX4's native failsafe (REQ-SAF-11). Bringup (`swarm_sim.launch.py`) configures
+`COM_OBL_RC_ACT=5` (Hold/loiter, ADR-7). With the PX4 default (0, Position) the vehicle did not hold in SITL without stick input.
+`[OPEN]` Hold needs a usable position estimate; the reaction without one has not been exercised.
 
 | Condition | Adapter behaviour |
 |---|---|

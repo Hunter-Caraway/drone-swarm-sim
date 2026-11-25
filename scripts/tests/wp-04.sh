@@ -53,6 +53,12 @@ swarm_up() { # swarm_up <logname>; sets ok=1 once READY
 swarm_up up.log
 if [ $ok = 0 ]; then docker logs drone-swarm-sim >"$L/sim_container.log" 2>&1
   for a in AC1 AC2 AC3 AC4 AC_W1 AC_W2 AC_W3 AC_W4; do r $a FAIL sim_container.log "swarm did not reach READY"; done; exit 0; fi
+param_dump() { # param_dump <file>: read-only show of every param WP-01 recorded, per vehicle
+  local keys i; keys=$(grep -oE '[A-Z][A-Z0-9_]+ \[' "$ROOT/handoffs/WP-01/logs/px4_failsafe_defaults.log" | tr -d ' [' | paste -sd'|')
+  for i in 0 1 2; do echo "# uav_$((i+1)) (instance $i)"
+    docker exec drone-swarm-sim bash -c "cd /work/px4_rootfs/instance_$i && /opt/PX4-Autopilot/build/px4_sitl_default/bin/px4-param --instance $i show -a 2>&1 | grep -E ' ($keys) \['"
+  done >"$1"
+}
 step() { # step <ac> <logname>
   timeout 420 "$SIM" exec "python3 -m swarm_bringup.wp04_acceptance $1" >"$L/$2" 2>&1
 }
@@ -73,6 +79,7 @@ docker exec drone-swarm-sim pkill -f 'sitl_wp04b.py standin' >/dev/null 2>&1
 docker cp drone-swarm-sim:/work/logs/standin_gate.log "$L/standin_gate.log" 2>/dev/null
 
 "$SIM" exec "python3 -m swarm_bringup.wp04_acceptance params" >"$L/px4_failsafe_params.log" 2>&1
+param_dump "$L/px4_failsafe_params_full.log"
 docker logs drone-swarm-sim >"$L/sim_container.log" 2>&1
 for i in 0 1 2; do docker cp drone-swarm-sim:/work/logs/px4_$i.log "$L/px4_$i.log" 2>/dev/null; done
 docker cp drone-swarm-sim:/work/logs/colcon_build.log "$L/colcon_build.log" 2>/dev/null
@@ -94,6 +101,7 @@ if [ $ok = 1 ] && "$SIM" exec "cd /work/ws && rm -f /work/logs/safety_chain_*.lo
   done
   docker exec drone-swarm-sim bash -c 'grep -rhE "fallback active" /root/.ros/log "$HOME/.ros/log" 2>/dev/null | sort -u' >"$L/adapter_fallback_lines.log" 2>&1
   "$SIM" exec "python3 -m swarm_bringup.wp04_acceptance params" >"$L/px4_failsafe_params_wp04b.log" 2>&1   # after the fault flights
+  param_dump "$L/px4_failsafe_params_full_wp04b.log"
 else echo "second swarm bring-up or swarm_safety build failed (ready=$ok)" >"$W"; fi
 
 # AC1 also requires a clean commanded arm -> disarm in PX4's own log (positive lines guard against an empty/truncated snapshot).
@@ -108,23 +116,44 @@ grep -q '^LAND_OK' "$L/land_after_ac4.log" && r LAND PASS land_after_ac4.log "co
 grep -q '^AC2_OK' "$L/ac2_takeoff_bands.log" && r AC2 PASS ac2_takeoff_bands.log || r AC2 FAIL ac2_takeoff_bands.log
 grep -q '^AC3_OK' "$L/ac3_setpoint_reached.log" && [ $AC3RC = 0 ] && AC3OK=1 || AC3OK=0
 [ $AC3OK = 1 ] && r AC3 PASS ac3_setpoint_reached.log "gated stream from the stand-in gate" || r AC3 FAIL ac3_setpoint_reached.log
-# AC4 also requires that failsafe params are the unmodified WP-01 values (REQ-SAF-11: configured/left active, not retuned).
-P="$L/px4_failsafe_params.log"; pok=1
-for kv in "COM_OF_LOSS_T:1.0000" "COM_OBL_RC_ACT:0" "NAV_DLL_ACT:2" "COM_DL_LOSS_T:10" "COM_RC_LOSS_T:0.5000"; do
-  k=${kv%%:*}; v=${kv#*:}; [ "$(grep -c "${k} .*: ${v}\$" "$P")" = 3 ] || pok=0
-  [ "$(grep -c "${k} .*: ${v}\$" "$L/px4_failsafe_params_wp04b.log" 2>/dev/null)" = 3 ] || pok=0; done
-grep -q '^AC4_OK' "$L/ac4_offboard_loss.log" && [ $pok = 1 ] && r AC4 PASS ac4_offboard_loss.log "PX4 native failsafe observed; params == WP-01 defaults on all 3" || r AC4 FAIL ac4_offboard_loss.log "params_match_wp01=$pok"
+# AC4 / AC_W4 also require the configured failsafe set (REQ-SAF-11) on every vehicle in both swarms: every param recorded at WP-01
+# still has its WP-01 value, except the one deliberate ADR-7 change COM_OBL_RC_ACT 0 -> 5 (Hold). Identity params are per instance.
+pok=1; python3 - "$ROOT/handoffs/WP-01/logs/px4_failsafe_defaults.log" "$L/px4_failsafe_params_full.log" \
+  "$L/px4_failsafe_params_full_wp04b.log" >"$L/px4_failsafe_compare.log" 2>&1 <<'PY' || pok=0
+import re, sys
+ROW = re.compile(r"^.{1,4}?\b([A-Z][A-Z0-9_]+) \[\d+,\d+\] : (\S+)")
+base = {m[1]: m[2] for m in map(ROW.match, open(sys.argv[1])) if m and m[1] not in ("MAV_SYS_ID", "UXRCE_DDS_KEY")}
+want = {**base, "COM_OBL_RC_ACT": "5"}                     # ADR-7: the only deliberate change
+bad = not (base.get("COM_OBL_RC_ACT") == "0" and base.get("COM_OF_LOSS_T") == "1.0000" and len(base) >= 12)
+print(f"WP-01 baseline params compared: {len(base)}; deliberate change: COM_OBL_RC_ACT {base.get('COM_OBL_RC_ACT')} -> 5")
+for path in sys.argv[2:]:
+    got, vid = {}, None
+    for line in open(path):
+        if line.startswith("# "):
+            vid = line.split()[1]; got[vid] = {}
+        elif (m := ROW.match(line)) and vid:
+            got[vid][m[1]] = m[2]
+    bad |= len(got) != 3
+    for vid, p in got.items():
+        diff = {k: (v, p.get(k)) for k, v in want.items() if p.get(k) != v}
+        bad |= bool(diff)
+        print(f"{path.rsplit('/', 1)[-1]} {vid}: COM_OBL_RC_ACT={p.get('COM_OBL_RC_ACT')} COM_OF_LOSS_T={p.get('COM_OF_LOSS_T')} "
+              f"mismatches (expected, got): {diff or 'none'}")
+print("PARAMS_FAIL" if bad else "PARAMS_OK")
+sys.exit(1 if bad else 0)
+PY
+grep -q '^AC4_OK' "$L/ac4_offboard_loss.log" && [ $pok = 1 ] && r AC4 PASS ac4_offboard_loss.log "PX4 native failsafe observed; configured params on all 3 (px4_failsafe_compare.log)" || r AC4 FAIL ac4_offboard_loss.log "params_match_wp01=$pok"
 
 [ $UNIT = 1 ] && r AC_W1 PASS watchdog_unit.log "stale/absent gated input: nothing sent to PX4, goal not re-streamed, fresh input resumes (unit + node)" || r AC_W1 FAIL watchdog_unit.log
 W="$L/w_safety_check.log"
 ok() { grep -q "^CHECK $1 OK" "$W" && echo 1 || echo 0; }
 [ $UNIT = 1 ] && [ $(ok w2_adapter) = 1 ] && r AC_W2 PASS w_safety_check.log "unit + node + SITL: gate fallback_request -> stream stopped, latched, failed-hold ack" || r AC_W2 FAIL w_safety_check.log "unit_ok=$UNIT adapter_ok=$(ok w2_adapter)"
-[ $(ok w2_vehicle) = 1 ] && r W2_VEHICLE_HOLD PASS w_safety_check.log "after fallback_request the vehicle holds" || r W2_VEHICLE_HOLD FAIL w_safety_check.log "after fallback_request PX4's native reaction does not hold position"
-[ $(ok w3_adapter) = 1 ] && [ $(ok w3_vehicle) = 1 ] && r AC_W3 PASS w_safety_check.log "SITL: gate killed -> Offboard left, holding, stale goal not reached, latched" || r AC_W3 FAIL w_safety_check.log "adapter_side_ok=$(ok w3_adapter) vehicle_holds=$(ok w3_vehicle)"
+[ $(ok w2_vehicle) = 1 ] && r W2_VEHICLE_HOLD PASS w_safety_check.log "after fallback_request PX4 enters Hold; bounded radius; goal not reached" || r W2_VEHICLE_HOLD FAIL w_safety_check.log "after fallback_request the vehicle did not meet the hold checks"
+[ $(ok w3_adapter) = 1 ] && [ $(ok w3_vehicle) = 1 ] && r AC_W3 PASS w_safety_check.log "SITL: gate killed -> Offboard left, PX4 Hold, bounded radius, stale goal not reached, latched" || r AC_W3 FAIL w_safety_check.log "adapter_side_ok=$(ok w3_adapter) vehicle_holds=$(ok w3_vehicle)"
 # AC_W4: no regression in WP-04 AC1-AC5 (re-derived from the same logs) and failsafe params unmodified after all flights.
 if grep -q '^AC1_OK' "$L/ac1_directed_addressing.log" && [ $MAN = 1 ] && [ $cyc = 1 ] && grep -q '^AC2_OK' "$L/ac2_takeoff_bands.log" && [ $AC3OK = 1 ] \
    && grep -q '^AC4_OK' "$L/ac4_offboard_loss.log" && grep -q '^OK' "$L/ac5_frames_unit.log" && grep -q '^OK' "$L/adapter_state_unit.log" \
    && grep -q '^AIRDISARM_OK' "$L/airborne_disarm.log" && grep -q '^LAND_OK' "$L/land_after_ac4.log" && [ $pok = 1 ]; then
-  r AC_W4 PASS px4_failsafe_params.log "AC1-AC5 + airborne disarm + land pass; params == WP-01 defaults"
+  r AC_W4 PASS px4_failsafe_params.log "AC1-AC5 + airborne disarm + land pass; params == WP-01 except COM_OBL_RC_ACT=5 (px4_failsafe_compare.log)"
 else r AC_W4 FAIL px4_failsafe_params.log "see AC1-AC5; params_match_wp01=$pok"; fi
 exit 0

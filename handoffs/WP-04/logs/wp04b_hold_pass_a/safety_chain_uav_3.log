@@ -1,0 +1,13 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-25-04-11-48-835505-d1b42032430c-1869
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [command_arbiter-1]: process started with pid [1960]
+[INFO] [safety_gate-2]: process started with pid [1961]
+[safety_gate-2] [WARN] [1795579909.147351857] [uav_3.safety_gate]: SafetyEvent REQ-SAF-12 action=3: arbiter heartbeat timeout; no valid pose: HOLD unsupported
+[safety_gate-2] [WARN] [1795579909.253489254] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: arbiter heartbeat timeout
+[safety_gate-2] [WARN] [1795579910.254444742] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: arbiter heartbeat timeout
+[safety_gate-2] [WARN] [1795579926.753561564] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795579927.753670826] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795579928.755039947] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795579929.753486737] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-2] [WARN] [1795579930.753323944] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[ERROR] [safety_gate-2]: process has died [pid 1961, exit code -9, cmd '/work/ws/install/swarm_safety/lib/swarm_safety/safety_gate --ros-args -r __ns:=/uav_3 --params-file /tmp/launch_params__d9t5_wd'].

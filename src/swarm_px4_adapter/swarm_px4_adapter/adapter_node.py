@@ -20,7 +20,7 @@ flags `fallback_active`, `fallback_reason=...`) and as one `adapter/ack` with co
 
 Timestamps: messages TO PX4 carry wall-clock microseconds (container system clock, which the XRCE agent also uses for UXRCE_DDS_SYNCT time
 sync); messages TO ROS use the node clock (sim time when use_sim_time:=true). [OPEN: behaviour under non-1.0 real-time factor not measured]
-PX4 native failsafes are NOT touched: no param writes, Offboard-loss is left to PX4 (COM_OF_LOSS_T / COM_OBL_RC_ACT at WP-01 defaults).
+The adapter writes no PX4 params. Offboard loss is left to PX4 as configured by bringup (ADR-7: COM_OBL_RC_ACT=5 Hold, COM_OF_LOSS_T 1.0 s).
 """
 import math
 import time

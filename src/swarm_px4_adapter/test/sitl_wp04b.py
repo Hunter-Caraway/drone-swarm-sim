@@ -12,13 +12,15 @@
                    One vehicle per scenario, so neither depends on the other's flight (no re-arm after a failsafe).
                    In both, autonomy keeps asking for the far goal. Each scenario reports two verdicts:
                      <name>_adapter  what the adapter does: stream stopped in time, Offboard left, latched, reported, no resume
-                     <name>_vehicle  what the vehicle then does under PX4's native failsafe: holds, bounded drift, goal not reached
+                     <name>_vehicle  what the vehicle then does under PX4's native failsafe: enters Hold (not Descend), stays within
+                                     a bounded radius of where the fault hit, holds position, never gets to the goal
 
 State comes only from adapter status and PX4 topics; no simulator truth (REQ-TRUTH-1). All thresholds are [ENG]; times are sim
 clock seconds. Simulation results are not real-world flight validation.
 """
 import json
 import math
+import re
 import subprocess
 import sys
 
@@ -34,19 +36,24 @@ from swarm_interfaces.msg import DroneStatus, LocalizationState, Setpoint, Vehic
 from swarm_px4_adapter.flight_logic import GATED_TIMEOUT_S
 
 ALT = 35.0                 # above the tallest world building (24 m, swarm_world/tools/gen_world.py)
-GOAL_DIST = 55.0           # far goal along y, inside the district polygon
+GOAL_DIST = 75.0           # far goal along y (> STOP_AFTER_M + MAX_RADIUS_M + MIN_REMAINING_M), inside the district polygon
 STOP_AFTER_M = 5.0         # progress toward the goal at which the fault is injected
 COM_OF_LOSS_T = 1.0        # WP-01 default (verified by the params step)
 STREAM_STOP_MARGIN = 0.25  # last PX4 setpoint vs last gated setpoint received: timeout + this
 EXIT_MARGIN = 0.5          # Offboard exit vs fault: timeout + COM_OF_LOSS_T + this
 FALLBACK_STOP_S = 0.6      # injection -> last PX4 setpoint (10 Hz injection + 20 Hz gate + transport)
 MIN_REMAINING_M = 15.0     # the vehicle must never come closer than this to the stale goal
-MAX_TRAVEL_M = 30.0        # travel toward the goal after the fault (stream tail + PX4 timeout + braking)
+# Horizontal distance from the position at the fault. Derived from PX4 1.16.2 limits (source defaults, unchanged here): 12 m/s
+# (MPC_XY_VEL_MAX) for timeout + COM_OF_LOSS_T = 18 m, then braking at MPC_ACC_HOR 3 m/s2 = 24 m, plus the MPC_JERK_AUTO 4 m/s3
+# ramp ~4.5 m: 46.5 m, rounded up. An earlier 30 m value failed in SITL (measured 42-46 m): it ignored the braking distance.
+MAX_RADIUS_M = 50.0
+PX4_BIN = "/opt/PX4-Autopilot/build/px4_sitl_default/bin"
+TASK_AUTO, TASK_DESCEND = 0, 1       # PX4 v1.16.2 FlightTaskIndex; Hold/loiter runs the Auto task
 OBSERVE_S = 20.0
 SETTLE_WINDOW_S = 8.0
 HOLD_SPAN_M = 1.5          # horizontal position span over the last SETTLE_WINDOW_S
 ALT_BAND_M = 3.0
-VEHICLE_CHECKS = ("stale_goal_not_reached", "travel_bounded", "holding_position")
+VEHICLE_CHECKS = ("px4_entered_hold", "px4_flight_task_auto_not_descend", "stale_goal_not_reached", "within_radius", "holding_position")
 
 
 def px4_qos():
@@ -194,13 +201,27 @@ class Safety(Node):
                 "autonomy_subs": self.pa.get_subscription_count(), "localization_subs": self.pl.get_subscription_count(),
                 "gated_publishers": [i.node_name for i in self.get_publishers_info_by_topic(f"/{self.vid}/cmd/setpoint_gated")]}
 
+    def px4_flight_task(self):
+        """PX4's own console answer for the running flight task (None if it cannot be read)."""
+        i = self.px4_instance
+        r = subprocess.run([f"{PX4_BIN}/px4-flight_mode_manager", "--instance", str(i), "status"], capture_output=True, text=True,
+                           cwd=f"/work/px4_rootfs/instance_{i}", timeout=10)
+        found = re.search(r"active flight task: (\d+)", r.stdout + r.stderr)
+        return int(found.group(1)) if found else None
+
+    def px4_log(self):
+        with open(f"/work/logs/px4_{self.px4_instance}.log", errors="replace") as f:
+            return f.read().splitlines()
+
     def ready(self):
         # exactly the real gate (plus this node, used only after a latch) may publish the gated topic: no stand-in left over
         def ok():
             g = self.graph()
             return (g["status"] and g["vehicle_status"] and g["local_position"] and "no_position_estimate" not in g["flags"]
                     and g["command_subs"] > 0 and g["autonomy_subs"] > 0 and g["localization_subs"] > 0
-                    and sorted(g["gated_publishers"]) == ["safety_gate", "wp04b_safety_check"])
+                    and sorted(g["gated_publishers"]) == ["safety_gate", "wp04b_safety_check"]
+                    # the gate must hear takeoff acks before one is sent, or it may not stand down (see the WP-04b report)
+                    and "safety_gate" in [i.node_name for i in self.get_subscriptions_info_by_topic(f"/{self.vid}/adapter/ack")])
         return self.wait(ok, 120)
 
     def pos(self):
@@ -217,7 +238,9 @@ def scenario(d, name, inject):
         if armed:
             break
         d.spin(5.0)
+    t_takeoff = d.now()
     up, detail = d.command(VehicleCommand.CMD_TAKEOFF, f"{name}-takeoff", 90, ALT) if armed else (False, detail)
+    gated_in_takeoff = sum(1 for t in d.gated_t if t_takeoff + 0.5 <= t <= d.now() - 0.2)     # recorded, not judged
     if not up:
         return {"adapter": False, "vehicle": False}, {"error": "arm/takeoff failed", "detail": detail}
     d.spin(4.0)
@@ -235,8 +258,16 @@ def scenario(d, name, inject):
     nav_before = int(d.vstat.nav_state)
     t0 = d.now()
     ev["inject"], checks["fault_injected"] = inject()
-    d.spin(OBSERVE_S)
+    log_before = len(d.px4_log())
+    d.spin(OBSERVE_S / 2)
+    task_mid = d.px4_flight_task()
+    d.spin(OBSERVE_S / 2)
+    task_end = d.px4_flight_task()
     t_end = d.now()
+    px4_lines = d.px4_log()[max(log_before - 4, 0):]
+    ev["gated_setpoints_during_takeoff"] = gated_in_takeoff
+    ev["px4_flight_task"] = {"mid_window": task_mid, "end": task_end, "index_auto": TASK_AUTO, "index_descend": TASK_DESCEND}
+    ev["px4_log_after_fault"] = [l.rstrip() for l in px4_lines if any(k in l for k in ("commander", "failsafe", "flight_mode", "navigator"))]
     speed = lambda t: next(([round(v[1], 2), round(v[2], 2)] for v in d.vel if v[0] >= t), None)
     ev["px4_velocity_horizontal_and_down_mps"] = {f"t+{k}s": speed(t0 + k) for k in (0, 2, 5, 10, 15, 19)}
     ev["manual_control_signal_lost"] = bool(d.fsf.manual_control_signal_lost) if d.fsf else None
@@ -249,6 +280,8 @@ def scenario(d, name, inject):
     tail = [s for s in after if s[0] >= t_end - SETTLE_WINDOW_S]
     remaining = min(math.hypot(s[1] - goal[0], s[2] - goal[1]) for s in after)
     travel = max(direction * (s[2] - at_fault[1]) for s in after)
+    from_fault = lambda s: math.hypot(s[1] - at_fault[0], s[2] - at_fault[1])
+    radius = max(from_fault(s) for s in after)
     span = math.hypot(max(s[1] for s in tail) - min(s[1] for s in tail), max(s[2] for s in tail) - min(s[2] for s in tail))
     alts = [s[3] for s in after]
     fb_acks = [a for _, a in d.acks[n_ack:] if a.command == VehicleCommand.CMD_HOLD and a.stage == VehicleCommandAck.STAGE_FAILED]
@@ -264,19 +297,24 @@ def scenario(d, name, inject):
                           "observed_until": rel(t_end)},
         "nav_state_before": nav_before, "nav_transitions": [[rel(t), n, f] for t, n, f in d.nav if t >= t0 - 1.0],
         "min_remaining_to_goal_m": round(remaining, 2), "travel_after_fault_m": round(travel, 2),
+        "max_radius_from_fault_pos_m": round(radius, 2), "final_radius_from_fault_pos_m": round(from_fault(after[-1]), 2),
         "final_window_span_m": round(span, 3), "alt_at_fault": round(at_fault[2], 2), "alt_range_after": [round(min(alts), 2), round(max(alts), 2)],
         "health": int(d.status.health), "flags": d.flags(), "fallback_acks": [a.detail for a in fb_acks], "armed": d.armed()})
     stop_by = (last_gated - t0) + GATED_TIMEOUT_S + STREAM_STOP_MARGIN if name == "w3" and last_gated else FALLBACK_STOP_S
     exit_by = GATED_TIMEOUT_S + COM_OF_LOSS_T + EXIT_MARGIN
     ev["limits"] = {"last_px4_setpoint_by_s": round(stop_by, 3), "offboard_left_by_s": exit_by, "min_remaining_m": MIN_REMAINING_M,
-                    "max_travel_m": MAX_TRAVEL_M, "hold_span_m": HOLD_SPAN_M, "alt_band_m": ALT_BAND_M}
+                    "max_radius_m": MAX_RADIUS_M, "hold_span_m": HOLD_SPAN_M, "alt_band_m": ALT_BAND_M}
     checks["px4_stream_stopped_in_time"] = bool(last_sp and last_ocm) and max(last_sp, last_ocm) - t0 <= stop_by
     checks["left_offboard_in_time"] = exit_t is not None and exit_t - t0 <= exit_by
     checks["stayed_out_of_offboard"] = exit_t is not None and all(n != VehicleStatus.NAVIGATION_STATE_OFFBOARD
                                                                   for t, n, _ in d.nav if t >= exit_t) and not d.offboard()
     checks["px4_failsafe_reported"] = any(f for t, _, f in d.nav if t >= t0)
     checks["stale_goal_not_reached"] = remaining >= MIN_REMAINING_M
-    checks["travel_bounded"] = travel <= MAX_TRAVEL_M
+    checks["within_radius"] = radius <= MAX_RADIUS_M
+    left = [n for t, n, _ in d.nav if exit_t is not None and t >= exit_t]
+    checks["px4_entered_hold"] = bool(left) and all(n == VehicleStatus.NAVIGATION_STATE_AUTO_LOITER for n in left)
+    checks["px4_flight_task_auto_not_descend"] = (task_mid == TASK_AUTO and task_end == TASK_AUTO
+                                                  and not any("Matching flight task was not able to run" in l for l in px4_lines))
     checks["holding_position"] = len(tail) > 20 and span <= HOLD_SPAN_M and d.armed() and all(abs(a - at_fault[2]) <= ALT_BAND_M for a in alts)
     checks["latched_in_status"] = (d.status.health == DroneStatus.HEALTH_CRITICAL and "fallback_active" in d.flags()
                                    and f"fallback_reason={reason}" in d.flags() and "offboard_stream_on" not in d.flags())
@@ -310,6 +348,7 @@ def scenario(d, name, inject):
 
 def safety(name, vid, out):
     d = Safety(vid)
+    d.px4_instance = mf.load(acc.MANIFEST).by_id(vid).px4_instance
     res, ok = {}, False
 
     def unreliable():

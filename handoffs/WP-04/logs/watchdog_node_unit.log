@@ -1,26 +1,27 @@
 Starting >>> swarm_interfaces
-Finished <<< swarm_interfaces [13.2s]
+[Processing: swarm_interfaces]
+Finished <<< swarm_interfaces [46.8s]
 
-Summary: 1 package finished [13.3s]
-test_expired_valid_until_is_not_followed (test_node_watchdog.NodeWatchdog.test_expired_valid_until_is_not_followed) ... [INFO] [1795576912.980819880] [px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(0.0, 0.0, 0.0)
-[WARN] [1795576912.981209385] [px4_adapter]: setpoint ignored: stale
+Summary: 1 package finished [46.9s]
+test_expired_valid_until_is_not_followed (test_node_watchdog.NodeWatchdog.test_expired_valid_until_is_not_followed) ... [INFO] [1795581834.050132938] [px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(0.0, 0.0, 0.0)
+[WARN] [1795581834.050461533] [px4_adapter]: setpoint ignored: stale
 ok
-test_fallback_request_latches_and_reports (test_node_watchdog.NodeWatchdog.test_fallback_request_latches_and_reports) ... [INFO] [1795576912.988068540] [px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(0.0, 0.0, 0.0)
-[ERROR] [1795576912.988668191] [px4_adapter]: fallback active (fallback_request): PX4 stream stopped, native failsafe takes over (REQ-SAF-10/12)
-[INFO] [1795576912.988835078] [px4_adapter]: ack cmd=hold id=fallback-uav_1-1 stage=failed detail=fallback_active reason=fallback_request
-[WARN] [1795576912.989059465] [px4_adapter]: setpoint ignored: fallback_active
+test_fallback_request_latches_and_reports (test_node_watchdog.NodeWatchdog.test_fallback_request_latches_and_reports) ... [INFO] [1795581834.058293449] [px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(0.0, 0.0, 0.0)
+[ERROR] [1795581834.058893100] [px4_adapter]: fallback active (fallback_request): PX4 stream stopped, native failsafe takes over (REQ-SAF-10/12)
+[INFO] [1795581834.059143216] [px4_adapter]: ack cmd=hold id=fallback-uav_1-1 stage=failed detail=fallback_active reason=fallback_request
+[WARN] [1795581834.059463331] [px4_adapter]: setpoint ignored: fallback_active
 ok
-test_fresh_setpoint_resumes_inside_grace (test_node_watchdog.NodeWatchdog.test_fresh_setpoint_resumes_inside_grace) ... [INFO] [1795576913.004851253] [px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(0.0, 0.0, 0.0)
+test_fresh_setpoint_resumes_inside_grace (test_node_watchdog.NodeWatchdog.test_fresh_setpoint_resumes_inside_grace) ... [INFO] [1795581834.075974750] [px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(0.0, 0.0, 0.0)
 ok
-test_gate_silence_stops_trajectory_setpoints (test_node_watchdog.NodeWatchdog.test_gate_silence_stops_trajectory_setpoints) ... [INFO] [1795576913.011570000] [px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(0.0, 0.0, 0.0)
-[ERROR] [1795576913.012151612] [px4_adapter]: fallback active (gated_setpoint_stale): PX4 stream stopped, native failsafe takes over (REQ-SAF-10/12)
-[INFO] [1795576913.012357478] [px4_adapter]: ack cmd=hold id=fallback-uav_1-1 stage=failed detail=fallback_active reason=gated_setpoint_stale
+test_gate_silence_stops_trajectory_setpoints (test_node_watchdog.NodeWatchdog.test_gate_silence_stops_trajectory_setpoints) ... [INFO] [1795581834.082500797] [px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(0.0, 0.0, 0.0)
+[ERROR] [1795581834.083115148] [px4_adapter]: fallback active (gated_setpoint_stale): PX4 stream stopped, native failsafe takes over (REQ-SAF-10/12)
+[INFO] [1795581834.083354004] [px4_adapter]: ack cmd=hold id=fallback-uav_1-1 stage=failed detail=fallback_active reason=gated_setpoint_stale
 ok
-test_unstamped_and_old_messages_are_not_followed (test_node_watchdog.NodeWatchdog.test_unstamped_and_old_messages_are_not_followed) ... [INFO] [1795576913.019169534] [px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(0.0, 0.0, 0.0)
-[WARN] [1795576913.019357922] [px4_adapter]: setpoint ignored: unstamped (meta.measurement_time is zero)
+test_unstamped_and_old_messages_are_not_followed (test_node_watchdog.NodeWatchdog.test_unstamped_and_old_messages_are_not_followed) ... [INFO] [1795581834.090587160] [px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(0.0, 0.0, 0.0)
+[WARN] [1795581834.090821356] [px4_adapter]: setpoint ignored: unstamped (meta.measurement_time is zero)
 ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 0.133s
+Ran 5 tests in 0.153s
 
 OK

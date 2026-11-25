@@ -28,7 +28,7 @@
       "id": "REPO_VOCAB",
       "result": "INFO",
       "log": "handoffs/WP-04/logs/lint_repo_vocab.log",
-      "note": "hit(s) outside this WP's file scope; see log"
+      "note": "clean"
     },
     {
       "id": "AC1",
@@ -44,9 +44,9 @@
     },
     {
       "id": "LAND",
-      "result": "PASS",
+      "result": "FAIL",
       "log": "handoffs/WP-04/logs/land_after_ac4.log",
-      "note": "commanded land without failsafe; arm->takeoff->land"
+      "note": ""
     },
     {
       "id": "AC2",
@@ -64,7 +64,7 @@
       "id": "AC4",
       "result": "PASS",
       "log": "handoffs/WP-04/logs/ac4_offboard_loss.log",
-      "note": "PX4 native failsafe observed; params == WP-01 defaults on all 3"
+      "note": "PX4 native failsafe observed; configured params on all 3 (px4_failsafe_compare.log)"
     },
     {
       "id": "AC_W1",
@@ -80,21 +80,21 @@
     },
     {
       "id": "W2_VEHICLE_HOLD",
-      "result": "FAIL",
+      "result": "PASS",
       "log": "handoffs/WP-04/logs/w_safety_check.log",
-      "note": "after fallback_request PX4's native reaction does not hold position"
+      "note": "after fallback_request PX4 enters Hold; bounded radius; goal not reached"
     },
     {
       "id": "AC_W3",
       "result": "FAIL",
       "log": "handoffs/WP-04/logs/w_safety_check.log",
-      "note": "adapter_side_ok=1 vehicle_holds=0"
+      "note": "adapter_side_ok=0 vehicle_holds=0"
     },
     {
       "id": "AC_W4",
-      "result": "PASS",
+      "result": "FAIL",
       "log": "handoffs/WP-04/logs/px4_failsafe_params.log",
-      "note": "AC1-AC5 + airborne disarm + land pass; params == WP-01 defaults"
+      "note": "see AC1-AC5; params_match_wp01=1"
     }
   ]
 }

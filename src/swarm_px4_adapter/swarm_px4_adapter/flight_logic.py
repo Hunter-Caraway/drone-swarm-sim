@@ -12,8 +12,8 @@ The stream stops only after PX4 has left Offboard on a commanded land, after the
 the vehicle armed in Offboard, or on one of the make-safe paths below.
 
 Safety closure (REQ-SAF-10/12, ADR-7 Option A). The adapter never re-implements a failsafe: it STOPS streaming and leaves the reaction
-to PX4's native Offboard-loss / position-loss failsafes (REQ-SAF-11, params untouched).
-[OPEN] In SITL (PX4 1.16.2, default params, no stick input) that reaction is NOT a position hold: see the WP-04b impl report.
+to PX4's native Offboard-loss / position-loss failsafes (REQ-SAF-11). Bringup configures Offboard loss as Hold (ADR-7,
+COM_OBL_RC_ACT=5). Hold needs a usable position estimate; PX4's behaviour without one is [OPEN] (not exercised in SITL).
   gated-follow   Entered by the first fresh gated setpoint accepted while no directed command is pending; left when takeoff, land or
                  hold replaces the goal with an adapter-owned one, or the stream stops. Only this state is watched.
   watchdog       Setpoint data older than GATED_TIMEOUT_S (or past its valid_until): the goal is dropped and nothing is streamed. A

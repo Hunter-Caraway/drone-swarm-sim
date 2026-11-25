@@ -1,2 +1,1 @@
-FORBIDDEN: docs/adr/ADR-7-hold-fallback.md:15:- **A. Lean on PX4 native failsafes (recommended).** The adapter runs a gated-input **watchdog**: if no fresh gated setpoint within a timeout `[ENG]`, it STOPS streaming to PX4 (does not re-send the stale goal). PX4's native Offboard-loss failsafe then engages — position-hold if the estimate is good, PX4 position-loss failsafe (descend/land) if not. A supervisor latches the failed state and alerts the operator; the `safety/fallback_request` consumer lives in the adapter/supervisor and simply ceases Offboard. Reuses tested PX4 behaviour; minimal new code; correct for REQ-SAF-10 and REQ-SAF-12 at the "make-safe" level.
-vocabulary check FAILED
+vocabulary check OK

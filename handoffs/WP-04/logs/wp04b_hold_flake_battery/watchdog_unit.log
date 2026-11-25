@@ -1,0 +1,30 @@
+test_applies_to_takeoff_hover (test_watchdog.TestFallbackRequest.test_applies_to_takeoff_hover) ... ok
+test_deferred_while_takeoff_pending (test_watchdog.TestFallbackRequest.test_deferred_while_takeoff_pending) ... ok
+test_false_changes_nothing (test_watchdog.TestFallbackRequest.test_false_changes_nothing) ... ok
+test_land_still_works_and_takeoff_clears_latch (test_watchdog.TestFallbackRequest.test_land_still_works_and_takeoff_clears_latch) ... ok
+test_rejected_takeoff_keeps_latch (test_watchdog.TestFallbackRequest.test_rejected_takeoff_keeps_latch) ... ok
+test_true_stops_stream_and_latches (test_watchdog.TestFallbackRequest.test_true_stops_stream_and_latches) ... ok
+test_not_streaming_does_not_latch (test_watchdog.TestGroundedIgnoresFallback.test_not_streaming_does_not_latch) ... ok
+test_absent_input_stops_stream_after_timeout_and_never_restreams (test_watchdog.TestWatchdog.test_absent_input_stops_stream_after_timeout_and_never_restreams) ... ok
+test_data_age_counts_against_the_timeout (test_watchdog.TestWatchdog.test_data_age_counts_against_the_timeout) ... ok
+test_failed_disarm_does_not_resume_a_dead_gate_goal (test_watchdog.TestWatchdog.test_failed_disarm_does_not_resume_a_dead_gate_goal) ... ok
+test_failed_disarm_with_live_gate_keeps_following (test_watchdog.TestWatchdog.test_failed_disarm_with_live_gate_keeps_following) ... ok
+test_fresh_setpoint_within_grace_resumes (test_watchdog.TestWatchdog.test_fresh_setpoint_within_grace_resumes) ... ok
+test_fresh_stream_is_followed (test_watchdog.TestWatchdog.test_fresh_stream_is_followed) ... ok
+test_hold_rejected_while_stale_and_while_latched (test_watchdog.TestWatchdog.test_hold_rejected_while_stale_and_while_latched) ... ok
+test_hold_replaces_gated_goal (test_watchdog.TestWatchdog.test_hold_replaces_gated_goal) ... ok
+test_land_owns_its_stream (test_watchdog.TestWatchdog.test_land_owns_its_stream) ... ok
+test_latched_failure_ignores_fresh_setpoints (test_watchdog.TestWatchdog.test_latched_failure_ignores_fresh_setpoints) ... ok
+test_late_setpoint_cannot_revive_between_timer_calls (test_watchdog.TestWatchdog.test_late_setpoint_cannot_revive_between_timer_calls) ... ok
+test_limits_are_inside_px4_offboard_loss_time (test_watchdog.TestWatchdog.test_limits_are_inside_px4_offboard_loss_time) ... ok
+test_px4_leaving_offboard_during_pause_latches_at_once (test_watchdog.TestWatchdog.test_px4_leaving_offboard_during_pause_latches_at_once) ... ok
+test_repeated_old_data_is_stale_input (test_watchdog.TestWatchdog.test_repeated_old_data_is_stale_input) ... ok
+test_stale_setpoint_does_not_start_following (test_watchdog.TestWatchdog.test_stale_setpoint_does_not_start_following) ... ok
+test_takeoff_hover_is_not_watched (test_watchdog.TestWatchdog.test_takeoff_hover_is_not_watched) ... ok
+test_takeoff_ignores_gated_input_and_is_not_watched (test_watchdog.TestWatchdog.test_takeoff_ignores_gated_input_and_is_not_watched) ... ok
+test_valid_until_shortens_the_window (test_watchdog.TestWatchdog.test_valid_until_shortens_the_window) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.002s
+
+OK

@@ -250,7 +250,7 @@ def ac4(d, victim="uav_3", logd="/work/logs"):
         lines = []
     ev["px4_log_lines"] = lines[-15:]
     ok = pre_ok and left and ev["failsafe_active"] and ev["offboard_control_signal_lost_flag"] and all(ev["others_still_offboard"].values())
-    ev["note"] = "failsafe action observed is whatever PX4 chose from WP-01-default params (COM_OBL_RC_ACT/COM_OF_LOSS_T); not retuned"
+    ev["note"] = "failsafe action is PX4 native, from the configured params (ADR-7: COM_OBL_RC_ACT=5 Hold; COM_OF_LOSS_T at WP-01 default)"
     return verdict("AC4", bool(ok), ev)
 
 
@@ -311,11 +311,11 @@ def land(d, flyers=("uav_1", "uav_2")):
 
 
 def params_cmd():
-    """Print the REQ-SAF-11 failsafe params of every instance (read-only `px4-param show`) for comparison with WP-01 defaults."""
+    """Print the REQ-SAF-11 failsafe params of every instance (read-only `px4-param show`) for comparison with the configured set."""
     m = mf.load(MANIFEST)
     keys = "NAV_DLL_ACT|COM_DL_LOSS_T|COM_OF_LOSS_T|COM_OBL_RC_ACT|COM_RC_LOSS_T|NAV_RCL_ACT|COM_POSCTL_NAVL|COM_LOW_BAT_ACT|COM_FAIL_ACT_T|GF_ACTION|MAV_SYS_ID|UXRCE_DDS_KEY"
     for v in m.vehicles:
-        out = subprocess.run(["bash", "-c", f"cd /work/px4_rootfs/instance_{v.px4_instance} && /opt/PX4-Autopilot/build/px4_sitl_default/bin/px4-param --instance {v.px4_instance} show -a 2>&1 | grep -E '^[x+* ] +({keys}) '"],
+        out = subprocess.run(["bash", "-c", f"cd /work/px4_rootfs/instance_{v.px4_instance} && /opt/PX4-Autopilot/build/px4_sitl_default/bin/px4-param --instance {v.px4_instance} show -a 2>&1 | grep -E ' ({keys}) \['"],
                              capture_output=True, text=True).stdout
         print(f"# {v.id} (instance {v.px4_instance})"); print(out.rstrip())
     return 0

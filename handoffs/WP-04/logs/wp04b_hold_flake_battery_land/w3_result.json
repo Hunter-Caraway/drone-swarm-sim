@@ -1,0 +1,137 @@
+{
+  "w3": {
+    "inject": "pkill -9 safety_gate of uav_3 rc=0",
+    "gated_setpoints_during_takeoff": 0,
+    "px4_flight_task": {
+      "mid_window": 0,
+      "end": 0,
+      "index_auto": 0,
+      "index_descend": 1
+    },
+    "px4_log_after_fault": [
+      "INFO  [commander] Armed by external command",
+      "INFO  [commander] Takeoff detected",
+      "WARN  [failsafe] Failsafe activated"
+    ],
+    "px4_velocity_horizontal_and_down_mps": {
+      "t+0s": [
+        8.8,
+        0.2
+      ],
+      "t+2s": [
+        11.28,
+        0.18
+      ],
+      "t+5s": [
+        2.69,
+        -0.02
+      ],
+      "t+10s": [
+        0.04,
+        0.0
+      ],
+      "t+15s": [
+        0.07,
+        0.01
+      ],
+      "t+19s": [
+        0.02,
+        -0.0
+      ]
+    },
+    "manual_control_signal_lost": true,
+    "goal": [
+      10.94,
+      52.99,
+      34.0
+    ],
+    "pos_at_fault": [
+      11.4,
+      -16.65,
+      34.18
+    ],
+    "pos_end": [
+      11.2,
+      28.47,
+      34.06
+    ],
+    "t_rel_fault_s": {
+      "last_gated_setpoint_rx": 0.0,
+      "first_fallback_request_true": null,
+      "last_px4_trajectory_setpoint": 0.4,
+      "last_px4_offboard_mode": 0.4,
+      "fallback_flag": 0.9,
+      "offboard_left": 1.452,
+      "observed_until": 20.0
+    },
+    "nav_state_before": 14,
+    "nav_transitions": [
+      [
+        1.452,
+        4,
+        true
+      ]
+    ],
+    "min_remaining_to_goal_m": 24.34,
+    "travel_after_fault_m": 45.3,
+    "max_radius_from_fault_pos_m": 45.3,
+    "final_radius_from_fault_pos_m": 45.12,
+    "final_window_span_m": 0.078,
+    "alt_at_fault": 34.18,
+    "alt_range_after": [
+      33.87,
+      34.18
+    ],
+    "health": 2,
+    "flags": [
+      "armed",
+      "px4_nav_state=4",
+      "px4_failsafe_active",
+      "px4_offboard_signal_lost",
+      "fallback_active",
+      "fallback_reason=gated_setpoint_stale"
+    ],
+    "fallback_acks": [
+      "fallback_active reason=gated_setpoint_stale"
+    ],
+    "armed": true,
+    "limits": {
+      "last_px4_setpoint_by_s": 0.75,
+      "offboard_left_by_s": 2.0,
+      "min_remaining_m": 15.0,
+      "max_radius_m": 50.0,
+      "hold_span_m": 1.5,
+      "alt_band_m": 3.0
+    },
+    "after_good_input_returns": {
+      "px4_stream_msgs": 0,
+      "moved_m": 0.032,
+      "nav_state": 4,
+      "fresh_setpoints_sent": 60
+    },
+    "land": {
+      "completed": true,
+      "detail": "disarmed_after_land"
+    },
+    "checks": {
+      "latch_clear_after_takeoff": true,
+      "following_gate_before_fault": true,
+      "moving_toward_goal_on_gated_setpoints": true,
+      "fault_injected": true,
+      "px4_stream_stopped_in_time": true,
+      "left_offboard_in_time": true,
+      "stayed_out_of_offboard": true,
+      "px4_failsafe_reported": true,
+      "stale_goal_not_reached": true,
+      "within_radius": true,
+      "px4_entered_hold": true,
+      "px4_flight_task_auto_not_descend": true,
+      "holding_position": true,
+      "latched_in_status": true,
+      "failed_hold_ack_once": true,
+      "no_resume_after_latch": true,
+      "land_after_latch": true
+    },
+    "vehicle_id": "uav_3"
+  }
+}

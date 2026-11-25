@@ -1,7 +1,7 @@
 Traceback (most recent call last):
-  File "/opt/swarm_repo/src/swarm_px4_adapter/test/sitl_wp04b.py", line 358, in <module>
+  File "/opt/swarm_repo/src/swarm_px4_adapter/test/sitl_wp04b.py", line 397, in <module>
     main()
-  File "/opt/swarm_repo/src/swarm_px4_adapter/test/sitl_wp04b.py", line 346, in main
+  File "/opt/swarm_repo/src/swarm_px4_adapter/test/sitl_wp04b.py", line 385, in main
     rclpy.spin(StandInGate(mf.load(acc.MANIFEST)))
   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
     executor.spin_once()

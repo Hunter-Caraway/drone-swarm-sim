@@ -1,0 +1,3 @@
+EVIDENCE {"checks": [{"vehicle": "uav_1", "setpoint": [18.03, -17.99, 34.99], "reached": [18.02, -17.85, 34.98], "max_err_m": 0.14, "ok": true}, {"vehicle": "uav_2", "setpoint": [13.98, -16.99, 15.0], "reached": [13.84, -16.98, 14.97], "max_err_m": 0.14, "ok": true}, {"vehicle": "uav_3", "setpoint": [9.01, -26.03, 15.0], "reached": [9.05, -26.1, 14.99], "max_err_m": 0.08, "ok": true}], "tol_m": 1.0}
+AC3_OK
+FOLLOW_OK {"uav_1": ["armed", "px4_nav_state=14", "offboard_stream_on", "gated_follow"], "uav_3": ["armed", "px4_nav_state=14", "offboard_stream_on", "gated_follow"], "uav_2": ["armed", "px4_nav_state=14", "offboard_stream_on", "gated_follow"]}

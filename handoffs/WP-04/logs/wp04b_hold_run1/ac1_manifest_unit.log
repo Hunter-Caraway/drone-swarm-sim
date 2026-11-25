@@ -1,0 +1,11 @@
+test_rejects_bad_manifests (test_manifest.TestManifest.test_rejects_bad_manifests) ... /repo/src/swarm_bringup/test/test_manifest.py:12: ResourceWarning: unclosed file <_io.TextIOWrapper name='/repo/config/vehicles.yaml' mode='r' encoding='UTF-8'>
+  self.doc = yaml.safe_load(open(PATH))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_repo_manifest_loads_three_vehicles (test_manifest.TestManifest.test_repo_manifest_loads_three_vehicles) ... ok
+test_role_independent_of_identity (test_manifest.TestManifest.test_role_independent_of_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.010s
+
+OK
