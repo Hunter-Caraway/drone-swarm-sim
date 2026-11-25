@@ -1,0 +1,1 @@
+BATTERY_STALL_MANUAL vehicle_restart instance=2 {"ok": true, "old_pid": 1114, "new_pid": 2040, "log": "/work/logs/px4_2.log"}

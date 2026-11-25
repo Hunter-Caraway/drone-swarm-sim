@@ -1,0 +1,51 @@
+manifest OK: 3 vehicles uav_1(inst0,sys1,leader),uav_2(inst1,sys2,scout),uav_3(inst2,sys3,scout)
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-25-16-39-05-535703-74badd1de339-8
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gz-1]: process started with pid [267]
+[INFO] [clock_bridge-2]: process started with pid [281]
+[INFO] [xrce_agent-3]: process started with pid [282]
+[INFO] [px4_0-4]: process started with pid [309]
+[INFO] [px4_1-5]: process started with pid [698]
+[INFO] [px4_2-6]: process started with pid [1115]
+[INFO] [gcs_heartbeat-7]: process started with pid [1532]
+[INFO] [battery_detector-8]: process started with pid [1533]
+[INFO] [adapter_node-9]: process started with pid [1534]
+[INFO] [adapter_node-10]: process started with pid [1535]
+[INFO] [adapter_node-11]: process started with pid [1536]
+[INFO] [bash-12]: process started with pid [1537]
+[bash-12] READY swarm vehicles=3
+[INFO] [bash-12]: process has finished cleanly [pid 1537]
+[battery_detector-8] [battery_detector 16:39:35] started: instances=[0, 1, 2] stale>2.0s x2 polls [ENG]; events -> /work/logs/battery_stall_events.jsonl
+[battery_detector-8] [battery_detector 16:39:35] instance 0: battery_status fresh; monitoring
+[battery_detector-8] [battery_detector 16:39:35] instance 1: battery_status fresh; monitoring
+[battery_detector-8] [battery_detector 16:39:35] instance 2: battery_status fresh; monitoring
+[adapter_node-11] [INFO] [1795624775.813111498] [uav_3.px4_adapter]: adapter up vehicle=uav_3 sysid=3 origin_enu=(11.0, -22.0, 0.3)
+[adapter_node-9] [INFO] [1795624775.813204786] [uav_1.px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(14.0, -22.0, 0.3)
+[adapter_node-10] [INFO] [1795624775.813460742] [uav_2.px4_adapter]: adapter up vehicle=uav_2 sysid=2 origin_enu=(17.0, -22.0, 0.3)
+[adapter_node-9] [INFO] [1795624785.069664028] [uav_1.px4_adapter]: ack cmd=arm id=smoke-arm-uav_1-1795624781578 stage=received detail=
+[adapter_node-11] [INFO] [1795624785.069673618] [uav_3.px4_adapter]: ack cmd=arm id=smoke-arm-uav_3-1795624781578 stage=received detail=
+[adapter_node-10] [INFO] [1795624785.069763716] [uav_2.px4_adapter]: ack cmd=arm id=smoke-arm-uav_2-1795624781578 stage=received detail=
+[adapter_node-9] [INFO] [1795624785.076844397] [uav_1.px4_adapter]: ack cmd=arm id=smoke-arm-uav_1-1795624781578 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-10] [INFO] [1795624785.076861677] [uav_2.px4_adapter]: ack cmd=arm id=smoke-arm-uav_2-1795624781578 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-11] [INFO] [1795624785.085128717] [uav_3.px4_adapter]: ack cmd=arm id=smoke-arm-uav_3-1795624781578 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-11] [INFO] [1795624785.160752204] [uav_3.px4_adapter]: ack cmd=arm id=smoke-arm-uav_3-1795624781578 stage=completed detail=armed_on_ground
+[adapter_node-9] [INFO] [1795624785.160829873] [uav_1.px4_adapter]: ack cmd=arm id=smoke-arm-uav_1-1795624781578 stage=completed detail=armed_on_ground
+[adapter_node-10] [INFO] [1795624785.160849202] [uav_2.px4_adapter]: ack cmd=arm id=smoke-arm-uav_2-1795624781578 stage=completed detail=armed_on_ground
+[adapter_node-9] [INFO] [1795624785.161250626] [uav_1.px4_adapter]: ack cmd=takeoff id=smoke-takeoff-uav_1-1795624781578 stage=received detail=
+[adapter_node-10] [INFO] [1795624785.161284385] [uav_2.px4_adapter]: ack cmd=takeoff id=smoke-takeoff-uav_2-1795624781578 stage=received detail=
+[adapter_node-11] [INFO] [1795624785.161414883] [uav_3.px4_adapter]: ack cmd=takeoff id=smoke-takeoff-uav_3-1795624781578 stage=received detail=
+[adapter_node-11] [INFO] [1795624785.672900070] [uav_3.px4_adapter]: ack cmd=takeoff id=smoke-takeoff-uav_3-1795624781578 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-10] [INFO] [1795624785.676951303] [uav_2.px4_adapter]: ack cmd=takeoff id=smoke-takeoff-uav_2-1795624781578 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-9] [INFO] [1795624785.677024941] [uav_1.px4_adapter]: ack cmd=takeoff id=smoke-takeoff-uav_1-1795624781578 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-9] [INFO] [1795624791.760922085] [uav_1.px4_adapter]: ack cmd=takeoff id=smoke-takeoff-uav_1-1795624781578 stage=completed detail=alt=7.03
+[adapter_node-11] [INFO] [1795624791.760923105] [uav_3.px4_adapter]: ack cmd=takeoff id=smoke-takeoff-uav_3-1795624781578 stage=completed detail=alt=7.02
+[adapter_node-10] [INFO] [1795624791.760981744] [uav_2.px4_adapter]: ack cmd=takeoff id=smoke-takeoff-uav_2-1795624781578 stage=completed detail=alt=7.02
+[adapter_node-10] [INFO] [1795624794.764836456] [uav_2.px4_adapter]: ack cmd=land id=smoke-land-uav_2-1795624781578 stage=received detail=
+[adapter_node-9] [INFO] [1795624794.764840576] [uav_1.px4_adapter]: ack cmd=land id=smoke-land-uav_1-1795624781578 stage=received detail=
+[adapter_node-11] [INFO] [1795624794.765114122] [uav_3.px4_adapter]: ack cmd=land id=smoke-land-uav_3-1795624781578 stage=received detail=
+[adapter_node-10] [INFO] [1795624794.772696744] [uav_2.px4_adapter]: ack cmd=land id=smoke-land-uav_2-1795624781578 stage=px4_ack detail=px4_command=21 result=0
+[adapter_node-11] [INFO] [1795624794.780769098] [uav_3.px4_adapter]: ack cmd=land id=smoke-land-uav_3-1795624781578 stage=px4_ack detail=px4_command=21 result=0
+[adapter_node-9] [INFO] [1795624794.785006907] [uav_1.px4_adapter]: ack cmd=land id=smoke-land-uav_1-1795624781578 stage=px4_ack detail=px4_command=21 result=0
+[adapter_node-9] [INFO] [1795624808.760752749] [uav_1.px4_adapter]: ack cmd=land id=smoke-land-uav_1-1795624781578 stage=completed detail=disarmed_after_land
+[adapter_node-11] [INFO] [1795624808.760762189] [uav_3.px4_adapter]: ack cmd=land id=smoke-land-uav_3-1795624781578 stage=completed detail=disarmed_after_land
+[adapter_node-10] [INFO] [1795624808.760958986] [uav_2.px4_adapter]: ack cmd=land id=smoke-land-uav_2-1795624781578 stage=completed detail=disarmed_after_land

@@ -1,0 +1,11 @@
+[battery_detector 16:40:42] started: instances=[0, 1, 2] stale>2.0s x2 polls [ENG]; events -> /work/logs/battery_stall_events.jsonl
+[battery_detector 16:40:42] instance 0: battery_status fresh; monitoring
+[battery_detector 16:40:42] instance 1: battery_status fresh; monitoring
+[battery_detector 16:40:42] instance 2: battery_status fresh; monitoring
+[battery_detector 16:40:49] !!! BATTERY SIMULATOR STALL on PX4 instance 1 !!!
+[battery_detector 16:40:49] BATTERY_STALL_EVENT stall_detected instance=1 age_s=None stale_threshold_s=2.0 module_status='not_running' armed=False
+[battery_detector 16:40:49] BATTERY_STALL_EVENT module_restart instance=1 attempt=1 stop_rc=0 start_rc=0 output=''
+[battery_detector 16:40:49] BATTERY_STALL_EVENT recovered instance=1 method='module_restart' after_s=0.0
+[battery_detector 16:41:17] BATTERY_STALL_EVENT instance_restarted instance=2 old_pid=1114 new_pid=2040
+[battery_detector 16:41:22] instance 2: battery_status fresh; monitoring
+[battery_detector 16:41:42] alive: monitoring=[0, 1, 2] stalls=1 recovered=1 failed=0

@@ -27,6 +27,8 @@ for ((i=0;i<DRONES;i++)); do
 done
 
 python3 /opt/swarm_scripts/gcs_heartbeat.py "$DRONES" >"$LOGD/gcs_heartbeat.log" 2>&1 &
+# WP-23: logged battery_simulator stall detector; writes $LOGD/battery_detector.log + battery_stall_events.jsonl and to container stdout.
+python3 -u /opt/swarm_scripts/battery_stall_detector.py --instances "$(seq -s, 0 $((DRONES-1)))" --log-dir "$LOGD" &
 
 # HUD transport undecided (ADR-4): both installed, one started.
 case "$HUD_BRIDGE" in

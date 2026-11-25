@@ -1,0 +1,2 @@
+EVIDENCE {"vehicles": ["uav_1", "uav_2"], "alt_m": 8.0, "ready_after_s": 2.4, "arm": {"ok": true, "s": 0.2, "detail": {"uav_1": [[3, "armed_on_ground"]], "uav_2": [[3, "armed_on_ground"]]}}, "takeoff": {"ok": true, "s": 6.6, "detail": {"uav_1": [[3, "alt=7.04"]], "uav_2": [[3, "alt=7.05"]]}}, "alt_agl_m": {"uav_1": 7.84, "uav_2": 7.86}, "land": {"ok": true, "s": 14.0, "detail": {"uav_1": [[3, "disarmed_after_land"]], "uav_2": [[3, "disarmed_after_land"]]}}, "failsafe_seen": []}
+SMOKE_OK

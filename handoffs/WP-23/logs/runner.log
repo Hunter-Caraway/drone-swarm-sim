@@ -1,0 +1,58 @@
+RESULT UNIT PASS handoffs/WP-23/logs/unit.log manifest + battery detector logic
+=== smoke run 1/5 2026-11-25T11:26:36-05:00
+STEP A up ok: WAIT_OK after 2.9s
+STEP B arm/takeoff/land x3 ok
+STEP C kill uav_3 adapter -> rediscovery (WAIT_OK after 3.4s) + flight uav_1,uav_2 ok
+STEP D no Fast DDS shm files (up, after kill)
+BATTERY_REPORT stalls=0 recovered=0 vehicle_restarts=0 recovery_failed=0 events=0
+STEP E fresh swarm: WAIT_OK after 2.2s, arm/takeoff/land x3 ok
+BATTERY_REPORT stalls=0 recovered=0 vehicle_restarts=0 recovery_failed=0 events=0
+RESULT RUN1 PASS handoffs/WP-23/logs/run1/steps.log 168s, battery recoveries=0
+=== smoke run 2/5 2026-11-25T11:29:24-05:00
+STEP A up ok: WAIT_OK after 3.6s
+STEP B arm/takeoff/land x3 ok
+STEP C kill uav_3 adapter -> rediscovery (WAIT_OK after 2.0s) + flight uav_1,uav_2 ok
+STEP D no Fast DDS shm files (up, after kill)
+BATTERY_REPORT stalls=0 recovered=0 vehicle_restarts=0 recovery_failed=0 events=0
+STEP E fresh swarm: WAIT_OK after 2.3s, arm/takeoff/land x3 ok
+BATTERY_REPORT stalls=0 recovered=0 vehicle_restarts=0 recovery_failed=0 events=0
+RESULT RUN2 PASS handoffs/WP-23/logs/run2/steps.log 163s, battery recoveries=0
+=== smoke run 3/5 2026-11-25T11:32:07-05:00
+STEP A up ok: WAIT_OK after 2.3s
+STEP B arm/takeoff/land x3 ok
+STEP C kill uav_3 adapter -> rediscovery (WAIT_OK after 2.0s) + flight uav_1,uav_2 ok
+STEP D no Fast DDS shm files (up, after kill)
+BATTERY_REPORT stalls=0 recovered=0 vehicle_restarts=0 recovery_failed=0 events=0
+STEP E fresh swarm: WAIT_OK after 2.3s, arm/takeoff/land x3 ok
+BATTERY_REPORT stalls=0 recovered=0 vehicle_restarts=0 recovery_failed=0 events=0
+RESULT RUN3 PASS handoffs/WP-23/logs/run3/steps.log 159s, battery recoveries=0
+=== smoke run 4/5 2026-11-25T11:34:46-05:00
+STEP A up ok: WAIT_OK after 3.5s
+STEP B arm/takeoff/land x3 ok
+STEP C kill uav_3 adapter -> rediscovery (WAIT_OK after 2.0s) + flight uav_1,uav_2 ok
+STEP D no Fast DDS shm files (up, after kill)
+BATTERY_REPORT stalls=0 recovered=0 vehicle_restarts=0 recovery_failed=0 events=0
+STEP E fresh swarm: WAIT_OK after 3.5s, arm/takeoff/land x3 ok
+BATTERY_REPORT stalls=0 recovered=0 vehicle_restarts=0 recovery_failed=0 events=0
+RESULT RUN4 PASS handoffs/WP-23/logs/run4/steps.log 162s, battery recoveries=0
+=== smoke run 5/5 2026-11-25T11:37:28-05:00
+STEP A up ok: WAIT_OK after 3.5s
+STEP B arm/takeoff/land x3 ok
+STEP C kill uav_3 adapter -> rediscovery (WAIT_OK after 2.0s) + flight uav_1,uav_2 ok
+STEP D no Fast DDS shm files (up, after kill)
+BATTERY_REPORT stalls=0 recovered=0 vehicle_restarts=0 recovery_failed=0 events=0
+STEP E fresh swarm: WAIT_OK after 3.5s, arm/takeoff/land x3 ok
+BATTERY_REPORT stalls=0 recovered=0 vehicle_restarts=0 recovery_failed=0 events=0
+RESULT RUN5 PASS handoffs/WP-23/logs/run5/steps.log 161s, battery recoveries=0
+RESULT AC1 PASS handoffs/WP-23/logs 5/5 consecutive green; battery stalls detected=0
+RESULT AC2 PASS handoffs/WP-23/logs/run1/shm.log UDPv4-only; 15 shm checks, 0 with Fast DDS files
+forcing: battery_simulator stop on PX4 instance 1
+module-restart recovery ok; uav_2 flew afterwards
+forcing: vehicle restart (fallback step) on PX4 instance 2, grounded
+vehicle restart ok; uav_3 flew afterwards
+BATTERY_REPORT stalls=1 recovered=1 vehicle_restarts=0 recovery_failed=0 events=4
+BATTERY_EVENT {"event": "stall_detected", "instance": 1, "wall_time": 1795624849.664, "age_s": null, "stale_threshold_s": 2.0, "module_status": "not_running", "armed": false}
+BATTERY_EVENT {"event": "module_restart", "instance": 1, "wall_time": 1795624849.673, "attempt": 1, "stop_rc": 0, "start_rc": 0, "output": ""}
+BATTERY_EVENT {"event": "recovered", "instance": 1, "wall_time": 1795624849.678, "method": "module_restart", "after_s": 0.0}
+BATTERY_EVENT {"event": "instance_restarted", "instance": 2, "wall_time": 1795624877.117, "old_pid": 1114, "new_pid": 2040}
+RESULT AC3 PASS handoffs/WP-23/logs/forced/steps.log forced stall: detected, logged, recovered by module restart; vehicle-restart fallback invoked directly

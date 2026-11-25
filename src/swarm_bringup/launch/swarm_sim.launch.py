@@ -63,6 +63,11 @@ def _setup(context):
         acts.append(TimerAction(period=t, actions=[proc(f"px4_{v.px4_instance}", f"{px4}/bin/px4 -i {v.px4_instance} -d {px4}/etc", env=env, cwd=rw)]))
         t += STAGGER_S
     acts.append(TimerAction(period=t, actions=[proc("gcs_heartbeat", f"python3 /opt/swarm_scripts/gcs_heartbeat.py {len(m.vehicles)}")]))
+    # WP-23: logged battery_simulator stall detector (one per container, reads each PX4 console; screen output so it shows in `sim logs`).
+    instances = ",".join(str(v.px4_instance) for v in m.vehicles)
+    acts.append(TimerAction(period=t, actions=[ExecuteProcess(
+        cmd=["python3", "-u", "-m", "swarm_bringup.battery_stall_detector", "--instances", instances, "--log-dir", logd],
+        output="screen", name="battery_detector")]))
     for v in m.vehicles:
         role = 0 if v.initial_role == "leader" else 1
         acts.append(TimerAction(period=t, actions=[Node(

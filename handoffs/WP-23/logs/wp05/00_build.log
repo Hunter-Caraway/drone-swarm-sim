@@ -1,0 +1,13 @@
+Starting >>> swarm_interfaces
+Finished <<< swarm_interfaces [9.05s]
+Starting >>> swarm_safety
+--- stderr: swarm_safety
+warning: build_py: byte-compiling is disabled, skipping.
+
+warning: install_lib: byte-compiling is disabled, skipping.
+
+---
+Finished <<< swarm_safety [0.43s]
+
+Summary: 2 packages finished [9.52s]
+  1 package had stderr output: swarm_safety

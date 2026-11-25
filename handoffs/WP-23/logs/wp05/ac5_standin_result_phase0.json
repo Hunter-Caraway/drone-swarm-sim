@@ -1,0 +1,14 @@
+{
+  "phase": 0,
+  "stage1_max_gated_z": 50.0,
+  "stage1_final_vehicle_z": 50.0,
+  "stage1_clamp_event": true,
+  "stage1_saturated_at_ceiling": true,
+  "stage2_hold_event": true,
+  "stage2_hold_at_current_pose": true,
+  "stage3_hold_failed_event": true,
+  "stage3_fallback_requested": true,
+  "stage3_no_gated_output": true,
+  "stage3_no_success_hold_event": true,
+  "ok": true
+}

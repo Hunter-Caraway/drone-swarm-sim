@@ -1,0 +1,19 @@
+# filtered shell trace of the --drones 1 check (xtrace noise and a mistaken `hover_check.py --help` call removed)
+++ scripts/sim up --drones 1
+started drone-swarm-sim-wp23 (drones=1 world=empty hud=rosbridge gpu=dri) http=8080 ws=9091
+rc=0
+rc=0
+++ scripts/sim exec 'python3 /tmp/swarm_wait.py --msg /uav_1/fmu/out/battery_status --msg /uav_1/fmu/out/vehicle_status_v1 --timeout 60'
+WAIT_OK after 2.6s
+rc=0
+++ docker exec drone-swarm-sim-wp23 ls /dev/shm
+lttng-ust-wait-8
+lttng-ust-wait-8-0
+fastdds shm: []
+++ docker exec drone-swarm-sim-wp23 /opt/PX4-Autopilot/build/px4_sitl_default/bin/px4-battery_simulator --instance 0 stop
+rc=0
+++ scripts/sim exec 'python3 /opt/swarm_scripts/hover_check.py --help'
+BATTERY_REPORT stalls=1 recovered=1 vehicle_restarts=0 recovery_failed=0 events=3
+BATTERY_EVENT {"event": "stall_detected", "instance": 0, "wall_time": 1795623416.024, "age_s": null, "stale_threshold_s": 2.0, "module_status": "not_running", "armed": false}
+BATTERY_EVENT {"event": "module_restart", "instance": 0, "wall_time": 1795623416.033, "attempt": 1, "stop_rc": 0, "start_rc": 0, "output": ""}
+BATTERY_EVENT {"event": "recovered", "instance": 0, "wall_time": 1795623416.037, "method": "module_restart", "after_s": 0.0}
