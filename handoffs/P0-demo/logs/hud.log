@@ -1,0 +1,27 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-25-22-33-56-394215-189f63c26ec3-4092
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: HUD (sim only): http :8080, rosbridge :9090, publish allow-list [/operator/request]
+[INFO] [rosbridge_websocket-1]: process started with pid [4130]
+[INFO] [hud_http-2]: process started with pid [4131]
+[rosbridge_websocket-1] [INFO] [1795646036.597937107] [rosbridge_websocket]: Rosbridge WebSocket server started on port 9090
+[hud_http-2] 172.17.0.1 - - [25/Nov/2026 22:33:57] "GET /config.json HTTP/1.1" 200 -
+[hud_http-2] 172.17.0.1 - - [25/Nov/2026 22:33:57] "GET /config.json HTTP/1.1" 200 -
+[hud_http-2] 172.17.0.1 - - [25/Nov/2026 22:33:59] "GET / HTTP/1.1" 200 -
+[hud_http-2] 172.17.0.1 - - [25/Nov/2026 22:33:59] "GET /app.js HTTP/1.1" 200 -
+[hud_http-2] 172.17.0.1 - - [25/Nov/2026 22:33:59] "GET /config.json HTTP/1.1" 200 -
+[hud_http-2] 172.17.0.1 - - [25/Nov/2026 22:33:59] code 404, message File not found
+[hud_http-2] 172.17.0.1 - - [25/Nov/2026 22:33:59] "GET /favicon.ico HTTP/1.1" 404 -
+[rosbridge_websocket-1] [INFO] [1795646039.458879162] [rosbridge_websocket]: Calling services in new thread
+[rosbridge_websocket-1] [INFO] [1795646039.459130928] [rosbridge_websocket]: Sending action goals in new thread
+[rosbridge_websocket-1] [INFO] [1795646039.459625790] [rosbridge_websocket]: Client connected. 1 clients total.
+[rosbridge_websocket-1] [INFO] [1795646039.472648256] [rosbridge_websocket]: [Client d6bf6190-42dd-4497-9b11-d380406b5f2f] Subscribed to /operator/ack
+[rosbridge_websocket-1] [INFO] [1795646039.475432412] [rosbridge_websocket]: [Client d6bf6190-42dd-4497-9b11-d380406b5f2f] Subscribed to /uav_1/agent/status
+[rosbridge_websocket-1] [INFO] [1795646039.476665643] [rosbridge_websocket]: [Client d6bf6190-42dd-4497-9b11-d380406b5f2f] Subscribed to /uav_1/safety/events
+[rosbridge_websocket-1] [INFO] [1795646039.478100801] [rosbridge_websocket]: [Client d6bf6190-42dd-4497-9b11-d380406b5f2f] Subscribed to /uav_1/cmd/active_source
+[rosbridge_websocket-1] [INFO] [1795646039.479012906] [rosbridge_websocket]: [Client d6bf6190-42dd-4497-9b11-d380406b5f2f] Subscribed to /uav_2/agent/status
+[rosbridge_websocket-1] [INFO] [1795646039.479964831] [rosbridge_websocket]: [Client d6bf6190-42dd-4497-9b11-d380406b5f2f] Subscribed to /uav_2/safety/events
+[rosbridge_websocket-1] [INFO] [1795646039.481158482] [rosbridge_websocket]: [Client d6bf6190-42dd-4497-9b11-d380406b5f2f] Subscribed to /uav_2/cmd/active_source
+[rosbridge_websocket-1] [INFO] [1795646039.482259455] [rosbridge_websocket]: [Client d6bf6190-42dd-4497-9b11-d380406b5f2f] Subscribed to /uav_3/agent/status
+[rosbridge_websocket-1] [INFO] [1795646039.483274869] [rosbridge_websocket]: [Client d6bf6190-42dd-4497-9b11-d380406b5f2f] Subscribed to /uav_3/safety/events
+[rosbridge_websocket-1] [INFO] [1795646039.484298403] [rosbridge_websocket]: [Client d6bf6190-42dd-4497-9b11-d380406b5f2f] Subscribed to /uav_3/cmd/active_source
+[rosbridge_websocket-1] [INFO] [1795646204.169792875] [rosbridge_websocket]: Client disconnected. 0 clients total.

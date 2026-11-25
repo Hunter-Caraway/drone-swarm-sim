@@ -1,0 +1,18 @@
+CHECK hud_connected OK {"url":"http://localhost:8080/"}
+CHECK all_three_in_MISSION OK {"cards":{"uav_1":{"id":"uav_1","freshness":"fresh","role":"LEADER","phase":"MISSION","x":"-11.979","y":"14.656","z":"34.987","seq":"291","updates":"236","source":"AUTONOMY"},"uav_2":{"id":"uav_2","freshness":"fresh","role":"SCOUT","phase":"MISSION","x":"16.963","y":"-21.953","z":"11.166","seq":"291","updates":"228","source":"AUTONOMY"},"uav_3":{"id":"uav_3","freshness":"fresh","role":"SCOUT","phase":"MISSION","x":"-23.185","y":"-16.502","z":"16.990","seq":"278","updates":"236","source":"AUTONOMY"}}}
+CHECK all_patrolling_in_band OK {}
+CHECK patrol_all_moved OK {"from":[{"x":-17.27,"y":7.729,"z":35.012},{"x":24.167,"y":-19.081,"z":10.993},{"x":-31.745,"y":-15.106,"z":16.998}],"to":[{"x":18.948,"y":-0.834,"z":34.998},{"x":37.95,"y":-4.799,"z":15.012},{"x":-49.939,"y":-23.96,"z":14.999}]}
+CHECK patrol_mode_autonomy OK {"requested":"AUTONOMY","active":"AUTONOMY"}
+CHECK M_shows_MANUAL_LEADER_HOLD OK {"mode":{"requested":"MANUAL LEADER","active":"HOLD"},"ack":"TOGGLE MODE acknowledged (requested=MANUAL_LEADER forwarded to uav_1 (active_source at request: AUTONOMY))"}
+CHECK W_shows_active_MANUAL_LEADER OK {"mode":{"requested":"MANUAL LEADER","active":"MANUAL LEADER"},"stream":"MOVING requested: fwd 2.0 · left 0.0 · climb 0.0 m/s · yaw 0.0 rad/s · accepted"}
+CHECK release_falls_back_to_HOLD OK {"mode":{"requested":"MANUAL LEADER","active":"HOLD"}}
+CHECK leader_moved_under_manual_input OK {"from":{"x":18.905,"y":-0.896,"z":34.999},"to":{"x":35.36,"y":7.851,"z":34.997}}
+CHECK gate_clamp_shown OK {"leader_z":39.007,"event":"153.5suav_1REQ-SAF-1CLAMPz 40.01 m clamped into preferred band [30,40] m AGL"}
+CHECK H_acknowledged_HOLD OK {"ack":"HOLD acknowledged (HOLD forwarded to uav_1 (active_source at request: HOLD))","mode":{"requested":"MANUAL LEADER","active":"HOLD"}}
+CHECK G_release_acknowledged OK {"ack":"RELEASE HOLD acknowledged (velocity forwarded)"}
+CHECK scouts_autonomous_and_moving_during_manual OK {"sources":["HOLD","AUTONOMY","AUTONOMY"],"moved":[12.602591201812427,22.98138344399657]}
+CHECK M_returns_to_AUTONOMY OK {"mode":{"requested":"AUTONOMY","active":"AUTONOMY"}}
+CHECK leader_patrols_again OK {"from":{"x":10.37,"y":16.016,"z":34.987},"to":{"x":-17.404,"y":7.492,"z":35.004}}
+CHECK hud_sent_only_subscribe_and_operator_request OK {"total":640,"non_subscribe":630,"topics":["/operator/request"],"types":{"0":2,"1":626,"2":1}}
+CHECK no_page_errors OK {"errors":[]}
+RECORD_OK frames=225

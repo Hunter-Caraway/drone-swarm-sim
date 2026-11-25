@@ -18,7 +18,27 @@ T="/operator/request swarm_interfaces/msg/OperatorRequest"
 scripts/sim exec "ros2 topic pub -1 $T '{seq: 1, type: 0}'"                    # toggle AUTONOMY <-> MANUAL LEADER
 scripts/sim exec "ros2 topic pub -r 10 $T '{seq: 2, type: 1, velocity: {x: 2.0}}'"   # moves while running
 ```
-The HUD has one control, "HOLD leader (request)". HOLD stays latched until a toggle or a fresh manual press.
+## Fly the leader from the browser (keyboard)
+Click the page, press **M** (or "Toggle mode"), then hold a key. Keys use physical positions (`KeyboardEvent.code`).
+
+| Key | Action [ENG speeds] |
+|---|---|
+| W / S or Up / Down | forward / back, 2 m/s, relative to the leader's heading |
+| A / D or Left / Right | left / right, 2 m/s |
+| Q / E | turn left / right, 0.5 rad/s |
+| R / F | up / down, 1 m/s |
+| M | toggle AUTONOMY <-> MANUAL LEADER |
+| H or Space | HOLD (latched) |
+| G | release HOLD (MANUAL LEADER: stays manual; AUTONOMY: resumes the patrol) |
+
+Hold-to-move deadman: velocity requests are sent at 20 Hz only while a motion key is held. Key release, window focus loss, a
+hidden tab or a lost bridge stop them; the command arbiter then times out (0.5 s) to HOLD. After M, H or G a key has to be
+released and pressed again.
+
+HOLD stays latched until G, a toggle, or a fresh manual press in MANUAL LEADER. Code: `src/keyboard.ts` (mapping, deadman),
+`src/controls.ts` (wiring); unit tests `tests/unit_controls.ts`.
+
+The sim publishes the web and rosbridge ports on 127.0.0.1 only (`SIM_BIND_ADDR` overrides).
 
 ## URL parameters
 `?mode=mock` offline skeleton (also the default when no `config.json` is served) · `?ws=ws://host:port` · `?vehicles=uav_1,uav_2` ·

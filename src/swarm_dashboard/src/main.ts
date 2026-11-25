@@ -1,13 +1,12 @@
 import { drawCompass, drawMap, eventsHtml, renderCards, renderStubs } from "./render";
 import { loadServedConfig, resolveConfig } from "./config";
+import { startControls } from "./controls";
 import { GATEWAY_ACK_TOPIC, MockGatewayTransport, OperatorGateway } from "./gateway";
 import { LiveSource } from "./live";
 import { modeHtml } from "./mode";
 import { probeGuard, RosbridgeClient } from "./rosbridge";
 import { DataSource, MockSource } from "./source";
-import { REQ_TYPE } from "./types";
 
-const ACK_WAIT_MS = 2000;      // [ENG]
 const LIVE_RANGE_M = 80;       // [ENG] map half-width in live mode (?range= overrides)
 
 const q = new URLSearchParams(location.search);
@@ -42,15 +41,9 @@ async function start(): Promise<void> {
   const map = $("map") as HTMLCanvasElement, compass = $("compass") as HTMLCanvasElement;
   const mctx = map.getContext("2d")!, cctx = compass.getContext("2d")!;
   renderStubs($("stubs"));
-  $("hold").addEventListener("click", async () => {
-    const ack = $("ack");
-    try {
-      ack.textContent = "HOLD sent, awaiting ack";
-      const reply = gateway.request({ type: REQ_TYPE.HOLD });
-      const a = await Promise.race([reply, new Promise<null>((r) => setTimeout(() => r(null), ACK_WAIT_MS))]);
-      ack.textContent = a ? `HOLD ${a.accepted ? "acknowledged" : "rejected"} (${a.reason})` : "HOLD sent, NO ACK";
-    } catch (e) { ack.textContent = `HOLD not sent (${(e as Error).message})`; }
-  });
+  const button = (id: string) => $(id) as HTMLButtonElement;
+  startControls({ gateway, mode: () => src.mode().requested, win: window, doc: document,
+    el: { toggle: button("toggle"), hold: button("hold"), release: button("release"), ack: $("ack"), stream: $("stream") } });
 
   const range = Number(q.get("range")) || (cfg.mode === "live" ? LIVE_RANGE_M : 150);
   let frames = 0, lastPanels = -Infinity, workMs = 0, lastMode = "", lastEvents = "";

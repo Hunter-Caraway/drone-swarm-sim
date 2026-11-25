@@ -1,0 +1,27 @@
+### path=swarm SIM_BIND_ADDR=default
+started drone-swarm-sim-p0demo (swarm manifest=config/vehicles.yaml gpu=dri) bind=127.0.0.1 http=8080 ws=9091
+docker ps: drone-swarm-sim-p0demo  127.0.0.1:8080->8080/tcp, 127.0.0.1:9091->9090/tcp
+8080/tcp -> 127.0.0.1:8080
+9090/tcp -> 127.0.0.1:9091
+ss: LISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*   
+ss: LISTEN 0      4096       127.0.0.1:9091       0.0.0.0:*   
+bind ok: 127.0.0.1 
+stopped
+### path=single SIM_BIND_ADDR=default
+started drone-swarm-sim-p0demo (drones=1 world=empty hud=rosbridge gpu=dri) bind=127.0.0.1 http=8080 ws=9091
+docker ps: drone-swarm-sim-p0demo  127.0.0.1:8080->8080/tcp, 127.0.0.1:9091->9090/tcp
+8080/tcp -> 127.0.0.1:8080
+9090/tcp -> 127.0.0.1:9091
+ss: LISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*   
+ss: LISTEN 0      4096       127.0.0.1:9091       0.0.0.0:*   
+bind ok: 127.0.0.1 
+stopped
+### path=swarm SIM_BIND_ADDR=127.0.0.2
+started drone-swarm-sim-p0demo (swarm manifest=config/vehicles.yaml gpu=dri) bind=127.0.0.2 http=8080 ws=9091
+docker ps: drone-swarm-sim-p0demo  127.0.0.2:8080->8080/tcp, 127.0.0.2:9091->9090/tcp
+8080/tcp -> 127.0.0.2:8080
+9090/tcp -> 127.0.0.2:9091
+ss: LISTEN 0      4096       127.0.0.2:8080       0.0.0.0:*   
+ss: LISTEN 0      4096       127.0.0.2:9091       0.0.0.0:*   
+bind ok: 127.0.0.2 
+stopped

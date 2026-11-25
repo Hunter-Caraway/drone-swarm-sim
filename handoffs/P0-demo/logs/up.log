@@ -1,0 +1,1 @@
+started drone-swarm-sim-p0demo (swarm manifest=config/vehicles.yaml gpu=dri) bind=127.0.0.1 http=8080 ws=9091

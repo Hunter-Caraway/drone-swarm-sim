@@ -1,0 +1,67 @@
+ok: src/clock.ts: no publish primitive
+ok: src/config.ts: no publish primitive
+ok: src/controls.ts: no publish primitive
+ok: src/events.ts: no publish primitive
+ok: src/keyboard.ts: no publish primitive
+ok: src/live.ts: no publish primitive
+ok: src/main.ts: no publish primitive
+ok: src/mock.ts: no publish primitive
+ok: src/mode.ts: no publish primitive
+ok: src/panels.ts: no publish primitive
+ok: src/render.ts: no publish primitive
+ok: src/source.ts: no publish primitive
+ok: src/staleness.ts: no publish primitive
+ok: src/types.ts: no publish primitive
+ok: gateway publishes only /operator/request (literals: /operator/request, /operator/ack)
+ok: mock transport rejects any topic != gateway request topic
+ok: transport: exactly one socket write, immediately after checkOutbound on the same text
+ok: transport: one socket constructor, no other I/O
+ok: transport: runtime guard present (topic allow-list, unknown ops refused)
+ok: transport: rosbridge ops limited to advertise,publish,subscribe,unsubscribe
+ok: transport: no topic literals (request topic imported from gateway)
+ok: src/clock.ts: no drone-command / PX4 / simulator topic pattern
+ok: src/config.ts: no drone-command / PX4 / simulator topic pattern
+ok: src/controls.ts: no drone-command / PX4 / simulator topic pattern
+ok: src/events.ts: no drone-command / PX4 / simulator topic pattern
+ok: src/gateway.ts: no drone-command / PX4 / simulator topic pattern
+ok: src/keyboard.ts: no drone-command / PX4 / simulator topic pattern
+ok: src/live.ts: no drone-command / PX4 / simulator topic pattern
+ok: src/main.ts: no drone-command / PX4 / simulator topic pattern
+ok: src/mock.ts: no drone-command / PX4 / simulator topic pattern
+ok: src/mode.ts: no drone-command / PX4 / simulator topic pattern
+ok: src/panels.ts: no drone-command / PX4 / simulator topic pattern
+ok: src/render.ts: no drone-command / PX4 / simulator topic pattern
+ok: src/rosbridge.ts: no drone-command / PX4 / simulator topic pattern
+ok: src/source.ts: no drone-command / PX4 / simulator topic pattern
+ok: src/staleness.ts: no drone-command / PX4 / simulator topic pattern
+ok: src/types.ts: no drone-command / PX4 / simulator topic pattern
+ok: live: per-vehicle subscriptions limited to agent/status,cmd/active_source,safety/events
+ok: src/clock.ts: vocabulary clean
+ok: src/config.ts: vocabulary clean
+ok: src/controls.ts: vocabulary clean
+ok: src/events.ts: vocabulary clean
+ok: src/gateway.ts: vocabulary clean
+ok: src/keyboard.ts: vocabulary clean
+ok: src/live.ts: vocabulary clean
+ok: src/main.ts: vocabulary clean
+ok: src/mock.ts: vocabulary clean
+ok: src/mode.ts: vocabulary clean
+ok: src/panels.ts: vocabulary clean
+ok: src/render.ts: vocabulary clean
+ok: src/rosbridge.ts: vocabulary clean
+ok: src/source.ts: vocabulary clean
+ok: src/staleness.ts: vocabulary clean
+ok: src/types.ts: vocabulary clean
+ok: public/index.html: vocabulary clean
+ok: scripts/hud_up.sh: vocabulary clean
+ok: README.md: vocabulary clean
+ok: ../swarm_bringup/launch/hud.launch.py: vocabulary clean
+ok: tests/lint_publish.mjs: vocabulary clean
+ok: tests/live.mjs: vocabulary clean
+ok: tests/live_operator.py: vocabulary clean
+ok: tests/perf.mjs: vocabulary clean
+ok: tests/run.mjs: vocabulary clean
+ok: tests/unit.ts: vocabulary clean
+ok: tests/unit_controls.ts: vocabulary clean
+ok: tests/unit_live.ts: vocabulary clean
+RESULT: PASS

@@ -13,6 +13,7 @@ scripts/sim build [--no-cache]
 scripts/sim up [--drones N] [--world NAME] [--hud-bridge rosbridge|foxglove] [--gpu dri|nvidia|none] [--input] [--detach]
 scripts/sim up --swarm [--manifest config/vehicles.yaml] [--gpu dri|nvidia|none]   # WP-04: N vehicles from the manifest + adapters
 scripts/sim down | status | logs | shell | exec <cmd...>
+Host ports bind to 127.0.0.1; SIM_BIND_ADDR=0.0.0.0 exposes them to the network (the HUD and rosbridge have no authentication).
 U
 }
 cmd="${1:-}"; [ $# -gt 0 ] && shift || true
@@ -41,19 +42,23 @@ case "$cmd" in
     # Host port fallback: keep HTTP 8080 / WS 9090 unless busy (then next free port, printed below).
     freeport() { local p="$1"; while ss -ltn | awk '{print $4}' | grep -q ":$p\$"; do p=$((p+1)); done; echo "$p"; }
     HTTP_P="${SIM_HTTP_PORT:-$(freeport 8080)}"; WS_P="${SIM_WS_PORT:-$(freeport 9090)}"
+    # Publish on loopback only: rosbridge accepts operator requests from any client that can reach it, without authentication.
+    # SIM_BIND_ADDR is the explicit opt-out for LAN use (0.0.0.0 = every IPv4 interface). [ENG]
+    BIND="${SIM_BIND_ADDR:-127.0.0.1}"
+    PUB=(-p "$BIND:$HTTP_P:8080" -p "$BIND:$WS_P:9090")
     WORK="${SIM_WORK:-${XDG_STATE_HOME:-$HOME/.local/state}/drone-swarm-sim}"; mkdir -p "$WORK"
     if [ "$SWARM" = 1 ]; then
       # WP-04 multi-vehicle path: repo mounted read-only; manifest path is repo-relative (or absolute under the repo).
       MREL="${MANIFEST_REL#$ROOT/}"; [ -f "$ROOT/$MREL" ] || { echo "manifest $MREL not found" >&2; exit 2; }
-      docker run -d --name "$CNAME" --init -p "$HTTP_P:8080" -p "$WS_P:9090" "${gpuargs[@]}" "${inputargs[@]}" "${DDSARGS[@]}" \
+      docker run -d --name "$CNAME" --init "${PUB[@]}" "${gpuargs[@]}" "${inputargs[@]}" "${DDSARGS[@]}" \
         -v "$WORK:/work" -v "$ROOT:/opt/swarm_repo:ro" -e MANIFEST="/opt/swarm_repo/$MREL" \
         "$IMG" /opt/swarm_repo/src/swarm_bringup/scripts/swarm_up.sh >/dev/null
-      echo "started $CNAME (swarm manifest=$MREL gpu=$GPU) http=$HTTP_P ws=$WS_P"
+      echo "started $CNAME (swarm manifest=$MREL gpu=$GPU) bind=$BIND http=$HTTP_P ws=$WS_P"
     else
-    docker run -d --name "$CNAME" --init -p "$HTTP_P:8080" -p "$WS_P:9090" "${gpuargs[@]}" "${inputargs[@]}" "${DDSARGS[@]}" \
+    docker run -d --name "$CNAME" --init "${PUB[@]}" "${gpuargs[@]}" "${inputargs[@]}" "${DDSARGS[@]}" \
       -v "$WORK:/work" -e DRONES="$DRONES" -e WORLD="$WORLD" -e HUD_BRIDGE="$HUD" \
       "$IMG" /opt/swarm_scripts/sim_up.sh >/dev/null
-    echo "started $CNAME (drones=$DRONES world=$WORLD hud=$HUD gpu=$GPU) http=$HTTP_P ws=$WS_P"
+    echo "started $CNAME (drones=$DRONES world=$WORLD hud=$HUD gpu=$GPU) bind=$BIND http=$HTTP_P ws=$WS_P"
     fi
     if [ "$DETACH" = 0 ]; then docker logs -f "$CNAME"; fi ;;
   down) docker rm -f "$CNAME" >/dev/null 2>&1 && echo stopped || echo "not running" ;;

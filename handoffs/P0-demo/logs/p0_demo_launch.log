@@ -1,0 +1,142 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-25-22-33-58-616547-189f63c26ec3-4241
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: PROTOTYPE DEMO, sim only: no map clearance check (D-P0-7) and no leader-admissible check REQ-SAF-7 (D-P0-6)
+[INFO] [launch.user]: gamepad nodes not started (gamepad=auto, devices=[]); use /operator/request
+[INFO] [operator_gateway-1]: process started with pid [4335]
+[INFO] [velocity_shaper-2]: process started with pid [4336]
+[INFO] [command_arbiter-3]: process started with pid [4337]
+[INFO] [safety_gate-4]: process started with pid [4338]
+[INFO] [phase_relay-5]: process started with pid [4339]
+[INFO] [agent-6]: process started with pid [4340]
+[INFO] [command_arbiter-7]: process started with pid [4341]
+[INFO] [safety_gate-8]: process started with pid [4342]
+[INFO] [phase_relay-9]: process started with pid [4343]
+[INFO] [agent-10]: process started with pid [4344]
+[INFO] [command_arbiter-11]: process started with pid [4345]
+[INFO] [safety_gate-12]: process started with pid [4346]
+[INFO] [phase_relay-13]: process started with pid [4347]
+[INFO] [agent-14]: process started with pid [4348]
+[agent-14] [INFO] [1795646038.810317411] [uav_3.swarm_agent]: PROTOTYPE patrol agent (sim only) vehicle=uav_3 role=scout plan=/work/ws/install/swarm_agent/share/swarm_agent/config/p0_patrol.yaml
+[agent-10] [INFO] [1795646038.866510438] [uav_2.swarm_agent]: PROTOTYPE patrol agent (sim only) vehicle=uav_2 role=scout plan=/work/ws/install/swarm_agent/share/swarm_agent/config/p0_patrol.yaml
+[agent-10] [INFO] [1795646038.887361580] [uav_2.swarm_agent]: state=WAIT
+[agent-14] [INFO] [1795646038.892410400] [uav_3.swarm_agent]: state=WAIT
+[safety_gate-8] [WARN] [1795646038.944868215] [uav_2.safety_gate]: SafetyEvent REQ-SAF-12 action=3: arbiter heartbeat timeout; no valid pose: HOLD unsupported
+[agent-6] [INFO] [1795646038.979629839] [uav_1.swarm_agent]: PROTOTYPE patrol agent (sim only) vehicle=uav_1 role=leader plan=/work/ws/install/swarm_agent/share/swarm_agent/config/p0_patrol.yaml
+[agent-6] [INFO] [1795646038.981206794] [uav_1.swarm_agent]: state=WAIT
+[safety_gate-12] [WARN] [1795646038.988297882] [uav_3.safety_gate]: SafetyEvent REQ-SAF-12 action=3: arbiter heartbeat timeout; no valid pose: HOLD unsupported
+[safety_gate-4] [WARN] [1795646039.108421634] [uav_1.safety_gate]: SafetyEvent REQ-SAF-12 action=3: arbiter heartbeat timeout; no valid pose: HOLD unsupported
+[agent-6] [INFO] [1795646039.133567148] [uav_1.swarm_agent]: state=ARMING
+[safety_gate-12] [WARN] [1795646039.185467852] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: arbiter heartbeat timeout
+[safety_gate-4] [WARN] [1795646039.285513749] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[agent-6] [INFO] [1795646039.286205268] [uav_1.swarm_agent]: state=TAKEOFF
+[safety_gate-8] [WARN] [1795646039.885537143] [uav_2.safety_gate]: SafetyEvent REQ-SAF-12 action=3: own pose/localization timeout; no valid pose: HOLD unsupported
+[safety_gate-12] [WARN] [1795646040.185532935] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: arbiter heartbeat timeout
+[safety_gate-8] [WARN] [1795646040.885363608] [uav_2.safety_gate]: SafetyEvent REQ-SAF-12 action=3: own pose/localization timeout; no valid pose: HOLD unsupported
+[safety_gate-12] [WARN] [1795646041.185765152] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646041.885505054] [uav_2.safety_gate]: SafetyEvent REQ-SAF-12 action=3: own pose/localization timeout; no valid pose: HOLD unsupported
+[safety_gate-8] [WARN] [1795646042.133505652] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646042.185732330] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646043.133819732] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646043.185894322] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646044.133558367] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646044.185852803] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646045.133626123] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646045.185407428] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646046.133316512] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646046.185933794] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646047.133394953] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646047.185451462] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646048.133553948] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646048.185606298] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646049.133620632] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646049.186033286] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646050.133597233] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646050.185644703] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646051.133613801] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646051.185404995] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646052.133487478] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646052.185609706] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646053.133432241] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646053.185515569] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646054.133556247] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646054.185531327] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-4] [WARN] [1795646054.985535548] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[agent-6] [INFO] [1795646054.988152667] [uav_1.swarm_agent]: state=PATROL
+[safety_gate-8] [WARN] [1795646055.133454044] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646055.185618661] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646056.133912689] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646056.186317972] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646057.133792179] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646057.185506043] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646058.133459170] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646058.185510768] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646059.133444393] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646059.185570620] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646060.133459352] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646060.186406295] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[agent-14] [INFO] [1795646060.985696602] [uav_3.swarm_agent]: state=ARMING
+[agent-14] [INFO] [1795646061.085949518] [uav_3.swarm_agent]: state=TAKEOFF
+[safety_gate-8] [WARN] [1795646061.133436728] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646062.133417121] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646063.133435080] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646064.133417417] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646065.133697296] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646066.185427288] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646067.185847778] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646068.185424619] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646069.185988400] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646070.185729552] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-12] [WARN] [1795646071.085731519] [uav_3.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[agent-14] [INFO] [1795646071.087769027] [uav_3.swarm_agent]: state=PATROL
+[safety_gate-8] [WARN] [1795646071.185445770] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646072.185426332] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646073.185471199] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646074.185798499] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646075.185507065] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646076.185454435] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646077.185452401] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646078.185417253] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-8] [WARN] [1795646079.185478812] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[agent-10] [INFO] [1795646079.185583810] [uav_2.swarm_agent]: state=ARMING
+[agent-10] [INFO] [1795646079.285807612] [uav_2.swarm_agent]: state=TAKEOFF
+[safety_gate-8] [WARN] [1795646087.285900743] [uav_2.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[agent-10] [INFO] [1795646087.288078319] [uav_2.swarm_agent]: state=PATROL
+[agent-6] [INFO] [1795646121.747523119] [uav_1.swarm_agent]: mode AUTONOMY -> MANUAL_LEADER: patrol paused
+[operator_gateway-1] [INFO] [1795646121.754468397] [operator_gateway]: request seq=1795646039457 type=0 accepted=True: requested=MANUAL_LEADER forwarded to uav_1 (active_source at request: AUTONOMY)
+[agent-6] [INFO] [1795646121.785638259] [uav_1.swarm_agent]: state=PATROL MANUAL_PAUSED
+[safety_gate-4] [WARN] [1795646121.833561904] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-4] [WARN] [1795646122.833514646] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-4] [WARN] [1795646123.833996885] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-4] [WARN] [1795646124.833844883] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-4] [WARN] [1795646125.833789427] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[operator_gateway-1] [INFO] [1795646134.585182443] [operator_gateway]: deadman inactive: no further manual commands
+[safety_gate-4] [WARN] [1795646134.585927421] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: setpoint input timeout
+[safety_gate-4] [WARN] [1795646135.585626371] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-4] [WARN] [1795646136.585742092] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-4] [WARN] [1795646137.585703522] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[operator_gateway-1] [INFO] [1795646141.385229738] [operator_gateway]: deadman inactive: no further manual commands
+[safety_gate-4] [WARN] [1795646141.385520483] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: setpoint input timeout
+[operator_gateway-1] [INFO] [1795646148.433549221] [operator_gateway]: deadman inactive: no further manual commands
+[safety_gate-4] [WARN] [1795646148.433863786] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: setpoint input timeout
+[safety_gate-4] [WARN] [1795646149.434158659] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-4] [WARN] [1795646155.333772672] [uav_1.safety_gate]: SafetyEvent REQ-SAF-1 action=1: z 40.01 m clamped into preferred band [30,40] m AGL
+[safety_gate-4] [WARN] [1795646156.334034597] [uav_1.safety_gate]: SafetyEvent REQ-SAF-1 action=1: z 40.65 m clamped into preferred band [30,40] m AGL
+[safety_gate-4] [WARN] [1795646157.333572131] [uav_1.safety_gate]: SafetyEvent REQ-SAF-1 action=1: z 40.85 m clamped into preferred band [30,40] m AGL
+[safety_gate-4] [WARN] [1795646158.333569505] [uav_1.safety_gate]: SafetyEvent REQ-SAF-1 action=1: z 40.90 m clamped into preferred band [30,40] m AGL
+[operator_gateway-1] [INFO] [1795646158.485206347] [operator_gateway]: deadman inactive: no further manual commands
+[safety_gate-4] [WARN] [1795646158.486238080] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-4] [WARN] [1795646159.485914267] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[operator_gateway-1] [INFO] [1795646166.485732832] [operator_gateway]: deadman inactive: no further manual commands
+[safety_gate-4] [WARN] [1795646166.485857300] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: setpoint input timeout
+[operator_gateway-1] [INFO] [1795646167.478564948] [operator_gateway]: request seq=1795646040083 type=2 accepted=True: HOLD forwarded to uav_1 (active_source at request: HOLD)
+[safety_gate-4] [WARN] [1795646167.485472547] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-4] [WARN] [1795646168.485517744] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-4] [WARN] [1795646169.485699596] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-4] [WARN] [1795646170.485466021] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[operator_gateway-1] [INFO] [1795646171.185786750] [operator_gateway]: deadman inactive: no further manual commands
+[safety_gate-4] [WARN] [1795646171.485678918] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[safety_gate-4] [WARN] [1795646172.486082309] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[operator_gateway-1] [INFO] [1795646173.447312458] [operator_gateway]: request seq=1795646040085 type=0 accepted=True: requested=AUTONOMY forwarded to uav_1 (active_source at request: HOLD)
+[agent-6] [INFO] [1795646173.447371257] [uav_1.swarm_agent]: mode MANUAL_LEADER -> AUTONOMY: patrol resumes
+[safety_gate-4] [WARN] [1795646173.485444374] [uav_1.safety_gate]: SafetyEvent REQ-SAF-10 action=2: HOLD requested (supervisor or no fresh source)
+[agent-6] [INFO] [1795646173.487236874] [uav_1.swarm_agent]: state=PATROL

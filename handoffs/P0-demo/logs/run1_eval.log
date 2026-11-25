@@ -1,0 +1,13 @@
+EVAL leader_mode_sequence OK {"sequence": [[39.6, "AUTONOMY"], [122.2, "MANUAL_LEADER"], [174.2, "AUTONOMY"]]}
+EVAL all_reached_MISSION OK {"first_mission_t": {"uav_1": 56.4, "uav_2": 87.6, "uav_3": 70.6}}
+EVAL patrol_before OK {"path_m": {"uav_1": 55.2, "uav_2": 54.0, "uav_3": 55.7}, "window_s": 25}
+EVAL leader_moves_under_manual OK {"leader_path_m_while_MANUAL_LEADER_active": 22.8, "manual_window_s": 52.0}
+EVAL scouts_continue OK {"path_m": {"uav_2": 111.4, "uav_3": 116.5}}
+EVAL operator_requests OK {"by_type": {"0": 2, "1": 629, "2": 1}, "acked": 632, "rejected": []}
+EVAL deadman_alternates_HOLD_and_MANUAL FAIL {"changes": 14}
+EVAL release_to_HOLD_within_1s OK {"seconds_from_last_request_to_HOLD": [0.55, 0.55, 0.54, 0.55, 0.55, 0.54]}
+EVAL gate_clamp OK {"clamp_events": 4, "first": "z 40.02 m clamped into preferred band [30,40] m AGL", "leader_max_z": 39.96}
+EVAL ceiling OK {"max_z": 39.96}
+EVAL autonomy_resumed OK {"leader_path_m_last_20s": 44.2, "back_in_band": true}
+EVAL safety_events {"uav_1 REQ-SAF-12 action=3": 1, "uav_2 REQ-SAF-10 action=2": 43, "uav_1 REQ-SAF-10 action=2": 27, "uav_3 REQ-SAF-10 action=2": 22, "uav_1 REQ-SAF-1 action=1": 4}
+EVAL_FAIL 1

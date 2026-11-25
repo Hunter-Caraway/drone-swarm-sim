@@ -1,0 +1,57 @@
+ok: speeds are inside the gateway limits (3 m/s, 1.5 m/s, 1 rad/s)
+ok: map: KeyW -> fwd 2 left 0 yaw 0 climb 0
+ok: map: ArrowUp -> fwd 2 left 0 yaw 0 climb 0
+ok: map: KeyS -> fwd -2 left 0 yaw 0 climb 0
+ok: map: ArrowDown -> fwd -2 left 0 yaw 0 climb 0
+ok: map: KeyA -> fwd 0 left 2 yaw 0 climb 0
+ok: map: ArrowLeft -> fwd 0 left 2 yaw 0 climb 0
+ok: map: KeyD -> fwd 0 left -2 yaw 0 climb 0
+ok: map: ArrowRight -> fwd 0 left -2 yaw 0 climb 0
+ok: map: KeyQ -> fwd 0 left 0 yaw 0.5 climb 0
+ok: map: KeyE -> fwd 0 left 0 yaw -0.5 climb 0
+ok: map: KeyR -> fwd 0 left 0 yaw 0 climb 1
+ok: map: KeyF -> fwd 0 left 0 yaw 0 climb -1
+ok: map: exactly the documented motion keys
+ok: map: command keys M toggle, H and Space hold, G release
+ok: map: diagonal keeps the speed
+ok: map: combined horizontal + yaw + climb
+ok: map: W + ArrowUp is not double speed
+ok: map: opposite keys cancel -> nothing
+ok: map: no key / unrelated key -> nothing
+ok: cmd: toggle -> one TOGGLE_MODE
+ok: cmd: hold -> one HOLD, also with mode unknown
+ok: cmd: release in MANUAL LEADER -> one zero velocity
+ok: cmd: release in AUTONOMY -> toggle round trip
+ok: cmd: release with mode unknown -> nothing
+ok: deadman: idle sends nothing
+ok: deadman: motion key handled
+ok: deadman: held key sends on every tick
+ok: deadman: keyup stops
+ok: deadman: releasing one key keeps the other
+ok: deadman: focus loss stops
+ok: deadman: auto-repeat after focus loss does not revive the press
+ok: deadman: a Ctrl / Meta / Alt shortcut releases everything
+ok: deadman: modified motion key does not move
+ok: deadman: unrelated key not handled
+ok: deadman: HOLD / toggle ends the press
+ok: deadman: a quick re-press waits out the quiet period
+ok: wiring: 20 Hz send timer
+ok: wiring: nothing is sent without a key
+ok: wiring: handled key suppresses the browser default
+ok: wiring: held arrow sends 20 Hz MANUAL_VELOCITY on the request topic only
+ok: wiring: a rejected velocity is shown
+ok: wiring: keyup stops the requests (no HOLD, no zero command: the arbiter timeout holds)
+ok: wiring: window blur stops the requests
+ok: wiring: page hidden stops the requests
+ok: wiring: pagehide stops the requests
+ok: wiring: M sends one TOGGLE_MODE (auto-repeat ignored)
+ok: wiring: Space sends HOLD and ends the press
+ok: wiring: buttons send HOLD and TOGGLE_MODE and drop focus
+ok: wiring: G in MANUAL LEADER sends one zero velocity
+ok: wiring: release button in AUTONOMY sends a toggle round trip
+ok: wiring: release with mode unknown sends nothing and says so
+ok: wiring: keys typed into a form field are ignored
+ok: wiring: bridge down -> not sent, press released, nothing queued
+ok: wiring: every frame the HUD ever sent is on the request topic
+ok: gateway: history stays bounded
+RESULT: PASS

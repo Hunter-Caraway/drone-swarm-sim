@@ -40,7 +40,7 @@ for (const f of files) { FORBID_TOPIC.test(codeOf(f)) ? bad(`${f}: drone-command
 const suffixes = [...codeOf("src/live.ts").matchAll(/suffix: "([^"]+)"/g)].map((m) => m[1]).sort().join(",");
 suffixes === "agent/status,cmd/active_source,safety/events" ? ok(`live: per-vehicle subscriptions limited to ${suffixes}`) : bad(`live: unexpected subscriptions: ${suffixes}`);
 const VOCAB = new RegExp([["tar", "get"], ["en", "gag"], ["elimi", "nat"], ["neu", "traliz"]].map((p) => p.join("")).join("|"), "i");
-for (const f of [...files, "public/index.html", "scripts/hud_up.sh", "../swarm_bringup/launch/hud.launch.py", ...readdirSync(join(root, "tests")).map((f) => join("tests", f))]) {
+for (const f of [...files, "public/index.html", "scripts/hud_up.sh", "README.md", "../swarm_bringup/launch/hud.launch.py", ...readdirSync(join(root, "tests")).map((f) => join("tests", f))]) {
   let t; try { t = readFileSync(join(root, f), "utf8"); } catch { continue; }
   const hits = t.split("\n").filter((l) => VOCAB.test(l));
   hits.length ? bad(`${f}: forbidden vocabulary: ${hits[0].trim()}`) : ok(`${f}: vocabulary clean`);

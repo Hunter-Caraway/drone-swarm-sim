@@ -4,7 +4,7 @@
 :root{--bg:#0b1217;--panel:#10202a;--edge:#2ee6d6;--lead:#ffd23f;--scout:#7fd1ff;--warn:#f0a030;--mute:#5a6870;--txt:#cfe8ee}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:13px ui-monospace,monospace;display:grid;grid-template-columns:minmax(420px,1fr) 520px;gap:8px;padding:8px;height:100vh}
 #left{display:flex;flex-direction:column;gap:6px;min-width:0}canvas{display:block;width:100%;border:1px solid #1d3a45}
-#map{aspect-ratio:1;max-height:calc(100vh - 120px);object-fit:contain}#compass{height:28px}
+#map{aspect-ratio:1;max-height:calc(100vh - 170px);object-fit:contain}#compass{height:28px}
 #right{overflow:auto;display:flex;flex-direction:column;gap:8px}#cards{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .card{background:var(--panel);border:1px solid #1d3a45;padding:6px}.card.stale{border-color:var(--warn)}.card.unknown{opacity:.45;filter:grayscale(1)}
 .card header{display:flex;gap:6px;align-items:center}.card header b{flex:1}.r0{color:var(--lead)}.r1{color:var(--scout)}
@@ -17,10 +17,11 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin:4px 0}dt{color
 #events{border:1px solid #1d3a45;padding:4px 6px;flex:none}#events h4{margin:0 0 2px;font-size:12px}#events ul{list-style:none;margin:0;padding:0;max-height:170px;overflow:auto}
 .ev{display:grid;grid-template-columns:62px 48px 90px 1fr;gap:0 4px;font-size:11px;margin-bottom:2px}.ev em{font-style:normal;color:var(--warn)}.ev.a0 em,.ev.a3 em{color:#ff6a6a}.ev small{grid-column:2/-1;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .stub{border:1px dashed #1d3a45;padding:4px 6px;opacity:.7}.stub h4{margin:0;font-size:12px}
-#toolbar{display:flex;gap:8px;align-items:center}button,select{background:var(--panel);color:var(--txt);border:1px solid var(--edge);padding:2px 8px}
+#toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#keys{display:flex;flex-direction:column;font-size:11px;color:var(--mute);min-height:44px}#keys b{color:var(--txt)}#stream[data-state=active]{color:var(--lead);font-weight:bold}#stream[data-state=rejected]{color:var(--warn)}#ack{color:var(--txt)}button,select{background:var(--panel);color:var(--txt);border:1px solid var(--edge);padding:2px 8px}
 </style></head><body>
 <div id="left"><div id="toolbar"><label id="vehicles-label">vehicles <select id="vehicles"><option>3</option><option>12</option></select></label>
-<button id="hold" type="button">HOLD leader (request)</button><span id="ack"></span><span id="conn"></span></div>
+<button id="toggle" type="button">Toggle mode (M)</button><button id="hold" type="button">HOLD leader (H / Space)</button><button id="release" type="button">Release HOLD (G)</button><span id="conn"></span></div>
+<div id="keys"><span>Leader keys, hold to move: <b>W S</b>/<b>↑ ↓</b> forward/back · <b>A D</b>/<b>← →</b> left/right · <b>Q E</b> turn left/right · <b>R F</b> up/down · release = HOLD (in MANUAL LEADER)</span><span id="stream" data-state="idle"></span><span id="ack"></span></div>
 <canvas id="compass" width="800" height="28"></canvas><canvas id="map" width="800" height="800"></canvas></div>
 <div id="right"><div id="mode"></div><div id="cards"></div><div id="events"></div><div id="stubs"></div></div>
 <pre id="perf" hidden></pre>
