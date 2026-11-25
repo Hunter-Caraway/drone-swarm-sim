@@ -132,3 +132,59 @@ F1 is **closed**. The command state machine was extracted into `flight_logic.py`
 - **F3** (WP-01 single-vehicle `SIM_BAT_*` smoke test), **F4**, **F5**, and `DroneStatus.phase` hard-coded to `PHASE_TAKEOFF` / unset link-loss phase remain open.
 - Simulated-battery pin (`SIM_BAT_MIN_PCT=100`) masks the *simulated* low-battery path; decide per-arm reset vs permanent pin before that path matters in a later WP.
 - Not re-run here: SITL. Relied on the two committed, consistent r1 runs + deterministic unit tests.
+
+---
+
+# WP-04b floor re-review — adapter gated-input watchdog + fallback consumer (REQ-SAF-10, partial REQ-SAF-12)
+
+- **Reviewer:** Opus 4.8 (S3 independent reviewer) · **Reviewed SHA:** `ac49199` (docs/logs) · **code under test:** `07e2eb2` · branch `t3/wp-04b-gated-watchdog-fallback`
+- **Scope of this re-review:** the ADR-7 Option A make-safe FLOOR. Per owner/coordinator decision 2026-11-25 (docs/05-prototype-plan.md D-P0-4, "bank the floor, track the rest") the deeper items are accepted as [OPEN] carry-forwards and do **not** block merge; this review verifies the floor is correct and the opens are honestly documented.
+- Re-derived from the committed raw logs under `handoffs/WP-04/logs/` and from reading the sources + unit tests; the 45 off-SITL unit tests were re-run locally (`test_watchdog` + `test_state_machine` + node tests, all green). SITL not re-run — relied on the 3 committed reconciled runs (root causes of earlier flakiness identified and fixed, see §4); evidence was internally consistent on inspection so a re-run was not needed.
+
+## Verdict: ACCEPT (make-safe floor)
+
+The make-safe floor (REQ-SAF-10 "never last-command-continues") is **genuinely closed end-to-end** in SITL: on gate loss or `fallback_request` the adapter stops streaming, PX4 leaves Offboard into Hold (not Descend), and the vehicle stops well short of the stale goal. Watchdog logic is correct and well-tested; the COM_OBL_RC_ACT=5 change is a deliberate, documented failsafe *configuration* (not a disabling) with every other failsafe param at WP-01 defaults; and the known limits are honestly recorded as [OPEN] in both ADR-7 and the impl report. Partial REQ-SAF-12 is correctly scoped (the truly-degraded PX4-estimate path is untested and flagged). No new blocking concern found. Merge the floor; the opens below gate *integrated autonomous flight*, not this merge.
+
+## 1. Watchdog correctness (code read + unit tests) — CONFIRMED
+`flight_logic.py:249-262` (`_watchdog`): only acts in `following` with no `pending` (so takeoff/land/arm/disarm are unaffected — their stream is adapter-owned). Past `fresh_until` it sets `self.goal = None` — the last goal is **dropped, never re-streamed** — and `stream_goal()` (`:265-271`) then returns `None`, so the adapter emits nothing (every stream cycle re-runs the watchdog, so the stale goal is caught within one 50 ms cycle, far inside COM_OF_LOSS_T). A fresh setpoint inside `RESUME_GRACE_S` resumes following (`on_gated_setpoint`, `:229-242`); past grace, or if PX4 has already left Offboard, it **latches** (`_latch_fallback` → `_stop_stream` + `fault` + `io.fallback_latched`). `fallback_request=true` while streaming with no directed command pending latches at once (`:244-247`), and is correctly deferred during takeoff/land/disarm (the gate repeats it). The timing chain is sound: last streamed msg at age 0.5 s → latch at age 1.0 s → PX4 Offboard-loss only at 1.5 s, so the adapter can never restart a stream under an already-active PX4 failsafe.
+- **AC-W1 / AC-W2:** `test_watchdog.py` directly asserts this — `test_absent_input_stops_stream_after_timeout_and_never_restreams` asserts `[g for g in after if g is not None] == []` (nothing, ever, after timeout), `goal is None`, `fault == "gated_setpoint_stale"`, `streaming False`; plus grace-resume, latched-ignores-fresh, late-setpoint-can't-revive, takeoff/land/hold-own-their-stream, and the full `TestFallbackRequest` class. **45/45 unit tests green** on re-run; node-level `watchdog_node_unit.log` 5/5 green. `COM_OBL_RC_ACT=5`-stop and `fallback_request`-stop both appear in `adapter_fallback_lines.log` for uav_3 (`gated_setpoint_stale`) and uav_2 (`fallback_request`).
+
+## 2. Make-safe floor end-to-end (AC-W3) — CONFIRMED, numbers re-derived from the 3 committed runs
+From `wp04b_reconciled_run{1,2,3}/w{2,3}_result.json` (top-level logs = run 3), all three runs identical within noise:
+
+| | w2 (fallback_request) run1/2/3 | w3 (gate killed) run1/2/3 | Limit | Floor meaning |
+|---|---|---|---|---|
+| Offboard left (s after fault) | 1.244 / 1.244 / 1.24 | 1.464 / 1.46 / 1.46 | ≤2.0 | leaves Offboard promptly |
+| nav_state before → after | 14 (OFFBOARD) → **4** | 14 → **4** | only 4 (AUTO_LOITER/Hold) | Hold, **not** Descend |
+| PX4 flight task mid/end | 0 / 0 (Auto) | 0 / 0 (Auto) | 0, never 1 | no Descend task |
+| Max radius from fault pos (m) | 42.49 / 42.99 / 42.87 | 45.73 / 45.41 / 45.56 | ≤50 [ENG] | bounded drift |
+| Min remaining to stale goal (m) | 27.07 / 25.64 / 25.83 | 22.80 / 24.06 / 24.09 | ≥15 [ENG] | **stale goal not reached** |
+
+All 3 runs: 17 PASS / 0 FAIL; `CHECK w2_adapter/w2_vehicle/w3_adapter/w3_vehicle OK`. The checks are real assertions (`sitl_wp04b.py:316-346`): `px4_stream_stopped_in_time`, `left_offboard_in_time`, `stayed_out_of_offboard`, `px4_entered_hold` (every post-exit nav transition == AUTO_LOITER), `px4_flight_task_auto_not_descend` (incl. no "Matching flight task was not able to run"), `stale_goal_not_reached`, `within_radius`, `holding_position` (≤1.5 m span over last 8 s, armed, alt in band), `no_resume_after_latch` (0 PX4 stream msgs after good input returns), `latched_in_status`, `failed_hold_ack_once`, `land_after_latch`. **This is the floor: the vehicle stops instead of flying on to the old goal.**
+
+## 3. COM_OBL_RC_ACT=5 — CONFIRMED a deliberate, documented configuration
+`px4_failsafe_compare.log`: 16 WP-01 baseline params compared; `COM_OBL_RC_ACT=5` and `COM_OF_LOSS_T=1.0000` on **all 3 vehicles in both swarms**, before *and* after the fault flights, with **no other mismatch** (`PARAMS_OK`). Applied via `FAILSAFE_PARAMS = {"PX4_PARAM_COM_OBL_RC_ACT": "5"}` in `swarm_sim.launch.py` (same mechanism as the sim-battery params), not written by the adapter. ADR-7 records it with the v1.16.2 enum verified against pinned source, and explains it is a *configuration* of an active failsafe, not a disabling (REQ-SAF-11 honoured). AC4/AC-W4 now assert the whole 16-param set rather than only the nav-state number — this closes the original WP-04 AC4 gap that let the Position-mode Descend behaviour hide. Disposition: **correct and well-evidenced.**
+
+## 4. Determinism judgement — ADEQUATE to bank the floor; residual risk noted
+3/3 green is a small sample, and the report says so plainly. What raises it above "3 lucky runs" is that the earlier flakiness was **root-caused and fixed**, not just papered over: (a) the `graph_not_ready` AC-W3 failures were the test driver's own sim-clock readiness bug (`Safety.ready()` taking a sim-time deadline before the first `/clock`), fixed in `07e2eb2` with a wall-clock budget + non-zero-clock gate — probe went 1/8 → 8/8 (`wp04b_ready_bug/`); (b) DDS discovery and battery-stall flakiness were handled by WP-23. The report also honestly withdraws its earlier claim that these were a DDS fault. **Judgement:** adequate evidence for the make-safe FLOOR under owner's decision. **Residual risk to note (not blocking):** 3 runs is thin for intermittent faults; a short soak (e.g. 10–20 runs) should precede *relying* on this chain for integrated autonomous flight. The SITL flakiness history is a real carry-forward, now mostly attributable to fixed causes.
+
+## 5. [OPEN] carry-forwards — all honestly documented; severities judged
+| Open | Documented? | Reviewer severity judgement |
+|---|---|---|
+| **45 m stopping distance / no speed cap** | ADR-7 "Open corrections" 1 + impl report follow-up 1; test bound 50 m explicitly called a placeholder, "not an accepted safety value" | Correctly [OPEN]. Real and important for flight near structures (vs the 5 m clearance rule), but it is **not a floor defect** — the vehicle *does* stop (bounded coast/brake), it just takes ~45 m. No structures in the test. Gates integrated flight; needs a speed cap / setpoint horizon in the gated chain (planner/arbiter WP). Honestly characterized. |
+| **Degraded-localization / PX4 position-loss path UNVERIFIED (REQ-SAF-12)** | ADR-7 "Open corrections" 2 + impl report follow-up 2 | Correctly [OPEN] and the most important truthfulness point. The w2 test injects *app-level* UNRELIABLE while PX4's own estimate stays healthy, so Hold works; the truly-degraded path (Hold can't hold → PX4 Return/Land/Descend) is **untested**, and the prior claim that `COM_POSCTL_NAVL` cleanly covers it may be wrong (that param is the *manual* Position-mode response). So **REQ-SAF-12 is only PARTIALLY met** — exactly as the task framed it ("partially REQ-SAF-12"). Does not affect the REQ-SAF-10 floor. ADR-7 flags it must be revisited before relying on it. Honest. |
+| **Possible WP-05 gate bug: missed takeoff ack** | impl report follow-up 3 (ties to WP-05 review F7) | Correctly [OPEN], WP-05 scope. Observed once in an early Position-mode run, not reproduced; later tests wait for the gate's ack subscription first. **Mitigant found:** even if the gate misbehaves, the *adapter* ignores gated setpoints during takeoff (unit test `test_takeoff_ignores_gated_input_and_is_not_watched`; `gated_setpoints_during_takeoff` evidence = 0 in all runs), so the adapter is robust to it. Not more severe than "tracked" for this WP. |
+| **WP-05 / WP-23 suites not re-run on this branch after merge** | impl report follow-up 7 | Correctly [OPEN]. Low risk (the merge was clean and the WP-04 suite exercises the shared harness), but should be run before the batch is relied on. |
+| Single-vehicle path (`sim_up.sh`) lacks COM_OBL_RC_ACT=5; swarm_safety not launched by bringup (WP-05 F4); [ENG] resume-grace/test limits not in doc 01 §6 | impl report follow-ups 4,5,6 | All correctly [OPEN], out of this WP's loop. |
+
+No [OPEN] is mis-filed as "tracked" when it is actually a floor defect. The one to watch hardest is the degraded-localization gap — but it is a REQ-SAF-12 completeness gap, not a REQ-SAF-10 floor gap, and it is clearly flagged.
+
+## 6. Regression / compliance re-checks — all pass
+- **Rule 3 (only the adapter talks to PX4):** `adapter_node.py` remains the sole publisher to `fmu/in/*`. The SITL drivers publish only to ROS-side adapter inputs (`cmd/setpoint_gated`, `cmd/autonomy`, `adapter/command`) and *read* `fmu/out/*` for verification. The new make-safe path is `set_mode_hold` config + stream-stop, no new PX4 writer. ✔
+- **Rule 3a / REQ-TRUTH-1 (no sim truth in autonomy):** `lint.log` `truth-lint: clean`; `sitl_wp04b.py` reads no `/sim`, Gazebo, or ground-truth (it is test/eval code reading PX4 estimator topics + px4 console). ✔
+- **Frozen `swarm_interfaces` (rule 5):** diff touches no `src/swarm_interfaces`; latch surfaced by reusing `DroneStatus` health/flags + a `VehicleCommandAck` CMD_HOLD/FAILED, no new interface. ✔
+- **Vocabulary (REQ-TERM-1):** `lint.log` `vocab(adapter): clean`; `lint_repo_vocab.log` `vocabulary check OK`. ✔
+- **Scope (rule 5):** code limited to `src/swarm_px4_adapter/**`, `scripts/tests/wp-04.sh`, `src/swarm_bringup/**` (COM_OBL_RC_ACT launch param + README + wp04_acceptance params grep — authorized by the orchestrator ADR-7 follow-up and WP-23 reconciliation), and `handoffs/WP-04/**`. ✔
+
+## Decision
+**ACCEPT the make-safe FLOOR** (REQ-SAF-10 closed end-to-end; REQ-SAF-12 partial, honestly scoped). No revisions required to merge. The [OPEN] items above are correctly tracked and gate integrated autonomous flight, not this merge. Recommend a short SITL soak before relying on the chain for integrated flight.
