@@ -1,0 +1,27 @@
+# P0 PROTOTYPE patrol plan (sim only). Declared mission geometry, written before flight, like a surveyed flight plan. Every number is
+# [ENG] except the preferred bands (doc 01 REQ-SAF-1/2) and the 8 m separation (REQ-SAF-6 [OPEN]).
+# The autonomy reads this file, the geofence (swarm_world/config/boundary.yaml) and its own pose estimate. It reads no world model.
+# The areas were chosen by the author to be open at patrol height; scripts/tests/wp_p1_clearance_check.py checks that against the world
+# file as an evaluation step (it is not part of the autonomy, AGENTS rule 3a). There is no live map: nothing here senses obstacles.
+# Frame: `map` ENU metres, z = m AGL.
+lookahead_m: 3.0          # setpoint distance ahead of the vehicle (PX4 position loop, MPC_XY_P 0.95); about 2.2 m/s on average in SITL
+vehicles:
+  # Staggered starts (seconds after the agent is ready) keep the 6 m-spaced scout pads from climbing side by side.
+  uav_1:
+    role: leader
+    start_delay_s: 0.0
+    takeoff_alt_m: 35.0
+    patrol_alt_m: 35.0
+    pattern: {type: orbit, center: [0.0, 0.0], radius_m: 19.0}
+  uav_3:                    # west sector; takes off higher than uav_2, descends to patrol height inside its own sector
+    role: scout
+    start_delay_s: 20.0
+    takeoff_alt_m: 18.0
+    patrol_alt_m: 15.0
+    pattern: {type: orbit, center: [-50.0, -12.0], radius_m: 12.0}
+  uav_2:                    # east sector
+    role: scout
+    start_delay_s: 40.0
+    takeoff_alt_m: 12.0
+    patrol_alt_m: 15.0
+    pattern: {type: lawnmower, x: [32.0, 50.0], y: [-16.0, 14.0], lane_m: 6.0}

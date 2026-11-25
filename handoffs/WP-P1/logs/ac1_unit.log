@@ -1,0 +1,48 @@
+Starting >>> swarm_interfaces
+Finished <<< swarm_interfaces [9.24s]
+
+Summary: 1 package finished [9.28s]
+test_demo_only_changes_the_two_documented_inputs (test_launch.LaunchDefaults.test_demo_only_changes_the_two_documented_inputs) ... ok
+test_safe_defaults (test_launch.LaunchDefaults.test_safe_defaults) ... ok
+test_constants_match_interfaces (test_node.Nodes.test_constants_match_interfaces) ... ok
+test_sequence_phase_manual_pause_and_land (test_node.Nodes.test_sequence_phase_manual_pause_and_land) ... [INFO] [1795632022.593603873] [uav_1.swarm_agent]: PROTOTYPE patrol agent (sim only) vehicle=uav_1 role=leader plan=/repo/src/swarm_agent/config/p0_patrol.yaml
+[INFO] [1795632022.634482005] [uav_1.swarm_agent]: state=WAIT
+[INFO] [1795632022.684781732] [uav_1.swarm_agent]: state=ARMING
+[INFO] [1795632022.734710606] [uav_1.swarm_agent]: state=TAKEOFF
+[INFO] [1795632023.286296438] [uav_1.swarm_agent]: state=PATROL
+[INFO] [1795632023.534918498] [uav_1.swarm_agent]: mode AUTONOMY -> MANUAL_LEADER: patrol paused
+[INFO] [1795632023.584560068] [uav_1.swarm_agent]: state=PATROL MANUAL_PAUSED
+[INFO] [1795632024.898093305] [uav_1.swarm_agent]: mode MANUAL_LEADER -> AUTONOMY: patrol resumes
+[INFO] [1795632024.936292516] [uav_1.swarm_agent]: state=PATROL
+[WARN] [1795632025.185274882] [uav_1.swarm_agent]: agent/command ignored: vehicle_id='uav_2' command=3 (only CMD_LAND, own vehicle)
+[INFO] [1795632025.534538627] [uav_1.swarm_agent]: state=LANDING
+ok
+test_a_held_vehicle_does_not_advance_progress (test_patrol.Follower.test_a_held_vehicle_does_not_advance_progress) ... ok
+test_every_setpoint_passes_the_real_gate_rules_in_mission (test_patrol.Follower.test_every_setpoint_passes_the_real_gate_rules_in_mission) ... ok
+test_flies_laps_close_to_the_path_at_bounded_setpoint_distance (test_patrol.Follower.test_flies_laps_close_to_the_path_at_bounded_setpoint_distance) ... ok
+test_safe_default_gate_rejects_the_patrol_without_a_map (test_patrol.Follower.test_safe_default_gate_rejects_the_patrol_without_a_map) ... ok
+test_band_per_role_and_nominal_altitude (test_patrol.Geometry.test_band_per_role_and_nominal_altitude) ... ok
+test_deterministic (test_patrol.Geometry.test_deterministic) ... ok
+test_distinct_scout_sectors (test_patrol.Geometry.test_distinct_scout_sectors) ... ok
+test_inside_r_bound_and_polygon (test_patrol.Geometry.test_inside_r_bound_and_polygon) ... ok
+test_pairwise_separation_at_least_8_m (test_patrol.Geometry.test_pairwise_separation_at_least_8_m) ... ok
+test_plan_matches_manifest_roles (test_patrol.Geometry.test_plan_matches_manifest_roles) ... ok
+test_rejoin_climbs_before_translating (test_patrol.Geometry.test_rejoin_climbs_before_translating) ... ok
+test_validator_rejects_bad_plans (test_patrol.Geometry.test_validator_rejects_bad_plans) ... ok
+test_whole_plan_is_valid (test_patrol.Geometry.test_whole_plan_is_valid) ... ok
+test_airborne_arm_refusal_never_reports_a_phase (test_supervisor.StateMachine.test_airborne_arm_refusal_never_reports_a_phase) ... ok
+test_arm_retries_then_gives_up (test_supervisor.StateMachine.test_arm_retries_then_gives_up) ... ok
+test_land_during_takeoff_preempts (test_supervisor.StateMachine.test_land_during_takeoff_preempts) ... ok
+test_land_from_patrol_with_retry (test_supervisor.StateMachine.test_land_from_patrol_with_retry) ... ok
+test_manual_pauses_leader_only_and_resume_rejoins_from_the_new_pose (test_supervisor.StateMachine.test_manual_pauses_leader_only_and_resume_rejoins_from_the_new_pose) ... ok
+test_no_setpoint_without_pose (test_supervisor.StateMachine.test_no_setpoint_without_pose) ... ok
+test_nominal_sequence (test_supervisor.StateMachine.test_nominal_sequence) ... ok
+test_scout_ignores_manual_mode (test_supervisor.StateMachine.test_scout_ignores_manual_mode) ... ok
+test_stale_ack_ignored (test_supervisor.StateMachine.test_stale_ack_ignored) ... ok
+test_start_delay_restarts_if_readiness_drops (test_supervisor.StateMachine.test_start_delay_restarts_if_readiness_drops) ... ok
+test_takeoff_failure_rearms_and_missing_final_ack_fails (test_supervisor.StateMachine.test_takeoff_failure_rearms_and_missing_final_ack_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 4.997s
+
+OK

@@ -1,0 +1,182 @@
+sim_t,vehicle,rule_id,action,detail
+34.688,uav_2,REQ-SAF-12,3,arbiter heartbeat timeout; no valid pose: HOLD unsupported
+35.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+36.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+36.24,uav_1,REQ-SAF-12,3,arbiter heartbeat timeout; no valid pose: HOLD unsupported
+36.24,uav_3,REQ-SAF-12,3,arbiter heartbeat timeout; no valid pose: HOLD unsupported
+36.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+37.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+37.252,uav_1,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+37.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+38.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+38.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+39.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+39.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+40.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+40.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+41.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+41.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+42.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+42.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+43.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+43.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+44.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+44.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+45.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+45.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+46.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+46.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+47.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+47.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+48.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+48.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+49.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+49.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+50.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+50.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+51.05200000000001,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+51.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+52.05200000000001,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+52.05200000000001,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+52.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+53.05200000000001,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+53.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+54.05200000000001,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+54.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+55.05200000000001,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+55.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+56.05200000000001,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+56.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+57.05200000000001,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+57.452000000000005,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+58.05200000000001,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+59.05200000000001,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+60.05200000000001,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+61.05200000000001,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+62.05200000000001,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+63.05200000000001,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+64.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+65.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+66.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+67.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+67.652,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+68.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+69.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+70.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+71.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+72.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+73.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+74.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+75.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+76.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+77.052,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+85.652,uav_2,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+169.952,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+170.952,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+171.952,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+172.952,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+173.952,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+174.952,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+188.3,uav_1,REQ-SAF-1,1,"z 40.18 m clamped into preferred band [30,40] m AGL"
+189.3,uav_1,REQ-SAF-1,1,"z 41.04 m clamped into preferred band [30,40] m AGL"
+190.3,uav_1,REQ-SAF-1,1,"z 41.30 m clamped into preferred band [30,40] m AGL"
+191.3,uav_1,REQ-SAF-1,1,"z 41.41 m clamped into preferred band [30,40] m AGL"
+192.3,uav_1,REQ-SAF-1,1,"z 41.46 m clamped into preferred band [30,40] m AGL"
+193.3,uav_1,REQ-SAF-1,1,"z 41.47 m clamped into preferred band [30,40] m AGL"
+194.3,uav_1,REQ-SAF-1,1,"z 41.48 m clamped into preferred band [30,40] m AGL"
+194.4,uav_1,REQ-SAF-10,2,setpoint input timeout
+195.4,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+196.4,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+197.4,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+198.4,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+199.4,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+200.4,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+236.50000000000003,uav_1,REQ-SAF-10,2,setpoint input timeout
+237.50000000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+238.50000000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+239.50000000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+240.50000000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+241.50000000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+242.50000000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+243.50000000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+244.50000000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+245.50000000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+246.50000000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+247.50000000000003,uav_1,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+261.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+262.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+263.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+264.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+265.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+266.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+267.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+268.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+269.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+270.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+271.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+272.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+272.552,uav_3,REQ-SAF-10,2,setpoint input timeout
+273.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+273.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+274.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+274.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+275.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+275.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+276.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+276.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+277.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+277.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+278.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+278.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+279.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+279.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+280.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+280.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+281.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+281.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+282.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+282.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+283.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+283.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+284.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+284.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+285.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+285.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+286.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+286.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+287.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+287.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+288.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+288.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+289.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+289.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+290.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+290.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+291.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+291.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+292.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+292.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+293.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+293.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+294.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+294.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+295.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+295.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+296.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+296.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+297.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+297.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+298.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+298.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+299.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+299.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+300.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+300.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+301.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+301.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+302.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+302.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+303.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+303.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
+304.252,uav_2,REQ-SAF-12,3,own pose/localization timeout; no valid pose: HOLD unsupported
+304.552,uav_3,REQ-SAF-10,2,HOLD requested (supervisor or no fresh source)
