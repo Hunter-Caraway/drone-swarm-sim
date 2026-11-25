@@ -1,0 +1,4 @@
+caught: ws.send("/uav_1/cmd")
+caught: client.publish(t, {})
+caught: new WebSocket(u)
+caught: guard removed

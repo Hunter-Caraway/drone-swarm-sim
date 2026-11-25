@@ -1,5 +1,5 @@
 // REQ-HUD-10 / AC3: the ONLY output of swarm_dashboard. Typed OperatorRequest to the swarm_operator
-// gateway request topic. This is a stub: in this WP nothing leaves the browser except a mock ack.
+// gateway request topic. Live mode sends it through the guarded rosbridge transport (rosbridge.ts); mock mode only acks locally.
 // No other publish path may exist (enforced by tests/lint_publish.mjs). Never a drone/PX4 topic.
 import { OperatorAck, OperatorRequest } from "./types";
 
@@ -9,10 +9,11 @@ export const GATEWAY_ACK_TOPIC = "/operator/ack"; // subscribe-only
 export interface GatewayTransport { send(topic: string, req: OperatorRequest): void }
 
 export class OperatorGateway {
-  private seq = 0;
+  private seq: number;
   readonly sent: OperatorRequest[] = [];
   private pending = new Map<number, (a: OperatorAck) => void>();
-  constructor(private transport: GatewayTransport) {}
+  /** `seqBase` keeps acks of different HUD sessions / senders apart (live mode). send() throws if the request cannot leave. */
+  constructor(private transport: GatewayTransport, seqBase = 0) { this.seq = seqBase; }
 
   request(partial: Omit<OperatorRequest, "seq">): Promise<OperatorAck> {
     const req: OperatorRequest = { ...partial, seq: ++this.seq };
@@ -23,7 +24,7 @@ export class OperatorGateway {
   onAck(a: OperatorAck): void { this.pending.get(a.seq)?.(a); this.pending.delete(a.seq); }
 }
 
-/** Mock transport: records the request and acks it locally. Replaced by a rosbridge transport later (ADR-4). */
+/** Mock transport: records the request and acks it locally. Offline mode only. */
 export class MockGatewayTransport implements GatewayTransport {
   gw?: OperatorGateway;
   send(topic: string, req: OperatorRequest): void {

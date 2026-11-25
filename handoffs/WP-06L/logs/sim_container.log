@@ -1,0 +1,77 @@
+manifest OK: 3 vehicles uav_1(inst0,sys1,leader),uav_2(inst1,sys2,scout),uav_3(inst2,sys3,scout)
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-25-19-08-14-073229-2ba0fcbc4620-7
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gz-1]: process started with pid [2473]
+[INFO] [clock_bridge-2]: process started with pid [2487]
+[INFO] [xrce_agent-3]: process started with pid [2488]
+[INFO] [px4_0-4]: process started with pid [2515]
+[INFO] [px4_1-5]: process started with pid [2906]
+[INFO] [px4_2-6]: process started with pid [3325]
+[INFO] [gcs_heartbeat-7]: process started with pid [3744]
+[INFO] [battery_detector-8]: process started with pid [3745]
+[INFO] [adapter_node-9]: process started with pid [3746]
+[INFO] [adapter_node-10]: process started with pid [3747]
+[INFO] [adapter_node-11]: process started with pid [3748]
+[INFO] [bash-12]: process started with pid [3749]
+[bash-12] READY swarm vehicles=3
+[INFO] [bash-12]: process has finished cleanly [pid 3749]
+[battery_detector-8] [battery_detector 19:08:44] started: instances=[0, 1, 2] stale>2.0s x2 polls [ENG]; events -> /work/logs/battery_stall_events.jsonl
+[battery_detector-8] [battery_detector 19:08:44] instance 0: battery_status fresh; monitoring
+[battery_detector-8] [battery_detector 19:08:44] instance 1: battery_status fresh; monitoring
+[battery_detector-8] [battery_detector 19:08:44] instance 2: battery_status fresh; monitoring
+[adapter_node-9] [INFO] [1795633724.365438265] [uav_1.px4_adapter]: adapter up vehicle=uav_1 sysid=1 origin_enu=(14.0, -22.0, 0.3)
+[adapter_node-11] [INFO] [1795633724.365441304] [uav_3.px4_adapter]: adapter up vehicle=uav_3 sysid=3 origin_enu=(11.0, -22.0, 0.3)
+[adapter_node-10] [INFO] [1795633724.366251599] [uav_2.px4_adapter]: adapter up vehicle=uav_2 sysid=2 origin_enu=(17.0, -22.0, 0.3)
+[adapter_node-11] [WARN] [1795633734.000775373] [uav_3.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-9] [WARN] [1795633734.152820418] [uav_1.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-9] [INFO] [1795633734.901237780] [uav_1.px4_adapter]: ack cmd=arm id=agent-uav_1-1795633732-1 stage=received detail=
+[adapter_node-9] [INFO] [1795633734.908360529] [uav_1.px4_adapter]: ack cmd=arm id=agent-uav_1-1795633732-1 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-9] [INFO] [1795633735.000106957] [uav_1.px4_adapter]: ack cmd=arm id=agent-uav_1-1795633732-1 stage=completed detail=armed_on_ground
+[adapter_node-9] [INFO] [1795633735.052565550] [uav_1.px4_adapter]: ack cmd=takeoff id=agent-uav_1-1795633732-2 stage=received detail=
+[adapter_node-9] [INFO] [1795633735.604406009] [uav_1.px4_adapter]: ack cmd=takeoff id=agent-uav_1-1795633732-2 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-10] [WARN] [1795633735.952863994] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-11] [WARN] [1795633736.053106995] [uav_3.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [WARN] [1795633737.953044654] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-11] [WARN] [1795633738.100688339] [uav_3.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [WARN] [1795633740.000532369] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-11] [WARN] [1795633740.152552929] [uav_3.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [WARN] [1795633742.000572837] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-11] [WARN] [1795633742.200685620] [uav_3.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [WARN] [1795633744.000785850] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-11] [WARN] [1795633744.200977803] [uav_3.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [WARN] [1795633746.052612834] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-11] [WARN] [1795633746.252514685] [uav_3.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [WARN] [1795633748.100973784] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-11] [WARN] [1795633748.252614147] [uav_3.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [WARN] [1795633750.100996875] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-11] [WARN] [1795633750.252721847] [uav_3.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-9] [INFO] [1795633750.700486192] [uav_1.px4_adapter]: ack cmd=takeoff id=agent-uav_1-1795633732-2 stage=completed detail=alt=34.06
+[adapter_node-10] [WARN] [1795633752.152523959] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-11] [WARN] [1795633752.301431869] [uav_3.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [WARN] [1795633754.152566705] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-11] [WARN] [1795633754.352563861] [uav_3.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-11] [INFO] [1795633755.952592221] [uav_3.px4_adapter]: ack cmd=arm id=agent-uav_3-1795633732-1 stage=received detail=
+[adapter_node-11] [INFO] [1795633755.964417969] [uav_3.px4_adapter]: ack cmd=arm id=agent-uav_3-1795633732-1 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-11] [INFO] [1795633756.000431360] [uav_3.px4_adapter]: ack cmd=arm id=agent-uav_3-1795633732-1 stage=completed detail=armed_on_ground
+[adapter_node-11] [INFO] [1795633756.052853919] [uav_3.px4_adapter]: ack cmd=takeoff id=agent-uav_3-1795633732-2 stage=received detail=
+[adapter_node-10] [WARN] [1795633756.152845844] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-11] [INFO] [1795633756.612501416] [uav_3.px4_adapter]: ack cmd=takeoff id=agent-uav_3-1795633732-2 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-10] [WARN] [1795633758.200660015] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [WARN] [1795633760.200782691] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [WARN] [1795633762.201044492] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [WARN] [1795633764.252836388] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-11] [INFO] [1795633766.000493750] [uav_3.px4_adapter]: ack cmd=takeoff id=agent-uav_3-1795633732-2 stage=completed detail=alt=17.04
+[adapter_node-10] [WARN] [1795633766.253142673] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [WARN] [1795633768.300639138] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [WARN] [1795633770.300726281] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [WARN] [1795633772.301035477] [uav_2.px4_adapter]: setpoint ignored: not armed in Offboard, or a directed command is pending
+[adapter_node-10] [INFO] [1795633773.001386254] [uav_2.px4_adapter]: ack cmd=arm id=agent-uav_2-1795633732-1 stage=received detail=
+[adapter_node-10] [INFO] [1795633773.016507528] [uav_2.px4_adapter]: ack cmd=arm id=agent-uav_2-1795633732-1 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-10] [INFO] [1795633773.100515082] [uav_2.px4_adapter]: ack cmd=arm id=agent-uav_2-1795633732-1 stage=completed detail=armed_on_ground
+[adapter_node-10] [INFO] [1795633773.153082272] [uav_2.px4_adapter]: ack cmd=takeoff id=agent-uav_2-1795633732-2 stage=received detail=
+[adapter_node-10] [INFO] [1795633773.712342546] [uav_2.px4_adapter]: ack cmd=takeoff id=agent-uav_2-1795633732-2 stage=px4_ack detail=px4_command=400 result=0
+[adapter_node-10] [INFO] [1795633781.100740817] [uav_2.px4_adapter]: ack cmd=takeoff id=agent-uav_2-1795633732-2 stage=completed detail=alt=11.06
+[battery_detector-8] [battery_detector 19:09:44] alive: monitoring=[0, 1, 2] stalls=0 recovered=0 failed=0
+[battery_detector-8] [battery_detector 19:10:44] alive: monitoring=[0, 1, 2] stalls=0 recovered=0 failed=0
+[adapter_node-11] [ERROR] [1795633847.552828161] [uav_3.px4_adapter]: fallback active (fallback_request): PX4 stream stopped, native failsafe takes over (REQ-SAF-10/12)
+[adapter_node-11] [INFO] [1795633847.553087916] [uav_3.px4_adapter]: ack cmd=hold id=fallback-uav_3-1 stage=failed detail=fallback_active reason=fallback_request

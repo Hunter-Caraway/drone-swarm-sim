@@ -1,0 +1,1 @@
+started drone-swarm-sim-wp06l (swarm manifest=config/vehicles.yaml gpu=dri) http=8080 ws=9091

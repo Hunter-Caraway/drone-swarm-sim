@@ -1,18 +1,30 @@
 import { badgeFor, Badge } from "./staleness";
-import { DroneStatus, HEALTH_NAMES, LINK_NAMES, LL_NAMES, LOC_NAMES, LOC_REASON_NAMES, PHASE_NAMES, SwarmState } from "./types";
+import { DroneStatus, HEALTH_NAMES, LINK_NAMES, LL_NAMES, LOC_NAMES, LOC_REASON_NAMES, PHASE_NAMES, SafetyEvent, SAFETY_ACTION_NAMES, SwarmState } from "./types";
+import { t2s } from "./staleness";
+import type { VehicleInfo } from "./source";
 import { PANEL_STUBS } from "./panels";
 
 const C = { bg: "#0b1217", grid: "#14242d", edge: "#2ee6d6", leader: "#ffd23f", scout: "#7fd1ff", stale: "#f0a030", unknown: "#5a6870", text: "#cfe8ee" };
 
-export function drawMap(ctx: CanvasRenderingContext2D, w: number, h: number, st: SwarmState, now: number, rangeM = 150): void {
+export interface MapOptions { rangeM?: number; boundaryStub?: boolean; trail?: (id: string) => readonly { x: number; y: number }[] }
+
+export function drawMap(ctx: CanvasRenderingContext2D, w: number, h: number, st: SwarmState, now: number, opts: MapOptions = {}): void {
+  const rangeM = opts.rangeM ?? 150;
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h);
   const cx = w / 2, cy = h / 2, k = Math.min(w, h) / 2 / rangeM; // metres -> px, north-up: +y(north) is up
   ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath();
   for (let m = -rangeM; m <= rangeM; m += 25) { ctx.moveTo(cx + m * k, 0); ctx.lineTo(cx + m * k, h); ctx.moveTo(0, cy - m * k); ctx.lineTo(w, cy - m * k); }
   ctx.stroke();
-  ctx.strokeStyle = C.edge; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(cx, cy, 100 * k, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); // placeholder boundary (REQ-HUD-2 stub)
+  if (opts.boundaryStub ?? true) { ctx.strokeStyle = C.edge; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(cx, cy, 100 * k, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); } // placeholder boundary (REQ-HUD-2 stub)
+  ctx.fillStyle = C.unknown; ctx.font = "11px monospace"; ctx.fillText(`grid 25 m · ±${rangeM} m`, 8, h - 8);
   for (const d of st.drones) {
     const b = badgeFor(d.meta, now);
+    if (!d.pose) continue; // no position reported: nothing is drawn (the card says why)
+    const trail = opts.trail?.(d.meta.vehicle_id) ?? [];
+    if (trail.length > 1) {
+      ctx.save(); ctx.globalAlpha = 0.45; ctx.strokeStyle = d.role === 0 ? C.leader : C.scout; ctx.beginPath();
+      trail.forEach((p, i) => (i ? ctx.lineTo(cx + p.x * k, cy - p.y * k) : ctx.moveTo(cx + p.x * k, cy - p.y * k))); ctx.stroke(); ctx.restore();
+    }
     const x = cx + d.pose.position.x * k, y = cy - d.pose.position.y * k, ang = -d.pose.yaw;
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
     ctx.globalAlpha = b.freshness === "fresh" ? 1 : b.freshness === "stale" ? 0.65 : 0.3;
@@ -41,24 +53,40 @@ export function drawCompass(ctx: CanvasRenderingContext2D, w: number, h: number,
 
 function esc(s: string): string { return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!)); }
 
-function cardHtml(d: DroneStatus, b: Badge, leaderId: string): string {
+const NR = "not reported";
+
+function cardHtml(d: DroneStatus, b: Badge, leaderId: string, info?: VehicleInfo): string {
   const unk = b.freshness === "unknown";
   const v = (s: string) => (unk ? "—" : s);
   const links = d.links.map((l) => `<span class="lk lk${l.state}">${esc(l.peer_id.replace("uav_", ""))}:${LINK_NAMES[l.state]}</span>`).join("");
   const reasons = d.loc_reasons.map((r) => LOC_REASON_NAMES[r]).join(",");
-  return `<article class="card ${b.freshness}" data-id="${esc(d.meta.vehicle_id)}" data-freshness="${b.freshness}">` +
+  const phase = d.phase === null ? NR : PHASE_NAMES[d.phase] ?? "?";
+  const p = d.pose?.position;
+  const fallback = d.health_flags.filter((f) => f.startsWith("fallback") || f.startsWith("px4_failsafe")).join(" ");
+  const data = `data-id="${esc(d.meta.vehicle_id)}" data-freshness="${b.freshness}" data-role="${d.role === 0 ? "LEADER" : "SCOUT"}" data-phase="${unk ? "" : phase}"` +
+    ` data-x="${p ? p.x.toFixed(3) : ""}" data-y="${p ? p.y.toFixed(3) : ""}" data-z="${p ? p.z.toFixed(3) : ""}" data-seq="${d.meta.sequence}" data-updates="${info?.updates ?? ""}"`;
+  return `<article class="card ${b.freshness}" ${data}>` +
     `<header><span class="role r${d.role}">${d.role === 0 ? "▲ LEADER" : "● SCOUT"}</span><b>${esc(d.meta.vehicle_id)}</b>` +
     `<span class="badge ${b.freshness}" data-badge="${b.freshness}" title="measurement age ${b.measAgeS?.toFixed(2) ?? "n/a"}s, publication age ${b.pubAgeS?.toFixed(2) ?? "n/a"}s">${esc(b.label)}</span></header>` +
-    `<dl><dt>phase</dt><dd>${v(PHASE_NAMES[d.phase] ?? "?")}</dd><dt>alt AGL</dt><dd>${v(d.alt_agl_m.toFixed(1) + " m")}</dd>` +
-    `<dt>energy</dt><dd>${v(Math.round(d.energy_fraction * 100) + "%")}</dd>` +
-    `<dt>loc</dt><dd>${v(LOC_NAMES[d.loc_state] + (reasons ? " (" + reasons + ")" : ""))}</dd>` +
-    `<dt>link-loss</dt><dd>${v(LL_NAMES[d.link_loss_state] ?? "?")}</dd><dt>task</dt><dd>${v(d.task ?? "—")}</dd>` +
-    `<dt>term</dt><dd>${v(String(d.meta.authority_term))}${d.meta.vehicle_id === leaderId ? " (leader)" : ""}</dd><dt>health</dt><dd>${v(HEALTH_NAMES[d.health])}</dd></dl>` +
-    `<div class="links">${unk ? "" : links}</div></article>`;
+    `<dl><dt>phase</dt><dd>${v(phase)}</dd><dt>alt AGL</dt><dd>${v(d.alt_agl_m === null ? NR : d.alt_agl_m.toFixed(1) + " m")}</dd>` +
+    `<dt>pos E,N</dt><dd>${v(p ? `${p.x.toFixed(1)}, ${p.y.toFixed(1)}` : "no position")}</dd>` +
+    `<dt>energy</dt><dd>${v(d.energy_fraction === null ? NR : Math.round(d.energy_fraction * 100) + "%")}</dd>` +
+    `<dt>loc</dt><dd>${v(d.loc_state === null ? NR : LOC_NAMES[d.loc_state] + (reasons ? " (" + reasons + ")" : ""))}</dd>` +
+    `<dt>link</dt><dd class="links">${unk ? "—" : links || NR}</dd>` +
+    `<dt>link-loss</dt><dd>${v(d.link_loss_state === null ? NR : LL_NAMES[d.link_loss_state] ?? "?")}</dd><dt>task</dt><dd>${v(d.task ?? NR)}</dd>` +
+    `<dt>term</dt><dd>${v((d.meta.authority_term ? String(d.meta.authority_term) : "n/a") + (d.meta.vehicle_id === leaderId ? " (leader)" : ""))}</dd>` +
+    (info ? `<dt>source</dt><dd>${esc(info.activeSource ?? "unknown")}</dd>` : "") +
+    `<dt>health</dt><dd>${v(d.health === null ? NR : HEALTH_NAMES[d.health])}${fallback && !unk ? ` <span class="lk2">${esc(fallback)}</span>` : ""}</dd></dl></article>`;
 }
 
-export function renderCards(el: HTMLElement, st: SwarmState, now: number): void {
-  el.innerHTML = st.drones.map((d) => cardHtml(d, badgeFor(d.meta, now), st.leader_id)).join("");
+export function renderCards(el: HTMLElement, st: SwarmState, now: number, info?: (id: string) => VehicleInfo): void {
+  el.innerHTML = st.drones.map((d) => cardHtml(d, badgeFor(d.meta, now), st.leader_id, info?.(d.meta.vehicle_id))).join("");
+}
+
+export function eventsHtml(events: SafetyEvent[]): string {
+  const rows = events.map((e) => `<li class="ev a${e.action}" data-rule="${esc(e.rule_id)}" data-action="${SAFETY_ACTION_NAMES[e.action] ?? "?"}" data-vehicle="${esc(e.meta.vehicle_id)}" data-count="${e.count ?? 1}" title="${esc(e.detail)}">` +
+    `<time>${t2s(e.meta.publication_time).toFixed(1)}s</time><b>${esc(e.meta.vehicle_id)}</b><span>${esc(e.rule_id)}</span><em>${SAFETY_ACTION_NAMES[e.action] ?? "?"}${(e.count ?? 1) > 1 ? ` ×${e.count}` : ""}</em><small>${esc(e.detail)}</small></li>`).join("");
+  return `<h4>Safety events (${events.reduce((n, e) => n + (e.count ?? 1), 0)} received, ${events.length} rows, newest first)</h4>` + (rows ? `<ul>${rows}</ul>` : "<small>none received</small>");
 }
 
 export function renderStubs(el: HTMLElement): void {

@@ -16,16 +16,20 @@ export const LL_NAMES = ["EXPLORE", "LINK_SUSPECT", "L1_LOCAL_MAP_RECONNECT", "L
 export const CONTROL_NAMES = ["AUTO", "MANUAL_LEADER"];
 export const HEALTH_NAMES = ["OK", "DEGRADED", "CRITICAL"];
 export interface DroneStatus {
-  meta: Meta; role: 0 | 1; phase: number; pose: Pose; alt_agl_m: number; energy_fraction: number;
-  loc_state: number; loc_reasons: number[]; links: LinkState[]; link_loss_state: number;
-  control_mode: 0 | 1; health: 0 | 1 | 2; health_flags: string[];
+  meta: Meta;
+  // null = the publisher did not report it (or nothing was received yet); the HUD never invents a value.
+  role: 0 | 1; phase: number | null; pose: Pose | null; alt_agl_m: number | null; energy_fraction: number | null;
+  loc_state: number | null; loc_reasons: number[]; links: LinkState[]; link_loss_state: number | null;
+  control_mode: 0 | 1 | null; health: 0 | 1 | 2 | null; health_flags: string[];
   // View-model extras the HUD needs for REQ-HUD-5 (task from TaskAssignment, term from meta.authority_term).
   task: string | null;
 }
 export interface SwarmState {
   meta: Meta; leader_id: string; term: number; lease_expiry: Time; membership: string[]; drones: DroneStatus[];
 }
-export interface SafetyEvent { meta: Meta; rule_id: string; action: 0 | 1 | 2 | 3; detail: string }
+export const SAFETY_ACTION_NAMES = ["REJECT", "CLAMP", "HOLD", "HOLD_FAILED"];
+// count = HUD view-model extra: how many near-identical events this row stands for.
+export interface SafetyEvent { meta: Meta; rule_id: string; action: 0 | 1 | 2 | 3; detail: string; count?: number }
 export interface MapDelta { meta: Meta; base_version: number; layer: number; encoding: string; cells: number[] }
 
 // OperatorRequest — the ONLY message the HUD emits (REQ-HUD-10).
