@@ -21,10 +21,12 @@ from launch_ros.actions import Node
 
 COLORS = ["1 0.85 0.1", "0.1 0.6 1.0", "0.3 1.0 0.4", "1.0 0.4 0.8",
           "0.9 0.5 0.2", "0.6 0.6 1.0", "1.0 0.3 0.3", "0.2 0.95 0.9"]
-# Spawn points (x, y): spread along the south rooms of the building so the swarm fans out from the
-# start instead of jamming a single doorway (building footprint +/-28, dividers at x,y = +/-9).
-STARTS = [(-24.0, -24.0), (-18.0, -24.0), (-13.0, -24.0), (-4.0, -24.0),
-          (4.0, -24.0), (13.0, -24.0), (18.0, -24.0), (24.0, -24.0)]
+# Spawn points (x, y): along the corridor just inside the single (west) entrance, so the swarm
+# enters as a real building search would and fans out east. (apartment corridor is y in [-2, 2].)
+STARTS = [(-21.0, 0.8), (-19.0, -0.8), (-17.0, 0.8), (-15.0, -0.8),
+          (-13.0, 0.8), (-11.0, -0.8), (-9.0, 0.8), (-7.0, -0.8)]
+# Per-world map footprint bound [xmin, xmax, ymin, ymax] and grid half-extent.
+WORLD_FOOTPRINT = {"apartment": ([-23.0, 23.0, -17.0, 17.0], 24.0)}
 
 
 def _setup(context, *args, **kwargs):
@@ -89,8 +91,10 @@ def _setup(context, *args, **kwargs):
         package="ros_gz_bridge", executable="parameter_bridge", output="screen",
         parameters=[{"config_file": bridge_cfg, "use_sim_time": True}])
 
+    footprint, half_extent = WORLD_FOOTPRINT.get(world_name, ([0.0, 0.0, 0.0, 0.0], 29.0))
     mapping = Node(package="swarm_search", executable="mapping_node", output="screen",
-                   parameters=[{"drones": drones, "half_extent": 29.0, "use_sim_time": True}])
+                   parameters=[{"drones": drones, "half_extent": half_extent,
+                                "footprint": footprint, "use_sim_time": True}])
     explore = Node(package="swarm_search", executable="explore_node", output="screen",
                    parameters=[{"drones": drones, "max_speed": 1.6, "obstacle_dist": 2.5,
                                 "separation_dist": 1.8, "use_sim_time": True}])
@@ -108,7 +112,7 @@ def _setup(context, *args, **kwargs):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("num_drones", default_value="8"),
-        DeclareLaunchArgument("world", default_value="building"),
+        DeclareLaunchArgument("world", default_value="apartment"),
         DeclareLaunchArgument("gui", default_value="false"),
         DeclareLaunchArgument("headless", default_value="true"),
         DeclareLaunchArgument("viewer", default_value="true"),

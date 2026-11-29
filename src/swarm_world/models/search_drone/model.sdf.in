@@ -17,6 +17,11 @@
         <geometry><box><size>0.6 0.6 0.18</size></box></geometry>
         <material><ambient>{COLOR} 1</ambient><diffuse>{COLOR} 1</diffuse><emissive>0.05 0.05 0.05 1</emissive></material>
       </visual>
+      <!-- Collision so the drone physically cannot pass through walls (faithful backstop; the
+           potential-field controller is what normally keeps it clear). -->
+      <collision name="body">
+        <geometry><cylinder><radius>0.3</radius><length>0.18</length></cylinder></geometry>
+      </collision>
       <sensor name="lidar" type="gpu_lidar">
         <pose>0 0 0.12 0 0 0</pose>
         <topic>/{NAME}/scan</topic>

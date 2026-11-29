@@ -44,12 +44,20 @@ class ExploreNode(Node):
         self.declare_parameter("obstacle_dist", 2.5)
         self.declare_parameter("separation_dist", 2.5)
         self.declare_parameter("min_cluster_cells", 2)
+        # Assignment weights: reward big frontiers (info-gain), penalise picking a target close to one
+        # another drone already claimed (dispersion -> drones spread to distinct regions, less overlap).
+        self.declare_parameter("gain_weight", 0.6)
+        self.declare_parameter("dispersion_weight", 9.0)
+        self.declare_parameter("dispersion_scale", 9.0)
         self.drones = list(self.get_parameter("drones").value)
         self.vmax = float(self.get_parameter("max_speed").value)
         self.goal_tol = float(self.get_parameter("goal_tol").value)
         self.d_obs = float(self.get_parameter("obstacle_dist").value)
         self.d_sep = float(self.get_parameter("separation_dist").value)
         self.min_cluster = int(self.get_parameter("min_cluster_cells").value)
+        self.gain_w = float(self.get_parameter("gain_weight").value)
+        self.disp_w = float(self.get_parameter("dispersion_weight").value)
+        self.disp_scale = float(self.get_parameter("dispersion_scale").value)
 
         self.grid: np.ndarray | None = None
         self.meta = None  # (res, w, h, ox, oy)
@@ -61,6 +69,7 @@ class ExploreNode(Node):
         self.planner_goal: dict[str, tuple | None] = {d: None for d in self.drones}
         self._prev_blocked: np.ndarray | None = None
         self.centroids: list[tuple[float, float]] = []
+        self.centroid_sizes: list[int] = []
         self.frontier_pts: list[tuple[float, float]] = []
         self._done_logged = False
 
@@ -124,6 +133,7 @@ class ExploreNode(Node):
             cents.append((self._cell_to_world(rs, cs), len(comp)))
         cents.sort(key=lambda x: -x[1])              # biggest frontiers first
         self.centroids = [c for c, _ in cents[:24]]
+        self.centroid_sizes = [s for _, s in cents[:24]]
 
         if not self.centroids:
             for d in self.drones:
@@ -190,39 +200,54 @@ class ExploreNode(Node):
         return wps[min(i0 + 3, len(wps) - 1)]
 
     def _assign(self):
-        cents = list(self.centroids)
-        claimed = set()
-        # Stickiness: keep a drone's goal if it is still near a live centroid and not yet reached.
-        for d in self.drones:
+        """Assign one frontier cluster per drone, minimising
+            travel_cost - gain_weight*sqrt(cluster_size) + dispersion_penalty(near a claimed cluster)
+        so drones favour big unexplored frontiers and spread to distinct regions (less redundancy).
+        Hysteresis keeps a drone on its current target while it is still valid."""
+        cents, sizes = self.centroids, self.centroid_sizes
+        drones = [d for d in self.drones if self.pose.get(d) is not None]
+        claimed: set[int] = set()
+        assigned: dict[str, int] = {}
+
+        for d in drones:                       # hysteresis
             g = self.goal.get(d)
-            p = self.pose.get(d)
-            if g is None or p is None:
+            if g is None:
                 continue
             j = _nearest(g, cents)
-            if j is not None and j not in claimed and math.dist(g, cents[j]) < 2.0 \
-                    and math.dist(p, cents[j]) > self.goal_tol:
-                self.goal[d] = cents[j]
+            if (j is not None and j not in claimed and math.dist(g, cents[j]) < 2.0
+                    and math.dist(self.pose[d], cents[j]) > self.goal_tol):
+                assigned[d] = j
                 claimed.add(j)
-        # Greedy nearest for the rest: shortest drone-centroid pairs first (spreads the swarm).
-        pending = [d for d in self.drones if self.pose.get(d) is not None and
-                   (self.goal.get(d) is None or _idx_of(self.goal[d], cents) is None
-                    or _idx_of(self.goal[d], cents) not in claimed)]
-        pairs = sorted(((math.dist(self.pose[d], cents[j]), d, j)
-                        for d in pending for j in range(len(cents)) if j not in claimed),
-                       key=lambda x: x[0])
-        assigned = set()
-        for _, d, j in pairs:
-            if d in assigned or j in claimed:
-                continue
-            self.goal[d] = cents[j]
-            assigned.add(d)
+
+        remaining = [d for d in drones if d not in assigned]
+        while remaining and len(claimed) < len(cents):
+            best = None
+            for d in remaining:
+                px, py = self.pose[d]
+                for j in range(len(cents)):
+                    if j in claimed:
+                        continue
+                    dist = math.hypot(cents[j][0] - px, cents[j][1] - py)
+                    gain = self.gain_w * math.sqrt(sizes[j])
+                    disp = 0.0
+                    if claimed:
+                        near = min(math.dist(cents[j], cents[k]) for k in claimed)
+                        disp = self.disp_w * math.exp(-near / self.disp_scale)
+                    score = dist - gain + disp
+                    if best is None or score < best[0]:
+                        best = (score, d, j)
+            _, d, j = best
+            assigned[d] = j
             claimed.add(j)
-        # More drones than frontiers: leftover drones share the nearest centroid.
-        for d in pending:
-            if d not in assigned and self.goal.get(d) is None:
-                j = _nearest(self.pose[d], cents)
-                if j is not None:
-                    self.goal[d] = cents[j]
+            remaining.remove(d)
+
+        for d in remaining:                    # more drones than clusters: share nearest
+            j = _nearest(self.pose[d], cents)
+            if j is not None:
+                assigned[d] = j
+
+        for d in self.drones:
+            self.goal[d] = cents[assigned[d]] if d in assigned else None
 
     # ---- 3: potential-field control ----
     def _control(self):
@@ -391,14 +416,6 @@ def _nearest(pt, pts):
     if not pts:
         return None
     return min(range(len(pts)), key=lambda i: math.dist(pt, pts[i]))
-
-
-def _idx_of(pt, pts):
-    """Index of the centroid pt currently equals (goals are set from centroids), else None."""
-    for i, q in enumerate(pts):
-        if math.dist(pt, q) < 1e-6:
-            return i
-    return None
 
 
 def main() -> None:

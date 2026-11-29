@@ -71,7 +71,7 @@ case "$cmd" in
       --build-arg UBUNTU_IMAGE --build-arg ROS_DISTRO --build-arg GZ_DISTRO "$ROOT" ;;
 
   up)
-    DRONES=8; WORLD=building; PORT="${SIM_PORT:-8088}"; BROWSER=1; DETACH=1
+    DRONES=8; WORLD=apartment; PORT="${SIM_PORT:-8088}"; BROWSER=1; DETACH=1
     while [ $# -gt 0 ]; do case "$1" in
       --drones) DRONES="$2"; shift 2;;
       --world) WORLD="$2"; shift 2;;

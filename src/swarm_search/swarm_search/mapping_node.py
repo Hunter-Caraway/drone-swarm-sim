@@ -36,6 +36,9 @@ class MappingNode(Node):
         # A lidar beam ending within this radius of another drone is a teammate hit, not a wall: the
         # GPU lidar renders the other drones' bodies. Ignore it (don't map teammates).
         self.declare_parameter("drone_mask_radius", 1.2)
+        # Building footprint [xmin, xmax, ymin, ymax]; cells outside are permanent wall (bounded
+        # exploration — no exterior frontiers). All-zero disables the bound.
+        self.declare_parameter("footprint", [0.0, 0.0, 0.0, 0.0])
         drones = list(self.get_parameter("drones").value)
         self.mask_r = float(self.get_parameter("drone_mask_radius").value)
         self.res = float(self.get_parameter("resolution").value)
@@ -46,6 +49,16 @@ class MappingNode(Node):
         self.logodds = np.zeros((self.W, self.W), dtype=np.float32)
         self.touched = np.zeros((self.W, self.W), dtype=bool)
         self.pose: dict[str, tuple[float, float]] = {}
+
+        # Interior mask from the footprint bound.
+        coords = (np.arange(self.W) + 0.5) * self.res + self.ox
+        X, Y = np.meshgrid(coords, coords)      # row index -> y, col -> x
+        fp = list(self.get_parameter("footprint").value)
+        if fp and any(abs(v) > 1e-6 for v in fp):
+            xmin, xmax, ymin, ymax = fp
+            self.interior = (X >= xmin) & (X <= xmax) & (Y >= ymin) & (Y <= ymax)
+        else:
+            self.interior = np.ones((self.W, self.W), dtype=bool)
 
         # Latched map so RViz/late subscribers get the current grid immediately.
         latched = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
@@ -123,21 +136,23 @@ class MappingNode(Node):
     def _apply(self, rows, cols, delta) -> None:
         if rows.size == 0:
             return
-        if delta < 0:   # free vote: never erode a confirmed wall
-            keep = self.logodds[rows, cols] < WALL_LOCK
-            rows, cols = rows[keep], cols[keep]
-            if rows.size == 0:
-                return
+        keep = self.interior[rows, cols]          # never update exterior (bounded)
+        if delta < 0:                             # free vote: never erode a confirmed wall
+            keep &= self.logodds[rows, cols] < WALL_LOCK
+        rows, cols = rows[keep], cols[keep]
+        if rows.size == 0:
+            return
         np.add.at(self.logodds, (rows, cols), delta)
         self.touched[rows, cols] = True
         np.clip(self.logodds, L_MIN, L_MAX, out=self.logodds)
 
     def _publish(self) -> None:
         data = np.full((self.W, self.W), -1, dtype=np.int8)
-        free = self.touched & (self.logodds <= L_THRESH)
-        occ = self.touched & (self.logodds > L_THRESH)
+        free = self.touched & (self.logodds <= L_THRESH) & self.interior
+        occ = self.touched & (self.logodds > L_THRESH) & self.interior
         data[free] = 0
         data[occ] = 100
+        data[~self.interior] = 100          # outside the building = permanent wall
 
         msg = OccupancyGrid()
         msg.header.stamp = self.get_clock().now().to_msg()
@@ -151,7 +166,9 @@ class MappingNode(Node):
         msg.data = data.reshape(-1).tolist()
         self.map_pub.publish(msg)
 
-        self.cov_pub.publish(Float32(data=float(self.touched.mean() * 100.0)))
+        interior_n = max(1, int(self.interior.sum()))
+        cov = float((self.touched & self.interior).sum()) / interior_n * 100.0
+        self.cov_pub.publish(Float32(data=cov))
 
 
 def main() -> None:
