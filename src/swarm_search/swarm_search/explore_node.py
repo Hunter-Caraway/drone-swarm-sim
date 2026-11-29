@@ -111,16 +111,7 @@ class ExploreNode(Node):
     def _plan(self):
         if self.grid is None:
             return
-        free = self.grid == 0
-        unknown = self.grid == -1
-        nbr_unknown = np.zeros_like(unknown)
-        nbr_unknown[:-1, :] |= unknown[1:, :]
-        nbr_unknown[1:, :] |= unknown[:-1, :]
-        nbr_unknown[:, :-1] |= unknown[:, 1:]
-        nbr_unknown[:, 1:] |= unknown[:, :-1]
-        frontier = free & nbr_unknown
-        rows, cols = np.where(frontier)
-        cells = set(zip(rows.tolist(), cols.tolist()))
+        cells = frontier_cells(self.grid)
         self.frontier_pts = [self._cell_to_world(r, c) for r, c in cells]
 
         clusters = _cluster(cells)
@@ -360,6 +351,20 @@ class ExploreNode(Node):
             "done": self._done_logged,
         }
         self.state_pub.publish(String(data=json.dumps(state)))
+
+
+def frontier_cells(grid) -> set:
+    """Frontier cells of an occupancy grid: known-free (0) cells with a 4-neighbour that is
+    unknown (-1). Returns a set of (row, col)."""
+    free = grid == 0
+    unknown = grid == -1
+    nbr = np.zeros_like(unknown)
+    nbr[:-1, :] |= unknown[1:, :]
+    nbr[1:, :] |= unknown[:-1, :]
+    nbr[:, :-1] |= unknown[:, 1:]
+    nbr[:, 1:] |= unknown[:, :-1]
+    rows, cols = np.where(free & nbr)
+    return set(zip(rows.tolist(), cols.tolist()))
 
 
 def _cluster(cells: set) -> list:
