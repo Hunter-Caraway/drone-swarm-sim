@@ -22,7 +22,8 @@ scripts/sim down
   model template, `launch/swarm.launch.py`, `tools/gen_apartment.py` / `tools/gen_building.py`
   (regenerate the world SDFs; gen_apartment runs a flood-fill connectivity check).
 - `src/swarm_search` — `mapping_node` (occupancy grid), `explore_node` (frontier + room-aware
-  assignment + control), `dstar_lite` (planner), `web_viewer` (browser 2-D map).
+  assignment + control), `dstar_lite` (planner), `web_viewer` (browser 2-D map), and SLAM mode
+  (`odom_sim_node` drifting odometry + `slam_node` correlative scan matching).
 - `src/swarm_interfaces` — legacy messages, not used by the current pipeline.
 - `scripts/sim` — the only entry point (build / up / down / logs / shell / exec).
 
@@ -41,8 +42,12 @@ scripts/sim down
   gets painted as a wall at startup). Teammate lidar returns are masked.
 - **Assignment is room-aware** (`explore_node`): segment free-space into rooms (erode + label) and
   penalise a frontier whose room another drone already claimed → one drone per room when possible.
-- **No simulator-truth rule is dropped** for this proof project: the mapper uses ground-truth pose
-  directly (the focus is the search algorithm, not localization/SLAM).
+- **Pose source:** by default `mapping_node` uses ground-truth pose (deterministic exploration demo).
+  `scripts/sim up --slam` switches to real SLAM: `odom_sim_node` makes drifting odometry (the only
+  thing that reads truth), and `slam_node` estimates each drone's pose by correlative scan matching on
+  a per-drone fine (0.15 m) likelihood field, publishing the estimated `/<d>/pose`. Ground truth is
+  bridged to `/<d>/pose_true` for evaluation only. Per-drone (not shared) fine maps are essential —
+  a shared fine map couples drones and destabilises localization.
 - Occupancy grid frame is `map`, ENU metres; drones never yaw (scan angle == world angle).
 
 ## Verify external facts

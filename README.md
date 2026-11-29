@@ -8,8 +8,10 @@ revealed map is shown live in a browser. On a 46 × 34 m, 8-unit floor the swarm
 interior in about **20–30 s** with no two drones wasting time in the same room.
 
 This is a concept check, not a flight-dynamics simulator: the drones are kinematic (direct velocity
-control, no autopilot) and the mapper uses ground-truth pose, so the focus is the swarm *algorithm* —
-exploration, multi-robot coordination, and planning — running in a real Gazebo world.
+control, no autopilot). By default the mapper uses ground-truth pose so the focus is the swarm
+*algorithm* — exploration, multi-robot coordination, and planning — but a **SLAM mode**
+(`scripts/sim up --slam`) drops the ground-truth cheat and has each drone estimate its own pose by
+scan-matching (see [SLAM mode](#slam-mode)). All of it runs in a real Gazebo world.
 
 ![swarm search demo](docs/img/swarm-demo.gif)
 
@@ -91,6 +93,29 @@ Coordination design follows the multi-robot literature: segmentation-based assig
 Moors; Wurm et al.) sends robots to distinct regions, and frontiers are scored by travel cost minus
 expected information gain with hysteresis to avoid target flip-flopping.
 
+## SLAM mode
+
+```bash
+scripts/sim up --slam        # 8 drones localize themselves — no ground-truth pose
+```
+
+By default the mapper reads each drone's true pose from Gazebo. `--slam` removes that: each drone is
+given only a **drifting dead-reckoned odometry** (`odom_sim_node` — the realistic error a real robot
+accumulates) and its lidar, and it recovers its own pose by **correlative scan matching** against the
+map it is building (`slam_node`):
+
+- predict the pose from odometry, then search a small x/y/yaw window for the pose that best lines the
+  scan up with known walls, on a **fine (0.15 m) likelihood field** (the 0.5 m exploration grid is too
+  coarse to localize on);
+- an **odometry prior**, a **trust region**, a match-confidence **gate** and trusting odometry until
+  the map has structure keep it stable;
+- each drone localizes against **its own** fine map — a shared fine map couples the drones and makes
+  multi-robot localization unstable; only the coarse exploration map is shared.
+
+Measured (8 drones, full apartment run): dead-reckoned **odometry drifts to ~0.9 m (1.5 m worst)**
+while **SLAM stays at ~0.05–0.3 m** and the map it builds — with no ground truth — is clean. The
+`/<name>/pose_true` topics are published for evaluation only; `slam_node` never reads them.
+
 ## Tests
 
 ```bash
@@ -107,8 +132,8 @@ and the frontier/clustering helpers.
   there is no flight controller, no 3-D dynamics, and a 2-D lidar. Collision was tried for realism but
   removed — contacts fought the velocity controller and ejected drones — so walls are respected by the
   planner, not physics. A drone can clip a wall corner briefly (~0–1 transient cells per run).
-- **Ground-truth pose, no SLAM/localization.** The mapper reads each drone's true pose from Gazebo;
-  the project is about search and coordination, not state estimation.
+- **Ground-truth pose by default.** The mapper reads each drone's true pose from Gazebo so the
+  exploration demo is deterministic. Run `--slam` to instead estimate pose from the lidar (below).
 - **Single floor.** The apartment has one floor with two stairwell cores as rooms; drones do not go
   between floors.
 
@@ -118,6 +143,6 @@ and the frontier/clustering helpers.
 scripts/sim                  build / up / down / logs / shell / exec — the only entry point
 docker/                      lean ROS 2 Jazzy + Gazebo Harmonic image
 src/swarm_world/             worlds (apartment, building, arena), drone model, launch, generators
-src/swarm_search/            mapping, exploration + coordination, D* Lite, web viewer, tests
+src/swarm_search/            mapping, exploration + coordination, D* Lite, SLAM (odom_sim + slam_node), web viewer, tests
 src/swarm_interfaces/        legacy messages (not used by the current pipeline)
 ```

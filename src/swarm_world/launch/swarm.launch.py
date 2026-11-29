@@ -39,6 +39,7 @@ def _setup(context, *args, **kwargs):
     gui = LaunchConfiguration("gui").perform(context).lower() == "true"
     headless = LaunchConfiguration("headless").perform(context).lower() == "true"
     want_viewer = LaunchConfiguration("viewer").perform(context).lower() == "true"
+    want_slam = LaunchConfiguration("slam").perform(context).lower() == "true"
     port = int(LaunchConfiguration("port").perform(context))
     drones = [f"uav_{i+1}" for i in range(n)]
 
@@ -74,7 +75,10 @@ def _setup(context, *args, **kwargs):
             {"ros_topic_name": f"/{d}/cmd_vel", "gz_topic_name": f"/model/{d}/cmd_vel",
              "ros_type_name": "geometry_msgs/msg/Twist", "gz_type_name": "gz.msgs.Twist",
              "direction": "ROS_TO_GZ"},
-            {"ros_topic_name": f"/{d}/pose", "gz_topic_name": f"/model/{d}/pose",
+            # In SLAM mode the ground-truth pose goes to /<d>/pose_true (odom_sim reads it, slam_node
+            # does not); slam_node then publishes the ESTIMATED /<d>/pose that mapping/explore use.
+            {"ros_topic_name": f"/{d}/pose_true" if want_slam else f"/{d}/pose",
+             "gz_topic_name": f"/model/{d}/pose",
              "ros_type_name": "geometry_msgs/msg/PoseStamped", "gz_type_name": "gz.msgs.Pose",
              "direction": "GZ_TO_ROS"},
             {"ros_topic_name": f"/{d}/scan", "gz_topic_name": f"/{d}/scan",
@@ -92,19 +96,30 @@ def _setup(context, *args, **kwargs):
         parameters=[{"config_file": bridge_cfg, "use_sim_time": True}])
 
     footprint, half_extent = WORLD_FOOTPRINT.get(world_name, ([0.0, 0.0, 0.0, 0.0], 29.0))
-    mapping = Node(package="swarm_search", executable="mapping_node", output="screen",
-                   parameters=[{"drones": drones, "half_extent": half_extent,
-                                "footprint": footprint, "use_sim_time": True}])
     explore = Node(package="swarm_search", executable="explore_node", output="screen",
                    parameters=[{"drones": drones, "max_speed": 1.6, "obstacle_dist": 2.5,
                                 "separation_dist": 1.8, "use_sim_time": True}])
-
     viewer = Node(package="swarm_search", executable="web_viewer", output="screen",
                   parameters=[{"port": port, "use_sim_time": True}])
 
+    if want_slam:
+        # SLAM: odometry drifts from truth; slam_node localizes by scan matching and builds the map.
+        map_nodes = [
+            Node(package="swarm_search", executable="odom_sim_node", output="screen",
+                 parameters=[{"drones": drones, "use_sim_time": True}]),
+            Node(package="swarm_search", executable="slam_node", output="screen",
+                 parameters=[{"drones": drones, "half_extent": half_extent,
+                              "footprint": footprint, "use_sim_time": True}]),
+        ]
+    else:
+        # Ground-truth baseline: mapping reads true pose directly.
+        map_nodes = [Node(package="swarm_search", executable="mapping_node", output="screen",
+                          parameters=[{"drones": drones, "half_extent": half_extent,
+                                       "footprint": footprint, "use_sim_time": True}])]
+
     # Give Gazebo a few seconds, then spawn drones; then bring up bridge + algorithm + viewer.
     actions.append(TimerAction(period=4.0, actions=spawns))
-    post = [bridge_node, mapping, explore] + ([viewer] if want_viewer else [])
+    post = [bridge_node] + map_nodes + [explore] + ([viewer] if want_viewer else [])
     actions.append(TimerAction(period=7.0, actions=post))
     return actions
 
@@ -116,6 +131,7 @@ def generate_launch_description():
         DeclareLaunchArgument("gui", default_value="false"),
         DeclareLaunchArgument("headless", default_value="true"),
         DeclareLaunchArgument("viewer", default_value="true"),
+        DeclareLaunchArgument("slam", default_value="false"),
         DeclareLaunchArgument("port", default_value="8088"),
         OpaqueFunction(function=_setup),
     ])

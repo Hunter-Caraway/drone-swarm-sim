@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # drone-swarm-sim CLI (lean swarm-search build).
 #   scripts/sim build [--no-cache]
-#   scripts/sim up [--drones N] [--world building|arena] [--port P] [--no-browser] [--foreground]
+#   scripts/sim up [--drones N] [--world apartment|building|arena] [--slam] [--port P] [--no-browser] [--foreground]
 #   scripts/sim down | status | logs [-f] | shell | exec <cmd...>
 # The simulation runs in Gazebo (headless server). The live 2-D map is a web page served by the
 # container; `up` opens it in Chromium on monitor 1 (this host is Wayland-only, so no RViz/Gazebo GUI).
@@ -73,17 +73,18 @@ case "$cmd" in
       --build-arg UBUNTU_IMAGE --build-arg ROS_DISTRO --build-arg GZ_DISTRO "$ROOT" ;;
 
   up)
-    DRONES=8; WORLD=apartment; PORT="${SIM_PORT:-8088}"; BROWSER=1; DETACH=1
+    DRONES=8; WORLD=apartment; PORT="${SIM_PORT:-8088}"; BROWSER=1; DETACH=1; SLAM=false
     while [ $# -gt 0 ]; do case "$1" in
       --drones) DRONES="$2"; shift 2;;
       --world) WORLD="$2"; shift 2;;
       --port) PORT="$2"; shift 2;;
+      --slam) SLAM=true; shift;;
       --no-browser) BROWSER=0; shift;;
       --foreground) DETACH=0; BROWSER=0; shift;;
       *) usage; exit 2;; esac; done
     docker rm -f "$CNAME" >/dev/null 2>&1 || true
     gpu_args
-    LAUNCH="ros2 launch swarm_world swarm.launch.py num_drones:=$DRONES world:=$WORLD headless:=true viewer:=true port:=$PORT"
+    LAUNCH="ros2 launch swarm_world swarm.launch.py num_drones:=$DRONES world:=$WORLD slam:=$SLAM headless:=true viewer:=true port:=$PORT"
     BUILD="colcon build --symlink-install --packages-select swarm_world swarm_search"
     ENTRY="set -e; $RUN_ENV; cd /ws; echo '== building workspace =='; $BUILD; source /ws/install/setup.bash; echo '== launching =='; exec $LAUNCH"
     RUNFLAGS=(-p "127.0.0.1:$PORT:$PORT" "${GPU_ARGS[@]}" --ipc=host -v "$ROOT:/ws")
