@@ -13,15 +13,16 @@ branch `archive/safety-prototype`. Ignore it unless asked.)
 ## Run it
 ```bash
 scripts/sim build      # ROS 2 Jazzy + Gazebo Harmonic + ros_gz image (no PX4)
-scripts/sim up         # 8 drones, building world, D* Lite, live viewer at :8088
+scripts/sim up         # 8 drones, apartment world, D* Lite, live viewer at :8088
 scripts/sim down
 ```
 
 ## Layout
-- `src/swarm_world` — Gazebo worlds (`building`, `arena`), the `search_drone` model template,
-  `launch/swarm.launch.py`, `tools/gen_building.py` (regenerates `worlds/building.sdf`).
-- `src/swarm_search` — `mapping_node` (occupancy grid), `explore_node` (frontier + assignment +
-  control), `dstar_lite` (planner), `web_viewer` (browser 2-D map).
+- `src/swarm_world` — Gazebo worlds (`apartment` [default], `building`, `arena`), the `search_drone`
+  model template, `launch/swarm.launch.py`, `tools/gen_apartment.py` / `tools/gen_building.py`
+  (regenerate the world SDFs; gen_apartment runs a flood-fill connectivity check).
+- `src/swarm_search` — `mapping_node` (occupancy grid), `explore_node` (frontier + room-aware
+  assignment + control), `dstar_lite` (planner), `web_viewer` (browser 2-D map).
 - `src/swarm_interfaces` — legacy messages, not used by the current pipeline.
 - `scripts/sim` — the only entry point (build / up / down / logs / shell / exec).
 
@@ -31,9 +32,15 @@ scripts/sim down
   `hyprctl dispatch` is unreliable on this build (lua IPC), so window auto-placement is best-effort.
 - **GPU:** Gazebo's GPU lidar needs the AMD card (card0/renderD129); the NVIDIA card has no
   in-container driver. `scripts/sim` auto-selects AMD; `SIM_SOFTWARE_GL=1` forces llvmpipe.
-- **Drones have no collision** (kinematic point robots); never map teammates (mapper masks lidar
-  beams that end on another drone), and don't let thin walls erode — confirmed walls are locked and
-  world walls are >= 1 grid cell thick.
+- **Drones have no collision** (kinematic point robots — collision + velocity control ejected them).
+  Walls are respected by the planner, not physics: D\* avoids occupied cells and penalises unknown
+  cells (`unknown_cost`), plus lidar repulsion.
+- **Mapping is bounded** to the building footprint (cells outside = permanent wall → no exterior
+  frontiers; coverage is interior-only). Confirmed walls are locked against erosion, world walls are
+  >= 1 grid cell thick, and mapping **waits for every drone's pose** before integrating (else a drone
+  gets painted as a wall at startup). Teammate lidar returns are masked.
+- **Assignment is room-aware** (`explore_node`): segment free-space into rooms (erode + label) and
+  penalise a frontier whose room another drone already claimed → one drone per room when possible.
 - **No simulator-truth rule is dropped** for this proof project: the mapper uses ground-truth pose
   directly (the focus is the search algorithm, not localization/SLAM).
 - Occupancy grid frame is `map`, ENU metres; drones never yaw (scan angle == world angle).
