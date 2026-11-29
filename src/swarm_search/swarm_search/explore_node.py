@@ -52,6 +52,11 @@ class ExploreNode(Node):
         # Extra D* cost to route a path through an unknown cell: keeps drones on known-free routes
         # (corridors/doorways) instead of shortcutting through unmapped walls.
         self.declare_parameter("unknown_cost", 2.5)
+        # Room-claiming: segment revealed free-space into rooms (erode to pinch doorways, then label)
+        # and give at most one drone per room — drones peel off to the next unclaimed room.
+        self.declare_parameter("room_erode_iters", 3)
+        self.declare_parameter("min_room_cells", 12)
+        self.declare_parameter("room_penalty", 14.0)   # cost added for a frontier in a claimed room
         self.drones = list(self.get_parameter("drones").value)
         self.vmax = float(self.get_parameter("max_speed").value)
         self.goal_tol = float(self.get_parameter("goal_tol").value)
@@ -62,6 +67,9 @@ class ExploreNode(Node):
         self.disp_w = float(self.get_parameter("dispersion_weight").value)
         self.disp_scale = float(self.get_parameter("dispersion_scale").value)
         self.unknown_cost = float(self.get_parameter("unknown_cost").value)
+        self.erode_iters = int(self.get_parameter("room_erode_iters").value)
+        self.min_room_cells = int(self.get_parameter("min_room_cells").value)
+        self.room_penalty = float(self.get_parameter("room_penalty").value)
 
         self.grid: np.ndarray | None = None
         self.meta = None  # (res, w, h, ox, oy)
@@ -207,15 +215,65 @@ class ExploreNode(Node):
         i0 = min(range(len(wps)), key=lambda i: math.dist(p, wps[i]))
         return wps[min(i0 + 3, len(wps) - 1)]
 
+    def _segment_rooms(self):
+        """Segment the revealed free-space into rooms: erode the free mask to pinch off narrow
+        doorways, then 4-connected label the cores. Returns a list of room centroids (world)."""
+        free = self.grid == 0
+        er = free
+        for _ in range(self.erode_iters):
+            e = er.copy()
+            e[:-1, :] &= er[1:, :]
+            e[1:, :] &= er[:-1, :]
+            e[:, :-1] &= er[:, 1:]
+            e[:, 1:] &= er[:, :-1]
+            er = e
+        H, W = er.shape
+        labels = np.zeros((H, W), dtype=np.int32)
+        rooms = []
+        rid = 0
+        for r0 in range(H):
+            for c0 in range(W):
+                if not er[r0, c0] or labels[r0, c0]:
+                    continue
+                rid += 1
+                stack = [(r0, c0)]
+                labels[r0, c0] = rid
+                comp = []
+                while stack:
+                    r, c = stack.pop()
+                    comp.append((r, c))
+                    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        nr, nc = r + dr, c + dc
+                        if 0 <= nr < H and 0 <= nc < W and er[nr, nc] and not labels[nr, nc]:
+                            labels[nr, nc] = rid
+                            stack.append((nr, nc))
+                if len(comp) >= self.min_room_cells:
+                    rr = sum(p[0] for p in comp) / len(comp)
+                    cc = sum(p[1] for p in comp) / len(comp)
+                    rooms.append(self._cell_to_world(rr, cc))
+        return rooms
+
     def _assign(self):
-        """Assign one frontier cluster per drone, minimising
-            travel_cost - gain_weight*sqrt(cluster_size) + dispersion_penalty(near a claimed cluster)
-        so drones favour big unexplored frontiers and spread to distinct regions (less redundancy).
-        Hysteresis keeps a drone on its current target while it is still valid."""
+        """Room-aware frontier assignment. For each (drone, frontier) the score is
+            travel_cost - gain_weight*sqrt(size) + dispersion_penalty + room_penalty
+        where room_penalty applies when that frontier's room is already claimed by another drone.
+        The room penalty yields one-drone-per-room (the "chain": a drone enters a room, the next drone
+        takes the next room) when rooms are plentiful, while the distance/gain terms keep every drone
+        productive — no clumping — when drones outnumber rooms. Hysteresis keeps a drone on its
+        current target while it is still valid."""
         cents, sizes = self.centroids, self.centroid_sizes
+        rooms = self._segment_rooms()
+        owner = [(_nearest(c, rooms) if rooms else -1) for c in cents]   # room index per frontier
         drones = [d for d in self.drones if self.pose.get(d) is not None]
         claimed: set[int] = set()
+        claimed_rooms: set[int] = set()
         assigned: dict[str, int] = {}
+
+        def claim(d, j):
+            assigned[d] = j
+            claimed.add(j)
+            if owner[j] >= 0:
+                claimed_rooms.add(owner[j])
 
         for d in drones:                       # hysteresis
             g = self.goal.get(d)
@@ -224,8 +282,7 @@ class ExploreNode(Node):
             j = _nearest(g, cents)
             if (j is not None and j not in claimed and math.dist(g, cents[j]) < 2.0
                     and math.dist(self.pose[d], cents[j]) > self.goal_tol):
-                assigned[d] = j
-                claimed.add(j)
+                claim(d, j)
 
         remaining = [d for d in drones if d not in assigned]
         while remaining and len(claimed) < len(cents):
@@ -241,15 +298,16 @@ class ExploreNode(Node):
                     if claimed:
                         near = min(math.dist(cents[j], cents[k]) for k in claimed)
                         disp = self.disp_w * math.exp(-near / self.disp_scale)
-                    score = dist - gain + disp
+                    room_pen = (self.room_penalty
+                                if (owner[j] >= 0 and owner[j] in claimed_rooms) else 0.0)
+                    score = dist - gain + disp + room_pen
                     if best is None or score < best[0]:
                         best = (score, d, j)
             _, d, j = best
-            assigned[d] = j
-            claimed.add(j)
+            claim(d, j)
             remaining.remove(d)
 
-        for d in remaining:                    # more drones than clusters: share nearest
+        for d in remaining:                    # fewer frontiers than drones: share the nearest
             j = _nearest(self.pose[d], cents)
             if j is not None:
                 assigned[d] = j

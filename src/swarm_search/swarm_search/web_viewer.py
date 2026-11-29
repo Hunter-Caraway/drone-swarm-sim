@@ -49,7 +49,7 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let grid=document.createElement('canvas'),gctx=grid.getContext('2d');
 function resize(){cv.width=innerWidth;cv.height=innerHeight;}
 addEventListener('resize',resize);resize();
-let M=null,S=null;
+let M=null,S=null,lastMapData=null;
 function buildGrid(m){
   grid.width=m.w;grid.height=m.h;
   const raw=atob(m.data),img=gctx.createImageData(m.w,m.h);
@@ -95,7 +95,7 @@ async function poll(){
   try{
     const r=await fetch('/data',{cache:'no-store'});const j=await r.json();
     document.getElementById('off').style.display='none';
-    if(j.map){M=j.map;buildGrid(j.map);}
+    if(j.map){M=j.map; if(j.map.data!==lastMapData){lastMapData=j.map.data; buildGrid(j.map);}}
     S=j.state;
     document.getElementById('cov').textContent=(j.coverage||0).toFixed(1)+'%';
     document.getElementById('st').textContent=(S&&S.done)?'area explored ✓':'exploring';
