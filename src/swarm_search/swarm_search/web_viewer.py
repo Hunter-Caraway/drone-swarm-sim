@@ -34,7 +34,7 @@ PAGE = r"""<!doctype html><html><head><meta charset="utf-8"><title>Swarm Search<
  #off{position:fixed;top:10px;right:12px;color:#ff6b6b;display:none}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="hud"><b>Frontier swarm search</b><br>coverage <span id="cov">--</span> · <span id="st">connecting…</span></div>
+<div id="hud"><b>Frontier swarm search</b><br>coverage <span id="cov">--</span> · <span id="st">connecting…</span><span id="loc"></span></div>
 <div id="legend">
  <span class="sw" style="background:#dfe4ea"></span>free
  <span class="sw" style="background:#0b0e13"></span>wall
@@ -99,6 +99,8 @@ async function poll(){
     S=j.state;
     document.getElementById('cov').textContent=(j.coverage||0).toFixed(1)+'%';
     document.getElementById('st').textContent=(S&&S.done)?'area explored ✓':'exploring';
+    const L=j.slam;
+    document.getElementById('loc').innerHTML = L ? ('<br>localization (no ground truth) — SLAM <b style="color:#4dff66">'+L.slam.toFixed(2)+' m</b> vs raw odometry '+L.odom.toFixed(2)+' m') : '';
   }catch(e){document.getElementById('off').style.display='block';}
   draw();
   setTimeout(poll,150);
@@ -114,6 +116,7 @@ class Shared:
         self.map = None       # dict or None
         self.state = {}
         self.coverage = 0.0
+        self.slam = None      # {"slam": m, "odom": m} in SLAM mode, else None
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -134,6 +137,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.startswith("/data"):
             with self.shared.lock:
                 payload = {"map": self.shared.map, "state": self.shared.state,
+                           "slam": self.shared.slam,
                            "coverage": self.shared.coverage}
             self._send(200, json.dumps(payload).encode(), "application/json")
         elif self.path in ("/", "/index.html"):
@@ -154,6 +158,7 @@ class WebViewer(Node):
         self.create_subscription(OccupancyGrid, "/map", self._on_map, latched)
         self.create_subscription(String, "/swarm/state", self._on_state, 10)
         self.create_subscription(Float32, "/swarm/coverage", self._on_cov, 10)
+        self.create_subscription(String, "/swarm/slam_eval", self._on_slam, 10)
 
         Handler.shared = self.shared
         self.httpd = ThreadingHTTPServer(("0.0.0.0", port), Handler)
@@ -176,6 +181,13 @@ class WebViewer(Node):
             return
         with self.shared.lock:
             self.shared.state = s
+
+    def _on_slam(self, msg: String):
+        try:
+            with self.shared.lock:
+                self.shared.slam = json.loads(msg.data)
+        except json.JSONDecodeError:
+            pass
 
     def _on_cov(self, msg: Float32):
         with self.shared.lock:

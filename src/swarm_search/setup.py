@@ -23,6 +23,7 @@ setup(
             "web_viewer = swarm_search.web_viewer:main",
             "odom_sim_node = swarm_search.odom_sim_node:main",
             "slam_node = swarm_search.slam_node:main",
+            "slam_eval_node = swarm_search.slam_eval_node:main",
         ],
     },
 )

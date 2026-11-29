@@ -110,6 +110,8 @@ def _setup(context, *args, **kwargs):
             Node(package="swarm_search", executable="slam_node", output="screen",
                  parameters=[{"drones": drones, "half_extent": half_extent,
                               "footprint": footprint, "use_sim_time": True}]),
+            Node(package="swarm_search", executable="slam_eval_node", output="screen",
+                 parameters=[{"drones": drones, "use_sim_time": True}]),
         ]
     else:
         # Ground-truth baseline: mapping reads true pose directly.
