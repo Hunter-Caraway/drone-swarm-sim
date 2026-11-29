@@ -52,10 +52,13 @@ Gazebo (building world, N kinematic lidar drones)
   the building footprint** (cells outside are permanent wall, so no exterior frontiers). Confirmed
   walls are locked against erosion; lidar beams that hit a teammate are ignored.
 - **Search** (`swarm_search/explore_node.py`): frontier cells (known-free next to unknown) are
-  clustered into goals; each drone is assigned a goal by a **dispersion-weighted rule** — reward big
-  frontiers (information gain), subtract travel cost, and penalise picking a target near one another
-  drone already claimed, with hysteresis — so the swarm spreads to distinct regions instead of
-  re-covering ground. Each drone plans to its goal with **D\* Lite** (`swarm_search/dstar_lite.py`),
+  clustered into goals; the revealed free-space is **segmented into rooms** (erode to pinch doorways,
+  then label). Each drone is assigned a goal by a **room-aware, dispersion-weighted rule** — reward
+  big frontiers (information gain), subtract travel cost, penalise a target near one another drone
+  already claimed, and add a **room penalty** when a target's room is already claimed, with hysteresis.
+  This gives one-drone-per-room (a drone enters a room, the next drone takes the next — the exploration
+  "chains" down the building) while keeping every drone productive when drones outnumber rooms. Each
+  drone plans to its goal with **D\* Lite** (`swarm_search/dstar_lite.py`),
   repaired incrementally as the map is revealed; a potential field (goal attraction + lidar repulsion
   + inter-drone separation) drives it.
 - **Viewer** (`swarm_search/web_viewer.py`): a dependency-free HTTP server + canvas page.

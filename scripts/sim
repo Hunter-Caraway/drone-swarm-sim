@@ -47,8 +47,10 @@ for c in json.load(sys.stdin):
   sleep 1
   # Dedicated profile + software rendering: a separate Chromium instance (does not touch the user's
   # main browser) whose 2-D canvas renders reliably on this multi-GPU Wayland host.
+  # --disable-dev-shm-usage: use /tmp instead of the small /dev/shm (prevents renderer SIGTRAP
+  # crashes under software rendering on this host).
   setsid "$chrome" --user-data-dir=/tmp/swarm-viewer-profile --disable-gpu \
-    --new-window --app="$url" >/dev/null 2>&1 &
+    --disable-dev-shm-usage --new-window --app="$url" >/dev/null 2>&1 &
   for i in $(seq 1 24); do
     addr=$(hyprctl clients -j 2>/dev/null | python3 -c 'import sys,json
 for c in json.load(sys.stdin):
