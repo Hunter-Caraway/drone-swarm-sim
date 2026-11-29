@@ -20,8 +20,9 @@ NBRS8 = [(1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0),
 
 
 class DStarLite:
-    def __init__(self, blocked, start, goal):
+    def __init__(self, blocked, start, goal, cost=None):
         self.blocked = blocked           # 2-D numpy bool array (True = impassable)
+        self.cost = cost                 # optional 2-D array: extra cost to ENTER each cell
         self.h, self.w = blocked.shape
         self.start = start
         self.goal = goal
@@ -67,9 +68,12 @@ class DStarLite:
                 yield (nr, nc), cost
 
     def _edge(self, v, base):
-        """Cost to enter cell v; inf if blocked (the goal is always enterable)."""
+        """Cost to enter cell v; inf if blocked (the goal is always enterable). An optional per-cell
+        cost (e.g. a penalty on unknown cells) is added so the search prefers known-free routes."""
         if v != self.goal and self.blocked[v[0], v[1]]:
             return INF
+        if self.cost is not None:
+            return base + float(self.cost[v[0], v[1]])
         return base
 
     def _update_vertex(self, u):
@@ -119,9 +123,12 @@ class DStarLite:
         self.km += math.hypot(self.start[0] - new_start[0], self.start[1] - new_start[1])
         self.start = new_start
 
-    def set_blocked(self, new_blocked, changed):
-        """Apply a new blocked grid; `changed` = iterable of (r,c) whose blocked state flipped."""
+    def set_blocked(self, new_blocked, changed, new_cost=None):
+        """Apply a new blocked grid (and optional cost grid); `changed` = iterable of (r,c) whose
+        blocked state or entry cost changed."""
         self.blocked = new_blocked
+        if new_cost is not None:
+            self.cost = new_cost
         for cell in changed:
             self._update_vertex(cell)
             for s, _ in self._neighbors(cell):

@@ -10,6 +10,8 @@ multi-robot search + coverage, not state estimation.
 """
 from __future__ import annotations
 
+import time
+
 import numpy as np
 import rclpy
 from geometry_msgs.msg import PoseStamped
@@ -49,6 +51,8 @@ class MappingNode(Node):
         self.logodds = np.zeros((self.W, self.W), dtype=np.float32)
         self.touched = np.zeros((self.W, self.W), dtype=bool)
         self.pose: dict[str, tuple[float, float]] = {}
+        self.n_drones = len(drones)
+        self._t0 = time.monotonic()      # startup grace for the teammate mask
 
         # Interior mask from the footprint bound.
         coords = (np.arange(self.W) + 0.5) * self.res + self.ox
@@ -83,9 +87,14 @@ class MappingNode(Node):
 
     def _make_scan_cb(self, name):
         def cb(msg: LaserScan) -> None:
-            if name in self.pose:
-                others = [self.pose[o] for o in self.pose if o != name]
-                self._integrate(self.pose[name], msg, others)
+            # Wait for every drone's pose before mapping, so teammates are always masked (otherwise a
+            # drone's body gets painted as a wall at startup). Fall back after a grace period.
+            if name not in self.pose:
+                return
+            if len(self.pose) < self.n_drones and (time.monotonic() - self._t0) < 8.0:
+                return
+            others = [self.pose[o] for o in self.pose if o != name]
+            self._integrate(self.pose[name], msg, others)
         return cb
 
     def _integrate(self, pos, scan: LaserScan, others=()) -> None:

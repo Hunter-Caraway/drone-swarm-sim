@@ -1,8 +1,10 @@
 # drone-swarm-sim — multi-robot frontier search in Gazebo
 
-A proof/portfolio project: a swarm of simple drones autonomously explores a simulated building in
-**Gazebo Harmonic**, building a shared 2-D occupancy map with **frontier-based exploration** and
-**D\* Lite** path planning. The revealed map is shown live in a browser.
+A proof/portfolio project: a swarm of drones autonomously explores a simulated **apartment building**
+in **Gazebo Harmonic** (one entrance, central corridor, 8 units, 2 stairwell cores), building a shared
+2-D occupancy map with **frontier-based exploration**, **dispersion-weighted multi-robot coordination**
+and **D\* Lite** path planning. Exploration is bounded to the building footprint, the drones have real
+collision bodies (no flying through walls), and the revealed map is shown live in a browser.
 
 ![swarm search demo](docs/img/swarm-demo.gif)
 
@@ -20,9 +22,10 @@ scripts/sim down         # stop
 that in a browser automatically. Options:
 
 ```bash
-scripts/sim up --drones 4 --world arena      # fewer drones / the simpler open arena
-scripts/sim up --no-browser                  # just run; open http://localhost:8088/ yourself
-scripts/sim logs -f                          # follow logs
+scripts/sim up --drones 4                     # fewer drones
+scripts/sim up --world building               # the 3x3-room building, or --world arena (open)
+scripts/sim up --no-browser                   # just run; open http://localhost:8088/ yourself
+scripts/sim logs -f                           # follow logs
 ```
 
 The viewer shows the occupancy grid filling in (grey = unknown, white = free, black = wall), each
@@ -42,22 +45,26 @@ Gazebo (building world, N kinematic lidar drones)
   web_viewer ── /map + /swarm/state → http://localhost:8088/ (browser 2-D map)
 ```
 
-- **Drones** (`swarm_world/models/search_drone`): kinematic hover-bots moved directly by Gazebo's
-  VelocityControl (no flight controller), each with a 2-D GPU lidar. No collision — a point robot;
-  obstacle avoidance is done in software.
-- **Mapping** (`swarm_search/mapping_node.py`): log-odds occupancy grid from all lidars. Confirmed
-  walls are locked so grazing beams can't erode them; beams that hit a teammate are ignored.
+- **Drones** (`swarm_world/models/search_drone`): hover-bots moved by Gazebo's VelocityControl (no
+  flight controller), each with a 2-D GPU lidar and a **collision body** so they cannot pass through
+  walls; the potential-field controller normally keeps them clear and collision is the backstop.
+- **Mapping** (`swarm_search/mapping_node.py`): log-odds occupancy grid from all lidars, **bounded to
+  the building footprint** (cells outside are permanent wall, so no exterior frontiers). Confirmed
+  walls are locked against erosion; lidar beams that hit a teammate are ignored.
 - **Search** (`swarm_search/explore_node.py`): frontier cells (known-free next to unknown) are
-  clustered; goals are assigned greedily so drones spread out; each drone plans to its goal with
-  **D\* Lite** (`swarm_search/dstar_lite.py`), which repairs the path incrementally as the map is
-  revealed; a potential field (goal attraction + lidar repulsion + inter-drone separation) drives it.
+  clustered into goals; each drone is assigned a goal by a **dispersion-weighted rule** — reward big
+  frontiers (information gain), subtract travel cost, and penalise picking a target near one another
+  drone already claimed, with hysteresis — so the swarm spreads to distinct regions instead of
+  re-covering ground. Each drone plans to its goal with **D\* Lite** (`swarm_search/dstar_lite.py`),
+  repaired incrementally as the map is revealed; a potential field (goal attraction + lidar repulsion
+  + inter-drone separation) drives it.
 - **Viewer** (`swarm_search/web_viewer.py`): a dependency-free HTTP server + canvas page.
 
 ## Packages
 
 | Package | What |
 |---|---|
-| `swarm_world` | Gazebo worlds (`building`, `arena`), drone model, launch, `tools/gen_building.py` |
+| `swarm_world` | Gazebo worlds (`apartment`, `building`, `arena`), drone model, launch, `tools/gen_apartment.py` (connectivity-checked) |
 | `swarm_search` | mapping, frontier exploration, D\* Lite, web viewer |
 | `swarm_interfaces` | (legacy messages; not used by the current pipeline) |
 

@@ -49,6 +49,9 @@ class ExploreNode(Node):
         self.declare_parameter("gain_weight", 0.6)
         self.declare_parameter("dispersion_weight", 9.0)
         self.declare_parameter("dispersion_scale", 9.0)
+        # Extra D* cost to route a path through an unknown cell: keeps drones on known-free routes
+        # (corridors/doorways) instead of shortcutting through unmapped walls.
+        self.declare_parameter("unknown_cost", 2.5)
         self.drones = list(self.get_parameter("drones").value)
         self.vmax = float(self.get_parameter("max_speed").value)
         self.goal_tol = float(self.get_parameter("goal_tol").value)
@@ -58,6 +61,7 @@ class ExploreNode(Node):
         self.gain_w = float(self.get_parameter("gain_weight").value)
         self.disp_w = float(self.get_parameter("dispersion_weight").value)
         self.disp_scale = float(self.get_parameter("dispersion_scale").value)
+        self.unknown_cost = float(self.get_parameter("unknown_cost").value)
 
         self.grid: np.ndarray | None = None
         self.meta = None  # (res, w, h, ox, oy)
@@ -68,6 +72,7 @@ class ExploreNode(Node):
         self.planner: dict[str, DStarLite | None] = {d: None for d in self.drones}
         self.planner_goal: dict[str, tuple | None] = {d: None for d in self.drones}
         self._prev_blocked: np.ndarray | None = None
+        self._prev_cost: np.ndarray | None = None
         self.centroids: list[tuple[float, float]] = []
         self.centroid_sizes: list[int] = []
         self.frontier_pts: list[tuple[float, float]] = []
@@ -147,26 +152,28 @@ class ExploreNode(Node):
         self._assign()
         self._plan_paths()
 
-    # ---- A* path planning on the occupancy grid (routes around walls) ----
-    def _blocked_grid(self):
-        """Occupied cells inflated by one ring; free and unknown are both traversable
-        (so a drone will push into unknown toward a frontier)."""
+    # ---- D* Lite path planning on the occupancy grid (routes around walls, prefers known space) ----
+    def _nav_grids(self):
+        """(blocked, cost): occupied cells inflated by one ring are impassable; unknown cells are
+        traversable but carry an extra entry cost so paths prefer known-free routes (doorways)."""
         occ = self.grid == 100
         b = occ.copy()
         b[:-1, :] |= occ[1:, :]
         b[1:, :] |= occ[:-1, :]
         b[:, :-1] |= occ[:, 1:]
         b[:, 1:] |= occ[:, :-1]
-        return b
+        cost = np.where(self.grid == -1, self.unknown_cost, 0.0).astype(np.float32)
+        return b, cost
 
     def _plan_paths(self):
         """Per-drone D* Lite: build a planner when the goal changes, else repair it incrementally as
         the drone moves and the revealed map changes."""
-        blocked = self._blocked_grid()
+        blocked, cost = self._nav_grids()
         if self._prev_blocked is None:
             changed = []
         else:
-            changed = [tuple(x) for x in np.argwhere(blocked != self._prev_blocked)]
+            diff = (blocked != self._prev_blocked) | (cost != self._prev_cost)
+            changed = [tuple(x) for x in np.argwhere(diff)]
         for d in self.drones:
             p = self.pose.get(d)
             g = self.goal.get(d)
@@ -179,17 +186,18 @@ class ExploreNode(Node):
             goalc = self._world_to_cell(*g)
             pl = self.planner.get(d)
             if pl is None or self.planner_goal.get(d) != goalc:
-                pl = DStarLite(blocked, start, goalc)      # new goal -> fresh search
+                pl = DStarLite(blocked, start, goalc, cost)   # new goal -> fresh search
                 self.planner[d] = pl
                 self.planner_goal[d] = goalc
             else:
-                pl.update_start(start)                     # robot moved
+                pl.update_start(start)                         # robot moved
                 if changed:
-                    pl.set_blocked(blocked, changed)       # map changed -> incremental repair
+                    pl.set_blocked(blocked, changed, cost)     # map/cost changed -> incremental repair
             pl.compute()
             cells = pl.extract_path()
             self.path[d] = [self._cell_to_world(r, c) for r, c in cells] if cells else [g]
         self._prev_blocked = blocked
+        self._prev_cost = cost
 
     def _carrot(self, d, p):
         """Look-ahead target along the planned path (routes around walls); falls back to the goal."""
