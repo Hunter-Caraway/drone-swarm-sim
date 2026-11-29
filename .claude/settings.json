@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(hyprctl monitors)",
+      "Bash(hyprctl configerrors)",
+      "mcp__t3-code__t3_background_wait",
+      "mcp__t3-code__orchestrator_capabilities",
+      "mcp__claude_ai_ArcaneMetriX__card_lookup"
+    ]
+  }
+}

@@ -1,70 +1,102 @@
 #!/usr/bin/env bash
-# drone-swarm-sim CLI (WP-01). Usage: scripts/sim {build|up|down|status|logs|shell|exec} [opts]
+# drone-swarm-sim CLI (lean swarm-search build).
+#   scripts/sim build [--no-cache]
+#   scripts/sim up [--drones N] [--port P] [--no-browser] [--foreground]
+#   scripts/sim down | status | logs [-f] | shell | exec <cmd...>
+# The simulation runs in Gazebo (headless server). The live 2-D map is a web page served by the
+# container; `up` opens it in Chromium on monitor 1 (this host is Wayland-only, so no RViz/Gazebo GUI).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 set -a; source "$ROOT/docker/versions.env"; set +a
 IMG="${IMAGE_NAME}:${IMAGE_TAG}"; CNAME="${SIM_CONTAINER:-drone-swarm-sim}"
-# WP-23: Fast DDS transport for every process in the sim container (PX4 side's XRCE agent, bridges, ROS nodes, `exec` shells).
-# UDPv4 = no shared-memory transport, so a killed node cannot leave /dev/shm/fastrtps_* behind [ENG]. SIM_DDS_TRANSPORTS=DEFAULT restores
-# the Fast DDS default (UDPv4+SHM), e.g. to reproduce the old behaviour.
-DDSARGS=(-e FASTDDS_BUILTIN_TRANSPORTS="${SIM_DDS_TRANSPORTS:-UDPv4}")
-usage() { cat <<U
-scripts/sim build [--no-cache]
-scripts/sim up [--drones N] [--world NAME] [--hud-bridge rosbridge|foxglove] [--gpu dri|nvidia|none] [--input] [--detach]
-scripts/sim up --swarm [--manifest config/vehicles.yaml] [--gpu dri|nvidia|none]   # WP-04: N vehicles from the manifest + adapters
-scripts/sim down | status | logs | shell | exec <cmd...>
-Host ports bind to 127.0.0.1; SIM_BIND_ADDR=0.0.0.0 exposes them to the network (the HUD and rosbridge have no authentication).
-U
+MONITOR="${SIM_MONITOR:-DP-2}"      # monitor 1
+RUN_ENV="source /opt/ros/${ROS_DISTRO}/setup.bash; [ -f /ws/install/setup.bash ] && source /ws/install/setup.bash"
+usage() { sed -n '2,7p' "$0"; }
+
+# Expose only a non-NVIDIA (Mesa) GPU for Gazebo's lidar rendering: the NVIDIA proprietary driver is
+# not in the image, so a container that grabs the NVIDIA DRM node fails EGL. SIM_SOFTWARE_GL=1 forces
+# llvmpipe software rendering instead.
+gpu_args() {
+  GPU_ARGS=(); SOFTWARE="${SIM_SOFTWARE_GL:-0}"
+  [ "$SOFTWARE" = 1 ] && return 0
+  local cardpath pci card rp rpci
+  for cardpath in /sys/class/drm/card[0-9]*; do
+    [ -e "$cardpath/device/vendor" ] || continue
+    [ "$(cat "$cardpath/device/vendor")" = "0x10de" ] && continue
+    pci=$(basename "$(readlink -f "$cardpath/device")"); card=$(basename "$cardpath")
+    for rp in /sys/class/drm/renderD*; do
+      rpci=$(basename "$(readlink -f "$rp/device")")
+      [ "$rpci" = "$pci" ] && { GPU_ARGS+=(--device "/dev/dri/$card" --device "/dev/dri/$(basename "$rp")"); break; }
+    done
+    [ ${#GPU_ARGS[@]} -gt 0 ] && break
+  done
+  if [ ${#GPU_ARGS[@]} -eq 0 ]; then SOFTWARE=1; return 0; fi
+  local d; for d in "${GPU_ARGS[@]}"; do [ -c "$d" ] && GPU_ARGS+=(--group-add "$(stat -c %g "$d")"); done
 }
+
+open_browser() {  # $1 = url
+  local url="$1" chrome addr ws i
+  chrome=$(command -v chromium || command -v chromium-browser || command -v google-chrome || true)
+  [ -n "$chrome" ] || { echo "no chromium found — open $url in a browser"; return; }
+  hyprctl dispatch focusmonitor "$MONITOR" >/dev/null 2>&1 || true
+  setsid "$chrome" --new-window --app="$url" >/dev/null 2>&1 &
+  for i in $(seq 1 24); do
+    addr=$(hyprctl clients -j 2>/dev/null | python3 -c 'import sys,json
+for c in json.load(sys.stdin):
+    if "chrome" in c["class"].lower() and ("swarm" in c["title"].lower() or "localhost" in (c["class"]+c["title"]).lower()):
+        print(c["address"]);break' 2>/dev/null || true)
+    [ -n "$addr" ] && break; sleep 0.5
+  done
+  [ -n "$addr" ] || { echo "viewer open; drag it to monitor 1 if it is on the wrong screen"; return; }
+  ws=$(hyprctl monitors -j 2>/dev/null | python3 -c "import sys,json
+for m in json.load(sys.stdin):
+    if m['name']=='$MONITOR': print(m['activeWorkspace']['id'])" 2>/dev/null || true)
+  [ -n "$ws" ] && hyprctl dispatch movetoworkspace "$ws,address:$addr" >/dev/null 2>&1 || true
+  echo "viewer opened on monitor 1 ($MONITOR)"
+}
+
 cmd="${1:-}"; [ $# -gt 0 ] && shift || true
 case "$cmd" in
   build)
     extra=(); [ "${1:-}" = "--no-cache" ] && extra+=(--no-cache)
     docker build "${extra[@]}" -f "$ROOT/docker/Dockerfile" -t "$IMG" \
-      --build-arg UBUNTU_IMAGE --build-arg ROS_DISTRO --build-arg GZ_DISTRO --build-arg PX4_TAG --build-arg PX4_MSGS_REF --build-arg XRCE_AGENT_REF "$ROOT" ;;
+      --build-arg UBUNTU_IMAGE --build-arg ROS_DISTRO --build-arg GZ_DISTRO "$ROOT" ;;
+
   up)
-    DRONES=1; WORLD=empty; HUD=rosbridge; GPU=dri; DETACH=1; INPUT=0; SWARM=0; MANIFEST_REL=config/vehicles.yaml
+    DRONES=3; PORT="${SIM_PORT:-8088}"; BROWSER=1; DETACH=1
     while [ $# -gt 0 ]; do case "$1" in
-      --drones) DRONES="$2"; shift 2;; --world) WORLD="$2"; shift 2;; --hud-bridge) HUD="$2"; shift 2;;
-      --gpu) GPU="$2"; shift 2;; --swarm) SWARM=1; shift;; --manifest) MANIFEST_REL="$2"; shift 2;; --input) INPUT=1; shift;; --detach) DETACH=1; shift;; --foreground) DETACH=0; shift;; *) usage; exit 2;; esac; done
+      --drones) DRONES="$2"; shift 2;;
+      --port) PORT="$2"; shift 2;;
+      --no-browser) BROWSER=0; shift;;
+      --foreground) DETACH=0; BROWSER=0; shift;;
+      *) usage; exit 2;; esac; done
     docker rm -f "$CNAME" >/dev/null 2>&1 || true
-    gpuargs=()
-    case "$GPU" in
-      dri) gpuargs+=(--device /dev/dri); for d in /dev/dri/*; do [ -c "$d" ] && gpuargs+=(--group-add "$(stat -c %g "$d")"); done;;
-      nvidia) gpuargs+=(--gpus all -e NVIDIA_DRIVER_CAPABILITIES=all);;
-      none) ;;
-      *) usage; exit 2;; esac
-    # Controller passthrough is opt-in (--input): read-only nodes, js* + event* only, no whole-/dev/input rw mount.
-    inputargs=()
-    if [ "$INPUT" = 1 ]; then
-      inputargs+=(--device-cgroup-rule='c 13:* r'); for d in /dev/input/js*; do [ -c "$d" ] && inputargs+=(--device "$d:$d:r"); done
+    gpu_args
+    LAUNCH="ros2 launch swarm_world swarm.launch.py num_drones:=$DRONES headless:=true viewer:=true port:=$PORT"
+    BUILD="colcon build --symlink-install --packages-select swarm_world swarm_search"
+    ENTRY="set -e; $RUN_ENV; cd /ws; echo '== building workspace =='; $BUILD; source /ws/install/setup.bash; echo '== launching =='; exec $LAUNCH"
+    RUNFLAGS=(-p "127.0.0.1:$PORT:$PORT" "${GPU_ARGS[@]}" --ipc=host -v "$ROOT:/ws")
+    [ "${SOFTWARE:-0}" = 1 ] && { echo "note: software (llvmpipe) rendering";
+      RUNFLAGS+=(-e LIBGL_ALWAYS_SOFTWARE=1 -e GALLIUM_DRIVER=llvmpipe -e MESA_LOADER_DRIVER_OVERRIDE=llvmpipe); }
+    if [ "$DETACH" = 0 ]; then
+      exec docker run --rm --name "$CNAME" --init "${RUNFLAGS[@]}" "$IMG" bash -lc "$ENTRY"
     fi
-    # Host port fallback: keep HTTP 8080 / WS 9090 unless busy (then next free port, printed below).
-    freeport() { local p="$1"; while ss -ltn | awk '{print $4}' | grep -q ":$p\$"; do p=$((p+1)); done; echo "$p"; }
-    HTTP_P="${SIM_HTTP_PORT:-$(freeport 8080)}"; WS_P="${SIM_WS_PORT:-$(freeport 9090)}"
-    # Publish on loopback only: rosbridge accepts operator requests from any client that can reach it, without authentication.
-    # SIM_BIND_ADDR is the explicit opt-out for LAN use (0.0.0.0 = every IPv4 interface). [ENG]
-    BIND="${SIM_BIND_ADDR:-127.0.0.1}"
-    PUB=(-p "$BIND:$HTTP_P:8080" -p "$BIND:$WS_P:9090")
-    WORK="${SIM_WORK:-${XDG_STATE_HOME:-$HOME/.local/state}/drone-swarm-sim}"; mkdir -p "$WORK"
-    if [ "$SWARM" = 1 ]; then
-      # WP-04 multi-vehicle path: repo mounted read-only; manifest path is repo-relative (or absolute under the repo).
-      MREL="${MANIFEST_REL#$ROOT/}"; [ -f "$ROOT/$MREL" ] || { echo "manifest $MREL not found" >&2; exit 2; }
-      docker run -d --name "$CNAME" --init "${PUB[@]}" "${gpuargs[@]}" "${inputargs[@]}" "${DDSARGS[@]}" \
-        -v "$WORK:/work" -v "$ROOT:/opt/swarm_repo:ro" -e MANIFEST="/opt/swarm_repo/$MREL" \
-        "$IMG" /opt/swarm_repo/src/swarm_bringup/scripts/swarm_up.sh >/dev/null
-      echo "started $CNAME (swarm manifest=$MREL gpu=$GPU) bind=$BIND http=$HTTP_P ws=$WS_P"
-    else
-    docker run -d --name "$CNAME" --init "${PUB[@]}" "${gpuargs[@]}" "${inputargs[@]}" "${DDSARGS[@]}" \
-      -v "$WORK:/work" -e DRONES="$DRONES" -e WORLD="$WORLD" -e HUD_BRIDGE="$HUD" \
-      "$IMG" /opt/swarm_scripts/sim_up.sh >/dev/null
-    echo "started $CNAME (drones=$DRONES world=$WORLD hud=$HUD gpu=$GPU) bind=$BIND http=$HTTP_P ws=$WS_P"
+    docker run -d --name "$CNAME" --init "${RUNFLAGS[@]}" "$IMG" bash -lc "$ENTRY" >/dev/null
+    echo "started $CNAME (drones=$DRONES port=$PORT)"
+    if [ "$BROWSER" = 1 ]; then
+      printf "waiting for the viewer"
+      for i in $(seq 1 60); do
+        curl -fsS -m 2 -o /dev/null "http://localhost:$PORT/" 2>/dev/null && { echo " ready"; break; }
+        printf "."; sleep 2
+      done
+      open_browser "http://localhost:$PORT/"
     fi
-    if [ "$DETACH" = 0 ]; then docker logs -f "$CNAME"; fi ;;
-  down) docker rm -f "$CNAME" >/dev/null 2>&1 && echo stopped || echo "not running" ;;
+    echo "logs: scripts/sim logs -f   |   stop: scripts/sim down" ;;
+
+  down)   docker rm -f "$CNAME" >/dev/null 2>&1 && echo stopped || echo "not running" ;;
   status) docker ps --filter "name=$CNAME" --format '{{.Names}} {{.Status}}' ;;
-  logs) docker logs "$CNAME" "$@" ;;
-  shell) docker exec -it "$CNAME" bash ;;
-  exec) docker exec "$CNAME" bash -c "source /opt/ros/$ROS_DISTRO/setup.bash; source /opt/px4_msgs_ws/install/setup.bash; [ -f /work/ws/install/setup.bash ] && source /work/ws/install/setup.bash; $*" ;;
+  logs)   docker logs "$@" "$CNAME" ;;
+  shell)  docker exec -it "$CNAME" bash ;;
+  exec)   docker exec "$CNAME" bash -lc "$RUN_ENV; $*" ;;
   *) usage; exit 2;;
 esac

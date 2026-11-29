@@ -1,0 +1,425 @@
+"""Frontier-based multi-robot exploration + local control.
+
+The swarm-search algorithm, in one node:
+
+  1. Frontier detection  - on the shared /map, a frontier is a known-free cell touching unknown
+                           space. Frontier cells are clustered; each cluster's centroid is a goal.
+  2. Assignment          - goals are handed out greedily so drones spread out (nearest pairs first,
+                           with stickiness so a drone keeps its goal until reached or stale).
+  3. Local control       - a potential field drives each drone to its goal: attraction to the goal,
+                           repulsion from lidar hits (obstacle avoidance) and from the other drones
+                           (keeps the swarm spread). No yaw, so everything is in world axes.
+
+Publishes /<name>/cmd_vel (geometry_msgs/Twist) and /swarm/markers (RViz: drones, frontier cells,
+cluster centroids, and each drone's assigned goal).
+"""
+from __future__ import annotations
+
+import heapq
+import json
+import math
+
+import numpy as np
+import rclpy
+from geometry_msgs.msg import Point, PoseStamped, Twist
+from nav_msgs.msg import OccupancyGrid
+from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from sensor_msgs.msg import LaserScan
+from std_msgs.msg import ColorRGBA, String
+from visualization_msgs.msg import Marker, MarkerArray
+
+# Distinct colours per drone (r, g, b).
+PALETTE = [(1.0, 0.85, 0.1), (0.1, 0.6, 1.0), (0.3, 1.0, 0.4),
+           (1.0, 0.4, 0.8), (0.9, 0.5, 0.2), (0.6, 0.6, 1.0)]
+
+
+class ExploreNode(Node):
+    def __init__(self) -> None:
+        super().__init__("explore_node")
+        self.declare_parameter("drones", ["uav_1", "uav_2", "uav_3"])
+        self.declare_parameter("max_speed", 1.5)
+        self.declare_parameter("goal_tol", 0.9)
+        self.declare_parameter("obstacle_dist", 2.5)
+        self.declare_parameter("separation_dist", 2.5)
+        self.declare_parameter("min_cluster_cells", 2)
+        self.drones = list(self.get_parameter("drones").value)
+        self.vmax = float(self.get_parameter("max_speed").value)
+        self.goal_tol = float(self.get_parameter("goal_tol").value)
+        self.d_obs = float(self.get_parameter("obstacle_dist").value)
+        self.d_sep = float(self.get_parameter("separation_dist").value)
+        self.min_cluster = int(self.get_parameter("min_cluster_cells").value)
+
+        self.grid: np.ndarray | None = None
+        self.meta = None  # (res, w, h, ox, oy)
+        self.pose: dict[str, tuple[float, float]] = {}
+        self.scan: dict[str, LaserScan] = {}
+        self.goal: dict[str, tuple[float, float] | None] = {d: None for d in self.drones}
+        self.path: dict[str, list[tuple[float, float]]] = {d: [] for d in self.drones}
+        self.centroids: list[tuple[float, float]] = []
+        self.frontier_pts: list[tuple[float, float]] = []
+        self._done_logged = False
+
+        latched = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
+                             durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.create_subscription(OccupancyGrid, "/map", self._on_map, latched)
+        sensor_qos = QoSProfile(depth=5, reliability=ReliabilityPolicy.BEST_EFFORT)
+        self.cmd = {}
+        for d in self.drones:
+            self.create_subscription(PoseStamped, f"/{d}/pose", self._pose_cb(d), 10)
+            self.create_subscription(LaserScan, f"/{d}/scan", self._scan_cb(d), sensor_qos)
+            self.cmd[d] = self.create_publisher(Twist, f"/{d}/cmd_vel", 10)
+        self.markers = self.create_publisher(MarkerArray, "/swarm/markers", 10)
+        self.state_pub = self.create_publisher(String, "/swarm/state", 10)
+
+        self.create_timer(0.5, self._plan)      # 2 Hz: frontiers + assignment
+        self.create_timer(0.1, self._control)   # 10 Hz: drive toward goals
+        self.create_timer(0.25, self._viz)
+        self.get_logger().info(f"explore: drones={self.drones}")
+
+    # ---- inputs ----
+    def _pose_cb(self, d):
+        def cb(m: PoseStamped):
+            self.pose[d] = (m.pose.position.x, m.pose.position.y)
+        return cb
+
+    def _scan_cb(self, d):
+        def cb(m: LaserScan):
+            self.scan[d] = m
+        return cb
+
+    def _on_map(self, m: OccupancyGrid):
+        self.meta = (m.info.resolution, m.info.width, m.info.height,
+                     m.info.origin.position.x, m.info.origin.position.y)
+        self.grid = np.asarray(m.data, dtype=np.int8).reshape(m.info.height, m.info.width)
+
+    def _cell_to_world(self, r, c):
+        res, _, _, ox, oy = self.meta
+        return (ox + (c + 0.5) * res, oy + (r + 0.5) * res)
+
+    def _world_to_cell(self, x, y):
+        res, w, h, ox, oy = self.meta
+        c = int((x - ox) / res)
+        r = int((y - oy) / res)
+        return (min(max(r, 0), h - 1), min(max(c, 0), w - 1))
+
+    # ---- 1 + 2: frontiers and assignment ----
+    def _plan(self):
+        if self.grid is None:
+            return
+        free = self.grid == 0
+        unknown = self.grid == -1
+        nbr_unknown = np.zeros_like(unknown)
+        nbr_unknown[:-1, :] |= unknown[1:, :]
+        nbr_unknown[1:, :] |= unknown[:-1, :]
+        nbr_unknown[:, :-1] |= unknown[:, 1:]
+        nbr_unknown[:, 1:] |= unknown[:, :-1]
+        frontier = free & nbr_unknown
+        rows, cols = np.where(frontier)
+        cells = set(zip(rows.tolist(), cols.tolist()))
+        self.frontier_pts = [self._cell_to_world(r, c) for r, c in cells]
+
+        clusters = _cluster(cells)
+        cents = []
+        for comp in clusters:
+            if len(comp) < self.min_cluster:
+                continue
+            rs = sum(p[0] for p in comp) / len(comp)
+            cs = sum(p[1] for p in comp) / len(comp)
+            cents.append((self._cell_to_world(rs, cs), len(comp)))
+        cents.sort(key=lambda x: -x[1])              # biggest frontiers first
+        self.centroids = [c for c, _ in cents[:24]]
+
+        if not self.centroids:
+            for d in self.drones:
+                self.goal[d] = None
+                self.path[d] = []
+            if not self._done_logged and self.pose:
+                self.get_logger().info("no frontiers left — area explored")
+                self._done_logged = True
+            return
+        self._done_logged = False
+        self._assign()
+        self._plan_paths()
+
+    # ---- A* path planning on the occupancy grid (routes around walls) ----
+    def _blocked_grid(self):
+        """Occupied cells inflated by one ring; free and unknown are both traversable
+        (so a drone will push into unknown toward a frontier)."""
+        occ = self.grid == 100
+        b = occ.copy()
+        b[:-1, :] |= occ[1:, :]
+        b[1:, :] |= occ[:-1, :]
+        b[:, :-1] |= occ[:, 1:]
+        b[:, 1:] |= occ[:, :-1]
+        return b
+
+    def _plan_paths(self):
+        blocked = self._blocked_grid()
+        for d in self.drones:
+            p = self.pose.get(d)
+            g = self.goal.get(d)
+            if p is None or g is None:
+                self.path[d] = []
+                continue
+            cells = _astar(self._world_to_cell(*p), self._world_to_cell(*g), blocked)
+            self.path[d] = [self._cell_to_world(r, c) for r, c in cells] if cells else [g]
+
+    def _carrot(self, d, p):
+        """Look-ahead target along the planned path (routes around walls); falls back to the goal."""
+        wps = self.path.get(d) or ([self.goal[d]] if self.goal.get(d) else [])
+        if not wps:
+            return None
+        i0 = min(range(len(wps)), key=lambda i: math.dist(p, wps[i]))
+        return wps[min(i0 + 3, len(wps) - 1)]
+
+    def _assign(self):
+        cents = list(self.centroids)
+        claimed = set()
+        # Stickiness: keep a drone's goal if it is still near a live centroid and not yet reached.
+        for d in self.drones:
+            g = self.goal.get(d)
+            p = self.pose.get(d)
+            if g is None or p is None:
+                continue
+            j = _nearest(g, cents)
+            if j is not None and j not in claimed and math.dist(g, cents[j]) < 2.0 \
+                    and math.dist(p, cents[j]) > self.goal_tol:
+                self.goal[d] = cents[j]
+                claimed.add(j)
+        # Greedy nearest for the rest: shortest drone-centroid pairs first (spreads the swarm).
+        pending = [d for d in self.drones if self.pose.get(d) is not None and
+                   (self.goal.get(d) is None or _idx_of(self.goal[d], cents) is None
+                    or _idx_of(self.goal[d], cents) not in claimed)]
+        pairs = sorted(((math.dist(self.pose[d], cents[j]), d, j)
+                        for d in pending for j in range(len(cents)) if j not in claimed),
+                       key=lambda x: x[0])
+        assigned = set()
+        for _, d, j in pairs:
+            if d in assigned or j in claimed:
+                continue
+            self.goal[d] = cents[j]
+            assigned.add(d)
+            claimed.add(j)
+        # More drones than frontiers: leftover drones share the nearest centroid.
+        for d in pending:
+            if d not in assigned and self.goal.get(d) is None:
+                j = _nearest(self.pose[d], cents)
+                if j is not None:
+                    self.goal[d] = cents[j]
+
+    # ---- 3: potential-field control ----
+    def _control(self):
+        for d in self.drones:
+            p = self.pose.get(d)
+            tw = Twist()
+            if p is None:
+                self.cmd[d].publish(tw)
+                continue
+            g = self.goal.get(d)
+            vx = vy = 0.0
+            if g is not None:
+                gd = math.hypot(g[0] - p[0], g[1] - p[1])
+                if gd < self.goal_tol:
+                    self.goal[d] = None          # reached → reassign next plan tick
+                    self.path[d] = []
+                else:
+                    carrot = self._carrot(d, p) or g      # waypoint along the A* path
+                    cdx, cdy = carrot[0] - p[0], carrot[1] - p[1]
+                    cdist = math.hypot(cdx, cdy) or 1e-6
+                    ax, ay = cdx / cdist, cdy / cdist         # attraction to the carrot
+                    rx, ry = self._obstacle_repulsion(d)      # lidar avoidance
+                    sx, sy = self._separation(d, p)           # keep off other drones
+                    vx, vy = ax + rx + sx, ay + ry + sy
+                    # Escape shallow local minima: nudge sideways if nearly stalled.
+                    sp = math.hypot(vx, vy)
+                    if sp < 0.25:
+                        vx += -ay * 0.6
+                        vy += ax * 0.6
+                        sp = math.hypot(vx, vy)
+                    if sp > 1e-6:
+                        scale = min(self.vmax, self.vmax * min(1.0, gd / 2.0)) / sp
+                        vx, vy = vx * scale, vy * scale
+            tw.linear.x, tw.linear.y = float(vx), float(vy)
+            self.cmd[d].publish(tw)
+
+    def _obstacle_repulsion(self, d):
+        s = self.scan.get(d)
+        if s is None:
+            return 0.0, 0.0
+        r = np.asarray(s.ranges, dtype=np.float32)
+        n = len(r)
+        if n == 0:
+            return 0.0, 0.0
+        ang = s.angle_min + np.arange(n) * s.angle_increment
+        m = np.isfinite(r) & (r < self.d_obs) & (r > s.range_min)
+        if not np.any(m):
+            return 0.0, 0.0
+        w = (1.0 / r[m] - 1.0 / self.d_obs)                  # stronger when closer
+        rx = -np.sum(w * np.cos(ang[m]))
+        ry = -np.sum(w * np.sin(ang[m]))
+        k = 0.9 / max(1, np.count_nonzero(m))
+        return float(rx * k), float(ry * k)
+
+    def _separation(self, d, p):
+        sx = sy = 0.0
+        for other, q in self.pose.items():
+            if other == d:
+                continue
+            dx, dy = p[0] - q[0], p[1] - q[1]
+            dd = math.hypot(dx, dy)
+            if 1e-3 < dd < self.d_sep:
+                w = (1.0 / dd - 1.0 / self.d_sep) * 0.8
+                sx += w * dx / dd
+                sy += w * dy / dd
+        return sx, sy
+
+    # ---- RViz ----
+    def _viz(self):
+        arr = MarkerArray()
+        now = self.get_clock().now().to_msg()
+
+        def base(ns, mid, mtype):
+            mk = Marker()
+            mk.header.frame_id = "map"
+            mk.header.stamp = now
+            mk.ns, mk.id, mk.type, mk.action = ns, mid, mtype, Marker.ADD
+            mk.pose.orientation.w = 1.0
+            return mk
+
+        # frontier cells (cyan points)
+        fp = base("frontier", 0, Marker.POINTS)
+        fp.scale.x = fp.scale.y = 0.25
+        fp.color = ColorRGBA(r=0.1, g=0.9, b=0.9, a=0.8)
+        fp.points = [Point(x=x, y=y, z=0.1) for x, y in self.frontier_pts]
+        arr.markers.append(fp)
+
+        # cluster centroids (white spheres)
+        cs = base("centroids", 0, Marker.SPHERE_LIST)
+        cs.scale.x = cs.scale.y = cs.scale.z = 0.7
+        cs.color = ColorRGBA(r=1.0, g=1.0, b=1.0, a=0.9)
+        cs.points = [Point(x=x, y=y, z=0.2) for x, y in self.centroids]
+        arr.markers.append(cs)
+
+        for i, d in enumerate(self.drones):
+            col = PALETTE[i % len(PALETTE)]
+            p = self.pose.get(d)
+            if p is None:
+                continue
+            dm = base("drones", i, Marker.CYLINDER)
+            dm.pose.position.x, dm.pose.position.y, dm.pose.position.z = p[0], p[1], 1.0
+            dm.scale.x = dm.scale.y = 1.0
+            dm.scale.z = 0.3
+            dm.color = ColorRGBA(r=col[0], g=col[1], b=col[2], a=1.0)
+            arr.markers.append(dm)
+
+            line = base("path", i, Marker.LINE_STRIP)
+            line.scale.x = 0.12
+            line.color = ColorRGBA(r=col[0], g=col[1], b=col[2], a=0.9)
+            wps = self.path.get(d) or []
+            line.points = [Point(x=p[0], y=p[1], z=0.3)] + [Point(x=x, y=y, z=0.3) for x, y in wps]
+            arr.markers.append(line)
+        self.markers.publish(arr)
+        self._publish_state()
+
+    def _publish_state(self):
+        rnd = lambda v: round(float(v), 2)
+        state = {
+            "drones": [{"name": d, "pos": [rnd(p[0]), rnd(p[1])],
+                        "goal": ([rnd(self.goal[d][0]), rnd(self.goal[d][1])]
+                                 if self.goal.get(d) else None),
+                        "path": [[rnd(x), rnd(y)] for x, y in (self.path.get(d) or [])]}
+                       for i, d in enumerate(self.drones) for p in [self.pose.get(d)] if p],
+            "frontiers": [[rnd(x), rnd(y)] for x, y in self.frontier_pts],
+            "centroids": [[rnd(x), rnd(y)] for x, y in self.centroids],
+            "done": self._done_logged,
+        }
+        self.state_pub.publish(String(data=json.dumps(state)))
+
+
+_ASTAR_NBRS = [(1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0),
+               (1, 1, 1.414), (1, -1, 1.414), (-1, 1, 1.414), (-1, -1, 1.414)]
+
+
+def _astar(start, goal, blocked):
+    """Shortest cell path from start to goal avoiding `blocked` (8-connected). None if unreachable.
+    The start cell is always allowed (a drone that drifted next to a wall can still set off)."""
+    h, w = blocked.shape
+    if not (0 <= goal[0] < h and 0 <= goal[1] < w) or blocked[goal]:
+        return None
+    gr, gc = goal
+    openh = [(math.dist(start, goal), 0.0, start)]
+    came, gscore, seen = {}, {start: 0.0}, set()
+    while openh:
+        _, g, cur = heapq.heappop(openh)
+        if cur in seen:
+            continue
+        seen.add(cur)
+        if cur == goal:
+            path = [cur]
+            while cur in came:
+                cur = came[cur]
+                path.append(cur)
+            return path[::-1]
+        cr, cc = cur
+        for dr, dc, cost in _ASTAR_NBRS:
+            nr, nc = cr + dr, cc + dc
+            if not (0 <= nr < h and 0 <= nc < w) or (blocked[nr, nc] and (nr, nc) != goal):
+                continue
+            ng = g + cost
+            nn = (nr, nc)
+            if ng < gscore.get(nn, 1e18):
+                gscore[nn] = ng
+                came[nn] = cur
+                heapq.heappush(openh, (ng + math.hypot(nr - gr, nc - gc), ng, nn))
+    return None
+
+
+def _cluster(cells: set) -> list:
+    seen, out = set(), []
+    nbrs = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1))
+    for start in cells:
+        if start in seen:
+            continue
+        stack, comp = [start], []
+        seen.add(start)
+        while stack:
+            r, c = stack.pop()
+            comp.append((r, c))
+            for dr, dc in nbrs:
+                nb = (r + dr, c + dc)
+                if nb in cells and nb not in seen:
+                    seen.add(nb)
+                    stack.append(nb)
+        out.append(comp)
+    return out
+
+
+def _nearest(pt, pts):
+    if not pts:
+        return None
+    return min(range(len(pts)), key=lambda i: math.dist(pt, pts[i]))
+
+
+def _idx_of(pt, pts):
+    """Index of the centroid pt currently equals (goals are set from centroids), else None."""
+    for i, q in enumerate(pts):
+        if math.dist(pt, q) < 1e-6:
+            return i
+    return None
+
+
+def main() -> None:
+    rclpy.init()
+    node = ExploreNode()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    main()

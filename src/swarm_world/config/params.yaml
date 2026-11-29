@@ -1,0 +1,13 @@
+# Reference defaults for the swarm-search demo (the launch sets these; override with ROS params).
+mapping_node:
+  ros__parameters:
+    resolution: 0.5
+    half_extent: 22.0
+    publish_rate: 4.0
+explore_node:
+  ros__parameters:
+    max_speed: 1.5
+    goal_tol: 0.9
+    obstacle_dist: 2.5
+    separation_dist: 2.5
+    min_cluster_cells: 2
