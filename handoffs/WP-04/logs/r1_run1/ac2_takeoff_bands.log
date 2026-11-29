@@ -1,2 +1,0 @@
-EVIDENCE {"checks": [{"vehicle": "uav_1", "role": "leader", "band": [30.0, 40.0], "alt_agl_m": 34.98, "completed_ack": true, "ok": true}, {"vehicle": "uav_2", "role": "scout", "band": [10.0, 20.0], "alt_agl_m": 15.0, "completed_ack": true, "ok": true}, {"vehicle": "uav_3", "role": "scout", "band": [10.0, 20.0], "alt_agl_m": 15.0, "completed_ack": true, "ok": true}]}
-AC2_OK

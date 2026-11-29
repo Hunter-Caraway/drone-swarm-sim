@@ -1,4 +1,0 @@
-out-of-scope paths: unchanged since 32c4798
-vocab: clean
-truth-lint: clean
-output-lint: clean (demo + HUD create no ROS publisher, no PX4 topic)

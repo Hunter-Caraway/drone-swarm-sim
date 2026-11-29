@@ -1,3 +1,0 @@
-ok: 3 vehicles fps=60.2 (>= 30) frames=241 maxFrameMs=16.8 meanWorkMs=0.14 over 4.0s
-ok: 12 vehicles fps=60.2 (>= 30) frames=241 maxFrameMs=16.8 meanWorkMs=0.21 over 4.0s
-RESULT: PASS

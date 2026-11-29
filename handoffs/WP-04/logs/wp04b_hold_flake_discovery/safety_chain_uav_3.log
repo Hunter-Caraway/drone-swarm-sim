@@ -1,5 +1,0 @@
-[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-25-04-19-14-155097-cd1fde7644c3-1869
-[INFO] [launch]: Default logging verbosity is set to INFO
-[INFO] [command_arbiter-1]: process started with pid [1948]
-[INFO] [safety_gate-2]: process started with pid [1949]
-[safety_gate-2] [WARN] [1795580356.188386099] [uav_3.safety_gate]: SafetyEvent REQ-SAF-12 action=3: arbiter heartbeat timeout; no valid pose: HOLD unsupported

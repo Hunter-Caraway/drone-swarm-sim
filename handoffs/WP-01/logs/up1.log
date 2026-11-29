@@ -1,1 +1,0 @@
-started drone-swarm-sim (drones=1 world=empty hud=rosbridge gpu=dri) http=8080 ws=9091

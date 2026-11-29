@@ -1,5 +1,0 @@
-86 collision boxes, tallest 24.0 m
-uav_1: min clearance 9.67 m to rubble_26 at (-17.1,8.1,9.2) over 1237 samples (required 5.5) OK
-uav_2: min clearance 9.88 m to bld_south_depot at (47.4,-16.2,15.0) over 963 samples (required 5.5) OK
-uav_3: min clearance 8.07 m to ovh_collapsed_canopy at (-29.7,-15.4,17.1) over 1064 samples (required 5.5) OK
-CLEARANCE_OK

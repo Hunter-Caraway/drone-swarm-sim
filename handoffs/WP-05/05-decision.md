@@ -1,9 +1,0 @@
-# H5 Decision — WP-05 (brief r0)
-
-- **Decider:** Opus (coordinator) · **Date:** 2026-11-24
-- **Decision:** MERGE (review ACCEPT, conditional on the F1 blocking tracker below)
-- **Rationale:** Review packet `a02341f` ACCEPT. All 5 ACs pass incl AC5 on real SITL (60 m command → gated 50.000 m, adapter→PX4 50.0000008 m, 26 REQ-SAF-3 CLAMP events; latched HOLD at 43.12 m spread 0; recovery+land+disarm OK). AC1 79 rule tests, AC2 80k-case sweep, AC3/AC4 timeout→HOLD / UNRELIABLE→HOLD_FAILED / single-source / manual-can't-bypass. Gate behaviour correct; no-sim-truth, frozen interfaces, vocabulary all clean.
-- **Merge SHA:** a02341f. **Batch B2 complete** (WP-04 adapter, WP-05 safety, WP-06 HUD, WP-02a interfaces).
-- **BLOCKING carry-forward (F1 — system release gate, owner-approved to track post-merge):** REQ-SAF-10/12 are NOT met end-to-end. The gate emits HOLD_FAILED + fallback_request and stops output correctly, but (a) the WP-04 adapter re-streams the LAST goal at 20 Hz with no gated-input watchdog, so Offboard never lapses and PX4's native failsafe never fires; (b) nothing consumes `safety/fallback_request` (ADR-7 undrafted). **No integrated autonomous flight until the adapter watchdog + ADR-7 fallback consumer land.** Owner decision 2026-11-24: merge WP-05, make this the immediate next priority.
-- **Other carry-forwards (reviewer F2–F7, not WP-05 defects):** F2 adapter stuck in PHASE_TAKEOFF so bands/clearance never apply live (needs a phase owner); F3 takeoff bypasses the gate (mitigated by WP-03 safe volume); F4 safety chain not in swarm_bringup (tested uav_2 only); F5–F7 nits (grounded-HOLD log spam, ceiling inset vs cm overshoot [OPEN], mid-takeoff gate-restart yield edge).
-- **Unblocks:** the safety-closure WP (below); later autonomy/planner/mission WPs once the chain is trustworthy.

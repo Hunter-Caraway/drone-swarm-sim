@@ -1,2 +1,0 @@
-EVIDENCE {"checks": [{"vehicle": "uav_1", "setpoint": [18.04, -17.95, 34.99], "reached": [18.04, -17.85, 34.99], "max_err_m": 0.1, "ok": true}, {"vehicle": "uav_2", "setpoint": [14.03, -17.0, 14.99], "reached": [13.87, -17.01, 14.99], "max_err_m": 0.15, "ok": true}, {"vehicle": "uav_3", "setpoint": [8.95, -25.97, 15.0], "reached": [9.0, -26.08, 14.99], "max_err_m": 0.11, "ok": true}], "tol_m": 1.0}
-AC3_OK

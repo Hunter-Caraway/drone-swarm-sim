@@ -19,7 +19,11 @@ from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Float32
 
-L_FREE, L_OCC, L_MIN, L_MAX, L_THRESH = -0.4, 0.85, -3.0, 3.5, 0.0
+# Occupied is made "sticky" so grazing beams can't erode thin walls: a strong occupied cell needs
+# many free votes to flip, and once a cell is a confirmed wall (>= WALL_LOCK, ~2 hits) free votes
+# can no longer lower it at all.
+L_FREE, L_OCC, L_MIN, L_MAX, L_THRESH = -0.25, 1.0, -2.0, 5.0, 0.0
+WALL_LOCK = 2.0
 
 
 class MappingNode(Node):
@@ -119,6 +123,11 @@ class MappingNode(Node):
     def _apply(self, rows, cols, delta) -> None:
         if rows.size == 0:
             return
+        if delta < 0:   # free vote: never erode a confirmed wall
+            keep = self.logodds[rows, cols] < WALL_LOCK
+            rows, cols = rows[keep], cols[keep]
+            if rows.size == 0:
+                return
         np.add.at(self.logodds, (rows, cols), delta)
         self.touched[rows, cols] = True
         np.clip(self.logodds, L_MIN, L_MAX, out=self.logodds)

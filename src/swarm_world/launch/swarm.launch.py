@@ -19,16 +19,18 @@ from launch.actions import (DeclareLaunchArgument, ExecuteProcess, OpaqueFunctio
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
-COLORS = ["1 0.85 0.1", "0.1 0.6 1.0", "0.3 1.0 0.4",
-          "1.0 0.4 0.8", "0.9 0.5 0.2", "0.6 0.6 1.0"]
-# Spawn points (x, y) in the open south-centre of the arena.
-STARTS = [(-2.0, -2.0), (0.0, -3.0), (2.0, -2.0),
-          (-4.0, -3.0), (4.0, -3.0), (0.0, 0.0)]
+COLORS = ["1 0.85 0.1", "0.1 0.6 1.0", "0.3 1.0 0.4", "1.0 0.4 0.8",
+          "0.9 0.5 0.2", "0.6 0.6 1.0", "1.0 0.3 0.3", "0.2 0.95 0.9"]
+# Spawn points (x, y): spread along the south rooms of the building so the swarm fans out from the
+# start instead of jamming a single doorway (building footprint +/-28, dividers at x,y = +/-9).
+STARTS = [(-24.0, -24.0), (-18.0, -24.0), (-13.0, -24.0), (-4.0, -24.0),
+          (4.0, -24.0), (13.0, -24.0), (18.0, -24.0), (24.0, -24.0)]
 
 
 def _setup(context, *args, **kwargs):
     pkg = get_package_share_directory("swarm_world")
-    world = os.path.join(pkg, "worlds", "arena.sdf")
+    world_name = LaunchConfiguration("world").perform(context)
+    world = os.path.join(pkg, "worlds", f"{world_name}.sdf")
     template = open(os.path.join(pkg, "models", "search_drone", "model.sdf.in")).read()
 
     n = int(LaunchConfiguration("num_drones").perform(context))
@@ -64,7 +66,7 @@ def _setup(context, *args, **kwargs):
             fh.write(sdf)
         spawns.append(Node(
             package="ros_gz_sim", executable="create", output="screen",
-            arguments=["-world", "arena", "-file", path, "-name", d,
+            arguments=["-world", world_name, "-file", path, "-name", d,
                        "-x", str(x), "-y", str(y), "-z", "1.0"]))
         bridge += [
             {"ros_topic_name": f"/{d}/cmd_vel", "gz_topic_name": f"/model/{d}/cmd_vel",
@@ -88,9 +90,10 @@ def _setup(context, *args, **kwargs):
         parameters=[{"config_file": bridge_cfg, "use_sim_time": True}])
 
     mapping = Node(package="swarm_search", executable="mapping_node", output="screen",
-                   parameters=[{"drones": drones, "half_extent": 20.5, "use_sim_time": True}])
+                   parameters=[{"drones": drones, "half_extent": 29.0, "use_sim_time": True}])
     explore = Node(package="swarm_search", executable="explore_node", output="screen",
-                   parameters=[{"drones": drones, "use_sim_time": True}])
+                   parameters=[{"drones": drones, "max_speed": 1.6, "obstacle_dist": 2.5,
+                                "separation_dist": 1.8, "use_sim_time": True}])
 
     viewer = Node(package="swarm_search", executable="web_viewer", output="screen",
                   parameters=[{"port": port, "use_sim_time": True}])
@@ -104,7 +107,8 @@ def _setup(context, *args, **kwargs):
 
 def generate_launch_description():
     return LaunchDescription([
-        DeclareLaunchArgument("num_drones", default_value="3"),
+        DeclareLaunchArgument("num_drones", default_value="8"),
+        DeclareLaunchArgument("world", default_value="building"),
         DeclareLaunchArgument("gui", default_value="false"),
         DeclareLaunchArgument("headless", default_value="true"),
         DeclareLaunchArgument("viewer", default_value="true"),

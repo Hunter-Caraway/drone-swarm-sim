@@ -1,7 +1,0 @@
-$ scripts/sim exec "python3 /opt/swarm_scripts/hover_check.py /uav_1 1 150"
-HOVER_OK alt~2.64 m span=0.50
-rc=0
-fastdds shm after: []
-{"event": "stall_detected", "instance": 0, "wall_time": 1795623416.024, "age_s": null, "stale_threshold_s": 2.0, "module_status": "not_running", "armed": false}
-{"event": "module_restart", "instance": 0, "wall_time": 1795623416.033, "attempt": 1, "stop_rc": 0, "start_rc": 0, "output": ""}
-{"event": "recovered", "instance": 0, "wall_time": 1795623416.037, "method": "module_restart", "after_s": 0.0}

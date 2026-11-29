@@ -1,4 +1,0 @@
-1795577180.8365862 [adapter_node-9] [ERROR] [1795577180.836344149] [uav_2.px4_adapter]: fallback active (fallback_request): PX4 stream stopped, native failsafe takes over (REQ-SAF-10/12)
-1795577256.7948189 [adapter_node-10] [ERROR] [1795577256.794326520] [uav_3.px4_adapter]: fallback active (gated_setpoint_stale): PX4 stream stopped, native failsafe takes over (REQ-SAF-10/12)
-[ERROR] [1795577180.836344149] [uav_2.px4_adapter]: fallback active (fallback_request): PX4 stream stopped, native failsafe takes over (REQ-SAF-10/12)
-[ERROR] [1795577256.794326520] [uav_3.px4_adapter]: fallback active (gated_setpoint_stale): PX4 stream stopped, native failsafe takes over (REQ-SAF-10/12)

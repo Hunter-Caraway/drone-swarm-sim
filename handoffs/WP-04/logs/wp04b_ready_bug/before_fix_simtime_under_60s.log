@@ -1,9 +1,0 @@
-WAIT_OK after 1.1s
-READY_PROBE {"ok": true, "wall_s": 2.16, "sim_now": 38.2, "autonomy_subs": 1}
-READY_PROBE {"ok": true, "wall_s": 1.08, "sim_now": 39.9, "autonomy_subs": 1}
-READY_PROBE {"ok": true, "wall_s": 2.87, "sim_now": 43.4, "autonomy_subs": 1}
-READY_PROBE {"ok": true, "wall_s": 0.27, "sim_now": 0.0, "autonomy_subs": 1}
-READY_PROBE {"ok": true, "wall_s": 0.26, "sim_now": 45.1, "autonomy_subs": 1}
-READY_PROBE {"ok": true, "wall_s": 1.55, "sim_now": 0.0, "autonomy_subs": 1}
-READY_PROBE {"ok": true, "wall_s": 2.42, "sim_now": 50.2, "autonomy_subs": 1}
-READY_PROBE {"ok": true, "wall_s": 2.39, "sim_now": 53.2, "autonomy_subs": 1}

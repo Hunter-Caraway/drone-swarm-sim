@@ -15,7 +15,6 @@ cluster centroids, and each drone's assigned goal).
 """
 from __future__ import annotations
 
-import heapq
 import json
 import math
 
@@ -28,6 +27,8 @@ from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import ColorRGBA, String
 from visualization_msgs.msg import Marker, MarkerArray
+
+from swarm_search.dstar_lite import DStarLite
 
 # Distinct colours per drone (r, g, b).
 PALETTE = [(1.0, 0.85, 0.1), (0.1, 0.6, 1.0), (0.3, 1.0, 0.4),
@@ -56,6 +57,9 @@ class ExploreNode(Node):
         self.scan: dict[str, LaserScan] = {}
         self.goal: dict[str, tuple[float, float] | None] = {d: None for d in self.drones}
         self.path: dict[str, list[tuple[float, float]]] = {d: [] for d in self.drones}
+        self.planner: dict[str, DStarLite | None] = {d: None for d in self.drones}
+        self.planner_goal: dict[str, tuple | None] = {d: None for d in self.drones}
+        self._prev_blocked: np.ndarray | None = None
         self.centroids: list[tuple[float, float]] = []
         self.frontier_pts: list[tuple[float, float]] = []
         self._done_logged = False
@@ -155,15 +159,36 @@ class ExploreNode(Node):
         return b
 
     def _plan_paths(self):
+        """Per-drone D* Lite: build a planner when the goal changes, else repair it incrementally as
+        the drone moves and the revealed map changes."""
         blocked = self._blocked_grid()
+        if self._prev_blocked is None:
+            changed = []
+        else:
+            changed = [tuple(x) for x in np.argwhere(blocked != self._prev_blocked)]
         for d in self.drones:
             p = self.pose.get(d)
             g = self.goal.get(d)
             if p is None or g is None:
                 self.path[d] = []
+                self.planner[d] = None
+                self.planner_goal[d] = None
                 continue
-            cells = _astar(self._world_to_cell(*p), self._world_to_cell(*g), blocked)
+            start = self._world_to_cell(*p)
+            goalc = self._world_to_cell(*g)
+            pl = self.planner.get(d)
+            if pl is None or self.planner_goal.get(d) != goalc:
+                pl = DStarLite(blocked, start, goalc)      # new goal -> fresh search
+                self.planner[d] = pl
+                self.planner_goal[d] = goalc
+            else:
+                pl.update_start(start)                     # robot moved
+                if changed:
+                    pl.set_blocked(blocked, changed)       # map changed -> incremental repair
+            pl.compute()
+            cells = pl.extract_path()
             self.path[d] = [self._cell_to_world(r, c) for r, c in cells] if cells else [g]
+        self._prev_blocked = blocked
 
     def _carrot(self, d, p):
         """Look-ahead target along the planned path (routes around walls); falls back to the goal."""
@@ -335,44 +360,6 @@ class ExploreNode(Node):
             "done": self._done_logged,
         }
         self.state_pub.publish(String(data=json.dumps(state)))
-
-
-_ASTAR_NBRS = [(1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0),
-               (1, 1, 1.414), (1, -1, 1.414), (-1, 1, 1.414), (-1, -1, 1.414)]
-
-
-def _astar(start, goal, blocked):
-    """Shortest cell path from start to goal avoiding `blocked` (8-connected). None if unreachable.
-    The start cell is always allowed (a drone that drifted next to a wall can still set off)."""
-    h, w = blocked.shape
-    if not (0 <= goal[0] < h and 0 <= goal[1] < w) or blocked[goal]:
-        return None
-    gr, gc = goal
-    openh = [(math.dist(start, goal), 0.0, start)]
-    came, gscore, seen = {}, {start: 0.0}, set()
-    while openh:
-        _, g, cur = heapq.heappop(openh)
-        if cur in seen:
-            continue
-        seen.add(cur)
-        if cur == goal:
-            path = [cur]
-            while cur in came:
-                cur = came[cur]
-                path.append(cur)
-            return path[::-1]
-        cr, cc = cur
-        for dr, dc, cost in _ASTAR_NBRS:
-            nr, nc = cr + dr, cc + dc
-            if not (0 <= nr < h and 0 <= nc < w) or (blocked[nr, nc] and (nr, nc) != goal):
-                continue
-            ng = g + cost
-            nn = (nr, nc)
-            if ng < gscore.get(nn, 1e18):
-                gscore[nn] = ng
-                came[nn] = cur
-                heapq.heappush(openh, (ng + math.hypot(nr - gr, nc - gc), ng, nn))
-    return None
 
 
 def _cluster(cells: set) -> list:

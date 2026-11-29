@@ -1,8 +1,0 @@
-WP-01 baseline params compared: 16; deliberate change: COM_OBL_RC_ACT 0 -> 5
-px4_failsafe_params_full.log uav_1: COM_OBL_RC_ACT=None COM_OF_LOSS_T=1.0000 mismatches (expected, got): {'COM_OBL_RC_ACT': ('5', None)}
-px4_failsafe_params_full.log uav_2: COM_OBL_RC_ACT=None COM_OF_LOSS_T=1.0000 mismatches (expected, got): {'COM_OBL_RC_ACT': ('5', None)}
-px4_failsafe_params_full.log uav_3: COM_OBL_RC_ACT=None COM_OF_LOSS_T=1.0000 mismatches (expected, got): {'COM_OBL_RC_ACT': ('5', None)}
-px4_failsafe_params_full_wp04b.log uav_1: COM_OBL_RC_ACT=None COM_OF_LOSS_T=1.0000 mismatches (expected, got): {'COM_OBL_RC_ACT': ('5', None)}
-px4_failsafe_params_full_wp04b.log uav_2: COM_OBL_RC_ACT=None COM_OF_LOSS_T=1.0000 mismatches (expected, got): {'COM_OBL_RC_ACT': ('5', None)}
-px4_failsafe_params_full_wp04b.log uav_3: COM_OBL_RC_ACT=None COM_OF_LOSS_T=1.0000 mismatches (expected, got): {'COM_OBL_RC_ACT': ('5', None)}
-PARAMS_FAIL

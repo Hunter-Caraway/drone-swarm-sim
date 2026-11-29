@@ -1,2 +1,0 @@
-host /dev/input/js*: none
-[INFO] [launch.user]: gamepad nodes not started (gamepad=auto, devices=[]); use /operator/request

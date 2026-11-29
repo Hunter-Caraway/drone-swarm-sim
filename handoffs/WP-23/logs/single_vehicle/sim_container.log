@@ -1,7 +1,0 @@
-READY drones=1 world=empty hud=rosbridge
-[battery_detector 16:16:48] started: instances=[0] stale>2.0s x2 polls [ENG]; events -> /work/logs/battery_stall_events.jsonl
-[battery_detector 16:16:48] instance 0: battery_status fresh; monitoring
-[battery_detector 16:16:56] !!! BATTERY SIMULATOR STALL on PX4 instance 0 !!!
-[battery_detector 16:16:56] BATTERY_STALL_EVENT stall_detected instance=0 age_s=None stale_threshold_s=2.0 module_status='not_running' armed=False
-[battery_detector 16:16:56] BATTERY_STALL_EVENT module_restart instance=0 attempt=1 stop_rc=0 start_rc=0 output=''
-[battery_detector 16:16:56] BATTERY_STALL_EVENT recovered instance=0 method='module_restart' after_s=0.0

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # drone-swarm-sim CLI (lean swarm-search build).
 #   scripts/sim build [--no-cache]
-#   scripts/sim up [--drones N] [--port P] [--no-browser] [--foreground]
+#   scripts/sim up [--drones N] [--world building|arena] [--port P] [--no-browser] [--foreground]
 #   scripts/sim down | status | logs [-f] | shell | exec <cmd...>
 # The simulation runs in Gazebo (headless server). The live 2-D map is a web page served by the
 # container; `up` opens it in Chromium on monitor 1 (this host is Wayland-only, so no RViz/Gazebo GUI).
@@ -38,21 +38,29 @@ open_browser() {  # $1 = url
   local url="$1" chrome addr ws i
   chrome=$(command -v chromium || command -v chromium-browser || command -v google-chrome || true)
   [ -n "$chrome" ] || { echo "no chromium found — open $url in a browser"; return; }
-  hyprctl dispatch focusmonitor "$MONITOR" >/dev/null 2>&1 || true
-  setsid "$chrome" --new-window --app="$url" >/dev/null 2>&1 &
+  # Close any prior viewer windows so we never reattach to a stale/frozen one.
+  hyprctl clients -j 2>/dev/null | python3 -c 'import sys,json,os,signal
+for c in json.load(sys.stdin):
+    if "swarm search" in c.get("title","").lower():
+        try: os.kill(c["pid"], signal.SIGTERM)
+        except Exception: pass' 2>/dev/null || true
+  sleep 1
+  # Dedicated profile + software rendering: a separate Chromium instance (does not touch the user's
+  # main browser) whose 2-D canvas renders reliably on this multi-GPU Wayland host.
+  setsid "$chrome" --user-data-dir=/tmp/swarm-viewer-profile --disable-gpu \
+    --new-window --app="$url" >/dev/null 2>&1 &
   for i in $(seq 1 24); do
     addr=$(hyprctl clients -j 2>/dev/null | python3 -c 'import sys,json
 for c in json.load(sys.stdin):
-    if "chrome" in c["class"].lower() and ("swarm" in c["title"].lower() or "localhost" in (c["class"]+c["title"]).lower()):
-        print(c["address"]);break' 2>/dev/null || true)
+    if "swarm search" in c.get("title","").lower(): print(c["address"]);break' 2>/dev/null || true)
     [ -n "$addr" ] && break; sleep 0.5
   done
-  [ -n "$addr" ] || { echo "viewer open; drag it to monitor 1 if it is on the wrong screen"; return; }
+  # Best-effort move to monitor 1 (hyprctl dispatch is unavailable on some Hyprland builds).
   ws=$(hyprctl monitors -j 2>/dev/null | python3 -c "import sys,json
 for m in json.load(sys.stdin):
     if m['name']=='$MONITOR': print(m['activeWorkspace']['id'])" 2>/dev/null || true)
-  [ -n "$ws" ] && hyprctl dispatch movetoworkspace "$ws,address:$addr" >/dev/null 2>&1 || true
-  echo "viewer opened on monitor 1 ($MONITOR)"
+  [ -n "$addr" ] && [ -n "$ws" ] && hyprctl dispatch movetoworkspace "$ws,address:$addr" >/dev/null 2>&1 || true
+  echo "viewer: $url  (if it is not on monitor 1, drag it over — window placement varies by setup)"
 }
 
 cmd="${1:-}"; [ $# -gt 0 ] && shift || true
@@ -63,16 +71,17 @@ case "$cmd" in
       --build-arg UBUNTU_IMAGE --build-arg ROS_DISTRO --build-arg GZ_DISTRO "$ROOT" ;;
 
   up)
-    DRONES=3; PORT="${SIM_PORT:-8088}"; BROWSER=1; DETACH=1
+    DRONES=8; WORLD=building; PORT="${SIM_PORT:-8088}"; BROWSER=1; DETACH=1
     while [ $# -gt 0 ]; do case "$1" in
       --drones) DRONES="$2"; shift 2;;
+      --world) WORLD="$2"; shift 2;;
       --port) PORT="$2"; shift 2;;
       --no-browser) BROWSER=0; shift;;
       --foreground) DETACH=0; BROWSER=0; shift;;
       *) usage; exit 2;; esac; done
     docker rm -f "$CNAME" >/dev/null 2>&1 || true
     gpu_args
-    LAUNCH="ros2 launch swarm_world swarm.launch.py num_drones:=$DRONES headless:=true viewer:=true port:=$PORT"
+    LAUNCH="ros2 launch swarm_world swarm.launch.py num_drones:=$DRONES world:=$WORLD headless:=true viewer:=true port:=$PORT"
     BUILD="colcon build --symlink-install --packages-select swarm_world swarm_search"
     ENTRY="set -e; $RUN_ENV; cd /ws; echo '== building workspace =='; $BUILD; source /ws/install/setup.bash; echo '== launching =='; exec $LAUNCH"
     RUNFLAGS=(-p "127.0.0.1:$PORT:$PORT" "${GPU_ARGS[@]}" --ipc=host -v "$ROOT:/ws")

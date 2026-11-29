@@ -1,2 +1,0 @@
-FORBIDDEN: docs/05-prototype-plan.md:22:- **Manual-path [OPEN] follow-ups:** OperatorRequest has no timestamp/sender field, so the deadman uses arrival time (a silent sender gets HOLD in ~0.5 s, slower than REQ-PAD-4's 100 ms target; queued requests look fresh) — production needs a timestamped operator heartbeat; OperatorAck confirms forwarded-not-applied (mode divergence possible on restart); gateway + supervisor share the hold topic (future conflict).
-vocabulary check FAILED

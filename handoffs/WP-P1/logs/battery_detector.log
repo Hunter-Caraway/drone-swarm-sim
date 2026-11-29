@@ -1,8 +1,0 @@
-[battery_detector 18:41:10] started: instances=[0, 1, 2] stale>2.0s x2 polls [ENG]; events -> /work/logs/battery_stall_events.jsonl
-[battery_detector 18:41:10] instance 0: battery_status fresh; monitoring
-[battery_detector 18:41:10] instance 1: battery_status fresh; monitoring
-[battery_detector 18:41:10] instance 2: battery_status fresh; monitoring
-[battery_detector 18:42:10] alive: monitoring=[0, 1, 2] stalls=0 recovered=0 failed=0
-[battery_detector 18:43:10] alive: monitoring=[0, 1, 2] stalls=0 recovered=0 failed=0
-[battery_detector 18:44:10] alive: monitoring=[0, 1, 2] stalls=0 recovered=0 failed=0
-[battery_detector 18:45:10] alive: monitoring=[0, 1, 2] stalls=0 recovered=0 failed=0

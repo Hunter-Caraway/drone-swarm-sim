@@ -1,28 +1,43 @@
 # Agent guide — drone-swarm-sim
 
-Gazebo Harmonic + PX4 SITL + ROS 2 Jazzy drone-swarm **simulation** (Ubuntu 24.04 container on an Omarchy host). Mapping, perception observation reports, autonomy, link-loss recovery, operator HUD + Xbox control.
+A **proof/portfolio project**: a drone swarm autonomously explores a simulated building in Gazebo
+Harmonic (ROS 2 Jazzy), with frontier-based exploration and **D\* Lite** planning, shown as a live
+2-D map in a browser. Not a product — the goal is to demonstrate a working swarm algorithm in sim.
+
+(The earlier PX4 + safety-product prototype was retired; it lives in tag `v0-safety-prototype` /
+branch `archive/safety-prototype`. Ignore it unless asked.)
 
 ## Read first
-`docs/README.md` → `docs/01-architecture-requirements.md` (REQ ids) → your WP brief in `handoffs/<WP-ID>/01-brief.md`.
+`README.md` (quick start + architecture). Then the package you're touching under `src/`.
 
-## Hard rules
-1. **Exclusions (doc 01 §1):** no payload/effector, no targeting/engagement/pursuit logic, no real-hardware deployment, no real GNSS/radio attack techniques. Simulated GPS degradation exists only to exercise detection + fallback.
-2. **Vocabulary:** observations are *marked*, *dismissed*, or *re-observation requested*. Never use target/engage/eliminate/neutralize in code, UI, logs, or docs (outside the exclusion table).
-3. **Safety choke point:** every setpoint (autonomy or manual) goes planner/manual → `command_arbiter` → `safety_gate` → `swarm_px4_adapter` → PX4; only the adapter talks to PX4. PX4 native failsafes stay enabled underneath. Hard: ceiling 50 m AGL, clearance 5 m. Preferred bands: leader 30–40 m, scouts 10–20 m AGL. "Manual Leader" is an app mode; PX4 stays in Offboard.
-3a. **No simulator truth in autonomy** (REQ-TRUTH-1): only emulators and `swarm_eval` read Gazebo truth, `/sim/*`, or truth YAMLs.
-3b. **Basis tags:** new defaults/thresholds are tagged `[ENG]` or `[OPEN]` in doc 01. Never present them as research-established. Simulation results are not real-world flight validation.
-4. **Comms realism:** drone nodes never subscribe to another drone's namespace directly; inter-drone traffic goes through `swarm_comms`.
-5. **Scope:** edit only the paths your brief allows. `src/swarm_interfaces` is frozen once WP-02 is accepted; changes need an amendment brief.
-6. **Handoffs:** produce the artifact your stage owns (docs/templates/) in `handoffs/<WP-ID>/`. Testers don't edit code; reviewers don't edit code.
+## Run it
+```bash
+scripts/sim build      # ROS 2 Jazzy + Gazebo Harmonic + ros_gz image (no PX4)
+scripts/sim up         # 8 drones, building world, D* Lite, live viewer at :8088
+scripts/sim down
+```
 
-## Research & verification (anti-hallucination)
-7. **Verify external facts against primary sources before relying on them.** Before you state or build on an external fact (PX4/Gazebo/ROS 2 params, defaults, APIs, topic/message names, version behaviour, package availability), confirm it against a primary source: official docs (docs.ros.org, PX4, Gazebo), the pinned repo's actual refs (`git ls-remote` for branches/tags), or by running it in the container.
-   - Prefer evidence you can reproduce (a doc URL, a ref that exists, a command that succeeds) over memory.
-   - If you cannot verify it, say so and tag it `[OPEN]`. Don't guess, and don't invent citations.
-   - In handoffs/ADRs, cite the source (URL or ref) for each verified fact; new defaults/thresholds are tagged `[ENG]`/`[OPEN]` and never presented as research-established (ties to rule 3b).
-   - (Vane was retired as a research aid — its search was unreliable. The `scripts/research/vane_query.py` helper may linger but is not required.)
+## Layout
+- `src/swarm_world` — Gazebo worlds (`building`, `arena`), the `search_drone` model template,
+  `launch/swarm.launch.py`, `tools/gen_building.py` (regenerates `worlds/building.sdf`).
+- `src/swarm_search` — `mapping_node` (occupancy grid), `explore_node` (frontier + assignment +
+  control), `dstar_lite` (planner), `web_viewer` (browser 2-D map).
+- `src/swarm_interfaces` — legacy messages, not used by the current pipeline.
+- `scripts/sim` — the only entry point (build / up / down / logs / shell / exec).
 
-## Layout (planned)
-- `src/<package>` — colcon workspace packages (see doc 01 §4.1)
-- `docker/`, `scripts/sim`, `scripts/test_wp.sh <WP-ID>`, `scripts/tests/<wp-id>.sh`
-- `docs/` planning package · `handoffs/` per-WP artifacts · `docs/adr/` decisions (WP-00)
+## Things worth knowing
+- **Wayland-only host (Hyprland):** RViz and the Gazebo GUI can't open (X11/GLX, no auth). The viewer
+  is a browser canvas page; `scripts/sim up` opens it in a dedicated software-rendered Chromium.
+  `hyprctl dispatch` is unreliable on this build (lua IPC), so window auto-placement is best-effort.
+- **GPU:** Gazebo's GPU lidar needs the AMD card (card0/renderD129); the NVIDIA card has no
+  in-container driver. `scripts/sim` auto-selects AMD; `SIM_SOFTWARE_GL=1` forces llvmpipe.
+- **Drones have no collision** (kinematic point robots); never map teammates (mapper masks lidar
+  beams that end on another drone), and don't let thin walls erode — confirmed walls are locked and
+  world walls are >= 1 grid cell thick.
+- **No simulator-truth rule is dropped** for this proof project: the mapper uses ground-truth pose
+  directly (the focus is the search algorithm, not localization/SLAM).
+- Occupancy grid frame is `map`, ENU metres; drones never yaw (scan angle == world angle).
+
+## Verify external facts
+Confirm ROS 2 / Gazebo / ros_gz params, topics and message types against primary sources (docs, or
+by running them in the container) before relying on them; tag anything unverified `[OPEN]`.

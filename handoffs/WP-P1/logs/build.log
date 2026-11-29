@@ -1,8 +1,0 @@
-Starting >>> swarm_safety
-Finished <<< swarm_safety [0.47s]
-Starting >>> swarm_operator
-Finished <<< swarm_operator [0.45s]
-Starting >>> swarm_agent
-Finished <<< swarm_agent [0.46s]
-
-Summary: 3 packages finished [1.43s]

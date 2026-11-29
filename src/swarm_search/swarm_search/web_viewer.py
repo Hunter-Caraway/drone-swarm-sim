@@ -63,7 +63,7 @@ function buildGrid(m){
 }
 function draw(){
   ctx.fillStyle='#15181f';ctx.fillRect(0,0,cv.width,cv.height);
-  if(!M){requestAnimationFrame(draw);return;}
+  if(!M){return;}
   const worldW=M.w*M.res,worldH=M.h*M.res;
   const pad=40,scale=Math.min((cv.width-2*pad)/worldW,(cv.height-2*pad)/worldH);
   const offx=(cv.width-worldW*scale)/2,offy=(cv.height-worldH*scale)/2;
@@ -90,7 +90,6 @@ function draw(){
       ctx.fillText(String(i+1),X(d.pos[0]),Y(d.pos[1]));
     });
   }
-  requestAnimationFrame(draw);
 }
 async function poll(){
   try{
@@ -101,9 +100,11 @@ async function poll(){
     document.getElementById('cov').textContent=(j.coverage||0).toFixed(1)+'%';
     document.getElementById('st').textContent=(S&&S.done)?'area explored ✓':'exploring';
   }catch(e){document.getElementById('off').style.display='block';}
+  draw();
   setTimeout(poll,150);
 }
-draw();poll();
+poll();
+addEventListener('resize',draw);
 </script></body></html>"""
 
 
