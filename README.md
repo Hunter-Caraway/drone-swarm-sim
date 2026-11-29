@@ -4,7 +4,9 @@ A proof/portfolio project: a swarm of simple drones autonomously explores a simu
 **Gazebo Harmonic**, building a shared 2-D occupancy map with **frontier-based exploration** and
 **D\* Lite** path planning. The revealed map is shown live in a browser.
 
-![building run](docs/img/building-run.png)
+![swarm search demo](docs/img/swarm-demo.gif)
+
+*8 drones revealing a building with D\* Lite paths (live 2-D viewer).*
 
 ## Quick start
 
